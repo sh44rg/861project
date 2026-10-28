@@ -4,6 +4,7 @@ __pycache__/
 .venv/
 build/
 checkpoints/
+data/
 third_party/
 *.vvp
 *.vcd

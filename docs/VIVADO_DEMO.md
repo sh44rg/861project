@@ -22,6 +22,15 @@ Choose one of these simulation tops:
 - `tb_attention_unit`
 - `tb_argmax_unit`
 - `tb_op_sequencer`
+- `tb_matvec_stream`
+- `tb_transformer_top`
+- `tb_pool_engine`
+- `tb_conv_engine`
+- `tb_fc_engine`
+- `tb_cnn_top`
+- `tb_conv_stride`
+- `tb_pool_k3`
+- `tb_alexnet_top`
 
 Each testbench is self-checking and terminates with `PASS` or `$fatal`.
 
@@ -45,15 +54,37 @@ same fixed-point functions as the integer transformer.
 3. Run `tb_attention_unit`; show score, exponent-sum, and output phases.
 4. Open `build/demo/debug/` and show per-token, per-layer integer tensors.
 5. Show `build/demo/golden_tokens.txt` and `build/demo/final_logits.npy`.
-6. For an integrated simulator that emits token IDs, compare it with:
-
-   ```sh
-   make check ACTUAL=path/to/hw_tokens.txt
-   ```
+6. Set the simulation top to `tb_transformer_top`. It reads `build/demo/top/` and `build/vectors/attention_exp.mem`, so the simulator working directory has to be the repository root. A passing run prints six `token A -> B cycles=N` lines and `PASS transformer_top forwards=6`. Icarus measures 2133, 2149, 2165, 2181, 2197, and 2213 cycles. Re-run it in XSim before quoting those numbers from Vivado.
+7. `make check ACTUAL=path/to/hw_tokens.txt` still compares a token file with the integer reference.
 
 Do not describe Icarus results as Vivado results. Re-run the tests in XSim
 before the course demo because simulators can differ on unsupported or
 ambiguous SystemVerilog.
+
+## CNN demo
+
+The MNIST network is the end-to-end behavioral simulation. From the repository root:
+
+```sh
+python3 python/cnn_torch_demo.py --sample 0
+python3 python/cnn_demo.py --index 17
+make sim-cnn
+```
+
+`--index` selects any MNIST test image. PyTorch prints the penultimate INT8 layer and the ten INT8 logits. `make sim-cnn` must print the same class and pass the exact compare. Waveforms to add are `clk`, `start`, `done`, `layer_index`, `cycle_count`, `debug_valid`, `debug_data`, `out_valid`, `out_data`, and `class_index`.
+
+`tb_cnn_top` writes `build/cnn/hw_fc1.txt` and `build/cnn/hw_logits.txt`. `make sim-cnn` elaborates the unrolled datapath (`PARALLEL=121`, `FC_PARALLEL=16`, `POOL_LANES=9`) and Icarus measures 24301 cycles on the packaged digit. The same testbench at scalar width measures 221325 cycles. Both match the INT8 FC1 values and the logits.
+
+For Vivado, add `build/cnn/*.mem` to simulation sources and run the simulator with the repository root as its working directory so the `$readmemh` paths resolve. Re-run this simulation in XSim before the course demo; Icarus and XSim are not interchangeable evidence.
+
+## AlexNet demo
+
+```sh
+python3 python/alexnet_demo.py --sample 0
+make sim-alexnet
+```
+
+`tb_alexnet_top` checks the 64 INT8 FC2 values and the 10 INT8 logits, then writes `build/alexnet/hw_fc2.txt` and `build/alexnet/hw_logits.txt`. The packaged digit is class 7. `make sim-alexnet` uses the same unrolled widths and Icarus measures 10695 cycles. The scalar elaboration of this testbench measures 426079 cycles. The project script also picks up `build/alexnet/*.mem` when that directory exists. Use the repository root as the simulator working directory.
 
 ## Scaling to stories260K / stories15M
 

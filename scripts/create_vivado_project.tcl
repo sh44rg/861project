@@ -20,6 +20,14 @@ add_files -fileset sim_1 -norecurse \
     [glob -directory [file join $root tb] *.sv]
 add_files -fileset sim_1 -norecurse \
     [glob -directory [file join $root build vectors] *.mem]
+if {[file exists [file join $root build cnn]]} {
+    add_files -fileset sim_1 -norecurse \
+        [glob -directory [file join $root build cnn] *.mem]
+}
+if {[file exists [file join $root build alexnet]]} {
+    add_files -fileset sim_1 -norecurse \
+        [glob -directory [file join $root build alexnet] *.mem]
+}
 
 set_property top $sim_top [get_filesets sim_1]
 set_property xsim.simulate.runtime all [get_filesets sim_1]

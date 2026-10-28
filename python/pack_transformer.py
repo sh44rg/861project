@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Pack the demo transformer into the memories read by rtl/transformer_top.sv."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from export import write_hex  # noqa: E402
+from ref_int import IntegerTransformer  # noqa: E402
+
+
+LANES = 4
+NAMES = ("wq", "wk", "wv", "wo", "w1", "w2", "w3")
+
+
+def _shapes(cfg: dict) -> list[tuple[str, int, int]]:
+    dim = int(cfg["dim"])
+    hidden = int(cfg["hidden_dim"])
+    kv_dim = dim * int(cfg["n_kv_heads"]) // int(cfg["n_heads"])
+    return [
+        ("wq", dim, dim),
+        ("wk", kv_dim, dim),
+        ("wv", kv_dim, dim),
+        ("wo", dim, dim),
+        ("w1", hidden, dim),
+        ("w2", dim, hidden),
+        ("w3", hidden, dim),
+    ]
+
+
+def _rope_table(seq_len: int, head_dim: int) -> tuple[np.ndarray, np.ndarray]:
+    pairs = head_dim // 2
+    cos = np.empty(seq_len * pairs, dtype=np.int16)
+    sin = np.empty(seq_len * pairs, dtype=np.int16)
+    for position in range(seq_len):
+        for pair in range(pairs):
+            frequency = 1.0 / (10000.0 ** ((2.0 * pair) / head_dim))
+            angle = position * frequency
+            index = position * pairs + pair
+            cos[index] = int(np.clip(math.floor(math.cos(angle) * 16384 + 0.5), -32768, 32767))
+            sin[index] = int(np.clip(math.floor(math.sin(angle) * 16384 + 0.5), -32768, 32767))
+    return cos, sin
+
+
+def _silu_lut() -> np.ndarray:
+    return np.array(
+        [
+            int(math.floor((x / (1.0 + math.exp(-x / 16.0))) + 0.5))
+            if x >= 0
+            else -int(math.floor(abs(x / (1.0 + math.exp(-x / 16.0))) + 0.5))
+            for x in range(-128, 128)
+        ],
+        dtype=np.int16,
+    )
+
+
+def _pack_matrix(weight: np.ndarray, lanes: int) -> list[list[int]]:
+    flat = np.asarray(weight, dtype=np.int8).reshape(-1)
+    if flat.size % lanes:
+        raise ValueError(f"matrix length {flat.size} is not divisible by {lanes}")
+    return [flat[lane::lanes].astype(np.int16).tolist() for lane in range(lanes)]
+
+
+def _rebuild(banks: list[list[int]], base: int, out_dim: int, in_dim: int) -> np.ndarray:
+    chunks = in_dim // LANES
+    rebuilt = np.zeros((out_dim, in_dim), dtype=np.int8)
+    for row in range(out_dim):
+        for chunk in range(chunks):
+            for lane in range(LANES):
+                rebuilt[row, chunk * LANES + lane] = np.int8(banks[lane][base + row * chunks + chunk])
+    return rebuilt
+
+
+def pack(model_path: Path, output: Path, prompt: list[int], forwards: int) -> None:
+    meta = json.loads(model_path.read_text())
+    cfg = meta["config"]
+    if int(meta["memory"]["lanes"]) != LANES:
+        raise SystemExit("transformer_top expects the demo export with --lanes 4")
+    weights = np.load(model_path.parent / meta["weights"])
+    output.mkdir(parents=True, exist_ok=True)
+
+    banks: list[list[int]] = [[] for _ in range(LANES)]
+    multipliers: list[int] = []
+    shifts: list[int] = []
+    cursor = 0
+    for layer in range(int(cfg["n_layers"])):
+        for name, out_dim, in_dim in _shapes(cfg):
+            key = f"layer{layer}.{name}"
+            matrix = weights[f"{key}.weight"]
+            if tuple(matrix.shape) != (out_dim, in_dim):
+                raise SystemExit(f"{key} shape {matrix.shape} != {(out_dim, in_dim)}")
+            parts = _pack_matrix(matrix, LANES)
+            for lane in range(LANES):
+                banks[lane].extend(parts[lane])
+            rebuilt = _rebuild(banks, cursor, out_dim, in_dim)
+            if not np.array_equal(rebuilt, matrix):
+                raise SystemExit(f"lane packing did not round-trip {key}")
+            cursor += out_dim * (in_dim // LANES)
+            multipliers.extend(int(value) for value in weights[f"{key}.multiplier"])
+            shifts.extend(int(value) for value in weights[f"{key}.shift"])
+
+    classifier = weights["classifier.weight"]
+    parts = _pack_matrix(classifier, LANES)
+    for lane in range(LANES):
+        banks[lane].extend(parts[lane])
+    rebuilt = _rebuild(banks, cursor, classifier.shape[0], classifier.shape[1])
+    if not np.array_equal(rebuilt, classifier):
+        raise SystemExit("lane packing did not round-trip classifier")
+    multipliers.extend(int(value) for value in weights["classifier.multiplier"])
+    shifts.extend(int(value) for value in weights["classifier.shift"])
+    if len({len(bank) for bank in banks}) != 1:
+        raise SystemExit("lane banks have different lengths")
+
+    for lane, bank in enumerate(banks):
+        write_hex(output / f"w.lane{lane}.mem", np.array(bank, dtype=np.int8), 8)
+    write_hex(output / "multiplier.mem", np.array(multipliers, dtype=np.int32), 32)
+    write_hex(output / "shift.mem", np.array(shifts, dtype=np.int32), 8)
+    write_hex(output / "embedding.mem", weights["embedding"], 8)
+    head_dim = int(cfg["dim"]) // int(cfg["n_heads"])
+    cos, sin = _rope_table(int(cfg["seq_len"]), head_dim)
+    write_hex(output / "rope_cos.mem", cos, 16)
+    write_hex(output / "rope_sin.mem", sin, 16)
+    write_hex(output / "silu.mem", _silu_lut(), 16)
+
+    model = IntegerTransformer(model_path, None)
+    seen: list[int] = []
+    logits = None
+    first_logits = None
+    prompt_logits = None
+    for step in range(forwards):
+        token = prompt[step] if step < len(prompt) else seen[-1]
+        logits = model.forward_token(token)
+        if step == 0:
+            first_logits = np.asarray(logits).copy()
+        if step == len(prompt) - 1:
+            prompt_logits = np.asarray(logits).copy()
+        seen.append(int(np.argmax(logits)))
+    golden_path = model_path.parent / "golden_tokens.txt"
+    if golden_path.exists():
+        golden = [int(line) for line in golden_path.read_text().split() if line.strip()]
+        if seen[len(prompt) - 1 :] != golden:
+            raise SystemExit(f"packed trace {seen[len(prompt) - 1 :]} != golden {golden}")
+    write_hex(output / "prompt.mem", np.array(prompt, dtype=np.int32), 16)
+    write_hex(output / "outputs.mem", np.array(seen, dtype=np.int32), 16)
+    write_hex(output / "logits0.mem", np.asarray(first_logits), 8)
+    write_hex(output / "logits.mem", np.asarray(prompt_logits), 8)
+    print(
+        f"packed transformer banks={len(banks[0])} coeffs={len(multipliers)} "
+        f"forwards={forwards} outputs={' '.join(map(str, seen))}"
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", type=Path, default=Path("build/demo/model.json"))
+    parser.add_argument("--output", type=Path, default=Path("build/demo/top"))
+    parser.add_argument("--tokens", default="1,7,3")
+    parser.add_argument("--forwards", type=int, default=6)
+    args = parser.parse_args()
+    prompt = [int(value) for value in args.tokens.split(",") if value]
+    if args.forwards < len(prompt):
+        parser.error("--forwards must cover the prompt")
+    pack(args.model, args.output, prompt, args.forwards)
+
+
+if __name__ == "__main__":
+    main()

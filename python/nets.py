@@ -113,7 +113,8 @@ def build_torch(spec: dict):
         if layer["type"] == "conv":
             modules.append(nn.Conv2d(channels, layer["out"], layer["k"], layer["stride"], layer["pad"]))
             modules.append(nn.BatchNorm2d(layer["out"]))
-            modules.append(nn.ReLU(inplace=True))
+            if layer["relu"]:
+                modules.append(nn.ReLU(inplace=True))
             if layer["pool"]:
                 modules.append(nn.MaxPool2d(*layer["pool"]))
             channels = layer["out"]

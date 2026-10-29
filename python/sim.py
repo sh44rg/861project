@@ -61,14 +61,20 @@ LAYER = re.compile(r"layer (\d+): (\d+)/(\d+) INT8 values match the PyTorch refe
 PASS = re.compile(r"PASS cnn_accel class=(\d+) label=(-?\d+) cycles=(\d+)")
 
 
-def parse(log: str) -> dict:
+def parse(log: str, returncode: int = 0) -> dict:
     layers = [
         {"layer": int(m[0]), "match": int(m[1]), "count": int(m[2]), "cycles": int(m[3])}
         for m in LAYER.findall(log)
     ]
     found = PASS.search(log)
+    layers_ok = bool(layers) and all(
+        item["layer"] == index and item["match"] == item["count"] and item["count"] > 0
+        for index, item in enumerate(layers)
+    )
     return {
-        "passed": found is not None and "FAIL" not in log,
+        "passed": returncode == 0 and found is not None and layers_ok
+                  and re.search(r"\b(?:FAIL|FATAL|ERROR)\b|%Error", log, re.IGNORECASE) is None,
+        "returncode": returncode,
         "class": int(found[1]) if found else None,
         "cycles": int(found[3]) if found else None,
         "layers": layers,
@@ -103,12 +109,14 @@ def build_verilator(directory: Path) -> Path:
 def run_verilator(directory: Path) -> dict:
     binary = build_verilator(directory)
     result = subprocess.run([str(binary)], cwd=ROOT, capture_output=True, text=True)
-    return parse(result.stdout + result.stderr)
+    return _result(directory, result)
 
 
 def run(directory: Path, simulator: str = "auto") -> dict:
     """auto: Verilator when installed, otherwise Icarus Verilog."""
 
+    if simulator not in ("auto", "icarus", "verilator", "xsim"):
+        raise ValueError(f"unknown simulator {simulator}")
     if simulator == "xsim":
         return run_xsim(directory)
     if simulator == "verilator" or (simulator == "auto" and shutil.which("verilator")):
@@ -119,7 +127,18 @@ def run(directory: Path, simulator: str = "auto") -> dict:
 def run_icarus(directory: Path) -> dict:
     vvp = build(directory)
     result = subprocess.run(["vvp", "-n", str(vvp)], cwd=ROOT, capture_output=True, text=True)
-    return parse(result.stdout + result.stderr)
+    return _result(directory, result)
+
+
+def _result(directory: Path, process: subprocess.CompletedProcess) -> dict:
+    result = parse(process.stdout + process.stderr, process.returncode)
+    reference = json.loads((directory / "reference.json").read_text())
+    expected = reference["layers"]
+    result["passed"] = bool(result["passed"] and result["class"] == reference["prediction"]
+                            and len(result["layers"]) == len(expected)
+                            and all(item["count"] == layer["out_size"]
+                                    for item, layer in zip(result["layers"], expected)))
+    return result
 
 
 def run_xsim(directory: Path) -> dict:
@@ -143,7 +162,7 @@ def run_xsim(directory: Path) -> dict:
     subprocess.run(["xelab", "tb_cnn_accel", "-s", "tb_cnn_accel_sim", "-timescale", "1ns/1ps",
                     *generics], cwd=cwd, check=True, stdout=subprocess.DEVNULL)
     result = subprocess.run(["xsim", "tb_cnn_accel_sim", "-R"], cwd=cwd, capture_output=True, text=True)
-    return parse(result.stdout + result.stderr)
+    return _result(directory, result)
 
 
 def main():

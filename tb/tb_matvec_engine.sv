@@ -1,7 +1,8 @@
 `timescale 1ns/1ps
 
 module tb_matvec_engine;
-    localparam IN_DIM = 8;
+    parameter IN_DIM = 8;
+    parameter VECTOR_PREFIX = "build/vectors/matvec";
     localparam OUT_DIM = 5;
     reg clk = 0;
     reg rst_n = 0;
@@ -20,7 +21,15 @@ module tb_matvec_engine;
 
     always #5 clk = ~clk;
 
-    matvec_engine #(.IN_DIM(IN_DIM), .OUT_DIM(OUT_DIM), .LANES(4)) dut (
+    matvec_engine #(
+        .IN_DIM(IN_DIM), .OUT_DIM(OUT_DIM), .LANES(4),
+        .WEIGHT_LANE0_FILE({VECTOR_PREFIX, "_weight.lane0.mem"}),
+        .WEIGHT_LANE1_FILE({VECTOR_PREFIX, "_weight.lane1.mem"}),
+        .WEIGHT_LANE2_FILE({VECTOR_PREFIX, "_weight.lane2.mem"}),
+        .WEIGHT_LANE3_FILE({VECTOR_PREFIX, "_weight.lane3.mem"}),
+        .MULTIPLIER_FILE({VECTOR_PREFIX, "_multiplier.mem"}),
+        .SHIFT_FILE({VECTOR_PREFIX, "_shift.mem"})
+    ) dut (
         .clk(clk), .rst_n(rst_n), .start(start),
         .x_we(x_we), .x_addr(x_addr), .x_data(x_data),
         .busy(busy), .done(done), .out_valid(out_valid),
@@ -48,8 +57,8 @@ module tb_matvec_engine;
     end
 
     initial begin
-        $readmemh("build/vectors/matvec_x.mem", x);
-        $readmemh("build/vectors/matvec_expected.mem", expected);
+        $readmemh({VECTOR_PREFIX, "_x.mem"}, x);
+        $readmemh({VECTOR_PREFIX, "_expected.mem"}, expected);
         repeat (2) @(posedge clk);
         rst_n <= 1;
         @(posedge clk);

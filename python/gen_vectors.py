@@ -35,6 +35,14 @@ def main():
     write_hex(out / "matvec_shift.mem", shift, 8)
     write_hex(out / "matvec_expected.mem", expected, 8)
 
+    for dim in (5, 6, 7):
+        prefix = f"matvec{dim}"
+        write_hex(out / f"{prefix}_x.mem", x[:dim], 8)
+        write_lane_banks(out, f"{prefix}_weight", weights[:, :dim], args.lanes)
+        write_hex(out / f"{prefix}_multiplier.mem", multiplier, 32)
+        write_hex(out / f"{prefix}_shift.mem", shift, 8)
+        write_hex(out / f"{prefix}_expected.mem", matvec(weights[:, :dim], x[:dim], multiplier, shift), 8)
+
     norm_x = np.array([-31, 12, 47, -8, 3, 27, -42, 19], dtype=np.int8)
     write_hex(out / "rmsnorm_x.mem", norm_x, 8)
     write_hex(out / "rmsnorm_expected.mem", rmsnorm(norm_x), 8)

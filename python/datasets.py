@@ -7,6 +7,7 @@ as the project rules allow. The hardware receives the INT8 tensor directly.
 from __future__ import annotations
 
 import pickle
+import tempfile
 import tarfile
 import urllib.request
 from pathlib import Path
@@ -35,23 +36,32 @@ CIFAR_MEAN = np.array([0.4914, 0.4822, 0.4465], dtype=np.float32)
 CIFAR_STD = np.array([0.2470, 0.2435, 0.2616], dtype=np.float32)
 
 
+def _download(url: str, target: Path):
+    # A failed download must never leave a file that a retry treats as complete.
+    with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
+        temporary = Path(tmp) / target.name
+        urllib.request.urlretrieve(url, temporary)
+        temporary.replace(target)
+
+
 def download_mnist(directory: Path = DATA / "mnist"):
     directory.mkdir(parents=True, exist_ok=True)
     for name in MNIST_FILES:
         target = directory / name
         if not target.exists():
             print(f"downloading {name}")
-            urllib.request.urlretrieve(MNIST_URL + name, target)
+            _download(MNIST_URL + name, target)
 
 
 def download_cifar10(directory: Path = DATA / "cifar10"):
     directory.mkdir(parents=True, exist_ok=True)
-    if (directory / "cifar-10-batches-py" / "test_batch").exists():
+    expected = ["test_batch"] + [f"data_batch_{index}" for index in range(1, 6)]
+    if all((directory / "cifar-10-batches-py" / name).is_file() for name in expected):
         return
     archive = directory / "cifar-10-python.tar.gz"
     if not archive.exists():
         print("downloading CIFAR-10 (163 MB)")
-        urllib.request.urlretrieve(CIFAR_URL, archive)
+        _download(CIFAR_URL, archive)
     with tarfile.open(archive) as tar:
         tar.extractall(directory)
     archive.unlink()

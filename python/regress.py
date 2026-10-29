@@ -51,11 +51,11 @@ def _image_job(job):
 
 
 def _random_job(job):
-    seed, worker = job
+    seed, worker, simulator = job
     config = RANDOM_CONFIGS[seed % len(RANDOM_CONFIGS)]
     directory = ROOT / "build" / "regress" / f"random_{os.getpid()}_{seed % len(RANDOM_CONFIGS)}"
     summary = accel_compile.compile_random(seed, directory, **config)
-    result = sim.run(directory)
+    result = sim.run(directory, simulator)
     layer = summary["spec"]["layers"][0]
     return {"seed": seed, "config": config, "input": summary["spec"]["input"],
             "k": layer["k"], "stride": layer["stride"], "pad": layer["pad"], "out": layer["out"],
@@ -87,11 +87,15 @@ def main():
     parser.add_argument("--sim", choices=("auto", "icarus", "verilator"), default="auto")
     parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     args = parser.parse_args()
+    if args.workers < 1 or args.count < 1:
+        parser.error("--workers and --count must be positive")
+    if args.random_layers is not None and args.random_layers < 1:
+        parser.error("--random-layers must be positive")
     out = ROOT / "results"
     out.mkdir(parents=True, exist_ok=True)
 
-    if args.random_layers:
-        jobs = [(seed, seed % args.workers) for seed in range(1, args.random_layers + 1)]
+    if args.random_layers is not None:
+        jobs = [(seed, seed % args.workers, args.sim) for seed in range(1, args.random_layers + 1)]
         # Elaborate each (worker, config) simulator once before going parallel.
         results = _run(_random_job, jobs, args.workers)
         exact = sum(r["bit_exact"] for r in results)
@@ -103,6 +107,8 @@ def main():
         parser.error("pass --model or --random-layers")
     spec = nets.SPECS[args.model]
     _, _, test_x, _ = datasets.load(spec["dataset"])
+    if args.count > len(test_x):
+        parser.error(f"--count cannot exceed the {len(test_x)} test images")
     indices = np.random.default_rng(args.seed).choice(len(test_x), size=args.count, replace=False)
     jobs = [(args.model, int(index), n % args.workers, args.lanes, args.par, args.sim)
             for n, index in enumerate(indices)]

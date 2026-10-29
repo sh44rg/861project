@@ -58,6 +58,36 @@ def _slow_layer(x, params, layer):
 
 @unittest.skipUnless(HAVE_TORCH, "PyTorch is required for the golden model")
 class GoldenModelTests(unittest.TestCase):
+    def test_float_report_batches_match_full_forward(self):
+        import train
+        import datasets
+        from unittest.mock import patch
+
+        spec = {"dataset": "mnist", "input": (1, 1, 1), "layers": [nets.fc(2, relu=False)]}
+        folded = [{"weight": np.array([[1.0], [-1.0]]), "bias": np.array([-0.5, 0.5])}]
+        images = np.random.default_rng(1).integers(0, 256, (1001, 1, 1, 1), dtype=np.uint8)
+        expected = nets.float_forward(folded, spec, datasets.normalise("mnist", images)).argmax(1).numpy()
+        with patch.object(nets, "float_forward", wraps=nets.float_forward) as forward:
+            actual = train.predict_folded(folded, spec, images, batch=500)
+            self.assertEqual([len(call.args[2]) for call in forward.call_args_list], [500, 500, 1])
+        np.testing.assert_array_equal(actual, expected)
+
+    def test_float_builder_respects_conv_without_relu(self):
+        import torch
+
+        spec = {"input": (1, 3, 3), "layers": [nets.conv(1, 1, relu=False), nets.fc(1, relu=False)]}
+        model = nets.build_torch(spec).eval()
+        with torch.no_grad():
+            for module in model:
+                if isinstance(module, (torch.nn.Conv2d, torch.nn.Linear)):
+                    module.weight.fill_(1)
+                    module.bias.zero_()
+            pixels = -torch.ones((2, 1, 3, 3))
+            direct = model(pixels).numpy()
+        folded = nets.float_forward(nets.fold_batchnorm(model, spec), spec, pixels).numpy()
+        np.testing.assert_allclose(direct, folded, atol=1e-5)
+        self.assertTrue((direct < 0).all())
+
     def test_requant_matches_scalar_definition(self):
         import torch
 
@@ -117,6 +147,32 @@ class GoldenModelTests(unittest.TestCase):
 
 @unittest.skipUnless(HAVE_TORCH and shutil.which("iverilog"), "needs PyTorch and Icarus Verilog")
 class AcceleratorSimulationTests(unittest.TestCase):
+    def test_weight_rom_larger_than_twenty_bits(self):
+        import sim
+
+        # The second layer's final coefficient lies above address 2**20.
+        # Earlier addresses hold zero, so wrapping the ROM address loses it.
+        spec = {"input": (1, 1, 1), "layers": [nets.fc(65535), nets.fc(17, relu=False)]}
+        layers = []
+        for outputs, inputs in ((65535, 1), (17, 65535)):
+            layers.append({"weight": np.zeros((outputs, inputs), dtype=np.int8),
+                           "bias": np.zeros(outputs, dtype=np.int32),
+                           "multiplier": np.ones(outputs, dtype=np.int32),
+                           "shift": np.zeros(outputs, dtype=np.int32)})
+        layers[0]["bias"].fill(1)
+        layers[1]["weight"][-1, -1] = 7
+        x = np.ones((1, 1, 1), dtype=np.int8)
+        design = accel_compile.build(spec, layers, lanes=1, par=1)
+        outputs = accel_compile.reference_outputs(spec, layers, x)
+        with tempfile.TemporaryDirectory(dir=ROOT / "build") as tmp:
+            directory = Path(tmp)
+            summary = accel_compile.write(directory, design, x, outputs, {})
+            self.assertEqual(summary["params"]["RW"], 21)
+            self.assertIn("RW=21", (directory / "params.tcl").read_text())
+            result = sim.run_icarus(directory)
+            self.assertTrue(result["passed"], result["log"][-800:])
+            self.assertEqual(result["class"], 16)
+
     def test_random_layers_bit_exact(self):
         import sim
 

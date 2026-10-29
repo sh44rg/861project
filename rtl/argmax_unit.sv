@@ -23,7 +23,7 @@ module argmax_unit #(
     reg [INDEX_WIDTH-1:0] selected_index;
 
     always @(*) begin
-        if (!have_value || in_data > best_value) begin
+        if (start || !have_value || in_data > best_value) begin
             selected_value = in_data;
             selected_index = in_index;
         end else begin
@@ -49,7 +49,7 @@ module argmax_unit #(
                 best_value <= -8'sd128;
                 best_index <= 0;
             end
-            if (active && in_valid) begin
+            if ((active || start) && in_valid) begin
                 have_value <= 1'b1;
                 best_value <= selected_value;
                 best_index <= selected_index;

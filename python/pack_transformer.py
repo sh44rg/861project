@@ -78,9 +78,14 @@ def _rebuild(banks: list[list[int]], base: int, out_dim: int, in_dim: int) -> np
     return rebuilt
 
 
-def pack(model_path: Path, output: Path, prompt: list[int], forwards: int) -> None:
+def pack(model_path: Path, output: Path, prompt: list[int], forwards: int,
+         golden_path: Path | None = None) -> None:
     meta = json.loads(model_path.read_text())
     cfg = meta["config"]
+    if not prompt or not len(prompt) <= forwards <= int(cfg["seq_len"]):
+        raise ValueError("forwards must cover a nonempty prompt and fit the model context")
+    if any(not 0 <= token < int(cfg["vocab_size"]) for token in prompt):
+        raise ValueError("prompt token outside vocabulary")
     if int(meta["memory"]["lanes"]) != LANES:
         raise SystemExit("transformer_top expects the demo export with --lanes 4")
     weights = np.load(model_path.parent / meta["weights"])
@@ -142,8 +147,7 @@ def pack(model_path: Path, output: Path, prompt: list[int], forwards: int) -> No
         if step == len(prompt) - 1:
             prompt_logits = np.asarray(logits).copy()
         seen.append(int(np.argmax(logits)))
-    golden_path = model_path.parent / "golden_tokens.txt"
-    if golden_path.exists():
+    if golden_path is not None:
         golden = [int(line) for line in golden_path.read_text().split() if line.strip()]
         if seen[len(prompt) - 1 :] != golden:
             raise SystemExit(f"packed trace {seen[len(prompt) - 1 :]} != golden {golden}")
@@ -163,11 +167,15 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("build/demo/top"))
     parser.add_argument("--tokens", default="1,7,3")
     parser.add_argument("--forwards", type=int, default=6)
+    parser.add_argument("--golden", type=Path, help="optional matching golden token stream")
     args = parser.parse_args()
     prompt = [int(value) for value in args.tokens.split(",") if value]
     if args.forwards < len(prompt):
         parser.error("--forwards must cover the prompt")
-    pack(args.model, args.output, prompt, args.forwards)
+    try:
+        pack(args.model, args.output, prompt, args.forwards, args.golden)
+    except ValueError as exc:
+        parser.error(str(exc))
 
 
 if __name__ == "__main__":

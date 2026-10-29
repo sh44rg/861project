@@ -58,6 +58,8 @@ def measure(name: str, index: int, tag: str, config: dict, max_sim: int) -> dict
     }
     if predicted <= max_sim:
         result = sim.run(directory)
+        if not result["passed"]:
+            raise RuntimeError(f"{tag}: RTL output did not match the reference\n{result['log'][-2000:]}")
         row.update(simulated=True, cycles=result["cycles"], bit_exact=result["passed"])
         if result["cycles"] != predicted:
             raise SystemExit(f"{tag}: cycle model {predicted} != simulated {result['cycles']}")

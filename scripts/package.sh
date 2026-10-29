@@ -7,6 +7,11 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 out="${1:-$root/../861project_submission.zip}"
+case "$out" in
+    /*) ;;
+    *) out="$PWD/$out" ;;
+esac
+out="$(realpath -m -- "$out")"
 python="${PYTHON:-python3}"
 cd "$root"
 
@@ -15,12 +20,19 @@ for model in mlp lenet5 alexnet; do
     "$python" python/compile.py --model "$model" --index 0 --output "build/package/mem_examples/$model"
 done
 
-stage="$(mktemp -d)/861project"
+stage_root="$(mktemp -d)"
+trap 'rm -rf -- "$stage_root"' EXIT
+stage="$stage_root/861project"
 mkdir -p "$stage"
+archive_exclude=()
+case "$out" in
+    "$root"/*) archive_exclude=("--exclude=./${out#"$root"/}") ;;
+esac
 tar --exclude='./.git' --exclude='./build' --exclude='./data' --exclude='__pycache__' \
-    --exclude='.DS_Store' --exclude='*.vvp' -cf - . | tar -xf - -C "$stage"
+    --exclude='.DS_Store' --exclude='*.vvp' "${archive_exclude[@]}" -cf - . | tar -xf - -C "$stage"
 mkdir -p "$stage/mem_examples"
 cp -R build/package/mem_examples/. "$stage/mem_examples/"
-rm -f "$out"
-(cd "$(dirname "$stage")" && zip -qr "$out" "$(basename "$stage")")
+(cd "$stage_root" && zip -qr "$stage_root/submission.zip" "$(basename "$stage")")
+mkdir -p "$(dirname "$out")"
+mv -- "$stage_root/submission.zip" "$out"
 echo "wrote $out ($(du -h "$out" | cut -f1))"

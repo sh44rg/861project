@@ -39,7 +39,9 @@ def load_llama2_checkpoint(path: Path):
     if min(dim, hidden, layers, heads, kv_heads, vocab, seq_len) <= 0:
         raise ValueError("invalid checkpoint dimensions")
     if dim % heads or heads % kv_heads:
-        raise ValueError("dim must divide heads and heads must divide KV heads")
+        raise ValueError("dim must be divisible by heads and heads by KV heads")
+    if (dim // heads) % 2:
+        raise ValueError("RoPE head dimension must be even")
     kv_dim = dim * kv_heads // heads
     cfg = {
         "dim": dim,
@@ -69,8 +71,11 @@ def load_llama2_checkpoint(path: Path):
     # Legacy llama2.c checkpoints include two RoPE tables. They are deliberately
     # ignored because this project generates an integer Q1.14 table.
     rope_floats = seq_len * (dim // heads) // 2
-    if payload.size - off >= 2 * rope_floats:
+    classifier_floats = 0 if shared_classifier else vocab * dim
+    if payload.size - off == classifier_floats + 2 * rope_floats:
         off += 2 * rope_floats
+    elif payload.size - off != classifier_floats:
+        raise ValueError("checkpoint tail must contain the classifier and optional RoPE tables")
 
     if shared_classifier:
         arrays["classifier"] = arrays["token_embedding"].copy()
@@ -143,6 +148,8 @@ def export_model(
     lanes: int,
     activation_scale: float,
 ):
+    if lanes <= 0 or not np.isfinite(activation_scale) or activation_scale <= 0:
+        raise ValueError("lanes and activation_scale must be positive and finite")
     output.mkdir(parents=True, exist_ok=True)
     mem_dir = output / "mem"
     mem_dir.mkdir(exist_ok=True)

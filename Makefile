@@ -93,17 +93,23 @@ transformer:
 	$(PYTHON) python/export.py --demo --output $(BUILD)/demo --lanes 4
 	$(PYTHON) python/ref_int.py --model $(TF_MODEL) --tokens 1,7,3 --new-tokens 4
 	$(PYTHON) python/gen_vectors.py --output $(BUILD)/vectors --lanes 4
-	$(PYTHON) python/pack_transformer.py --model $(TF_MODEL) --tokens 1,7,3 --forwards 6
+	$(PYTHON) python/pack_transformer.py --model $(TF_MODEL) --tokens 1,7,3 --forwards 6 --golden $(BUILD)/demo/golden_tokens.txt
 
 test-transformer: transformer | $(BUILD)/sim
 	$(IVERILOG) -g2012 -o $(BUILD)/sim/matvec.vvp rtl/matvec_engine.sv tb/tb_matvec_engine.sv
 	$(VVP) -n $(BUILD)/sim/matvec.vvp
+	@for dim in 5 6 7; do \
+	  $(IVERILOG) -g2012 -Ptb_matvec_engine.IN_DIM=$$dim -Ptb_matvec_engine.VECTOR_PREFIX="\"$(BUILD)/vectors/matvec$$dim\"" -o $(BUILD)/sim/matvec$$dim.vvp rtl/matvec_engine.sv tb/tb_matvec_engine.sv && \
+	  $(VVP) -n $(BUILD)/sim/matvec$$dim.vvp || exit 1; \
+	done
 	$(IVERILOG) -g2012 -o $(BUILD)/sim/rmsnorm.vvp rtl/rmsnorm_unit.sv tb/tb_rmsnorm_unit.sv
 	$(VVP) -n $(BUILD)/sim/rmsnorm.vvp
 	$(IVERILOG) -g2012 -o $(BUILD)/sim/rope.vvp rtl/rope_unit.sv tb/tb_rope_unit.sv
 	$(VVP) -n $(BUILD)/sim/rope.vvp
 	$(IVERILOG) -g2012 -o $(BUILD)/sim/argmax.vvp rtl/argmax_unit.sv tb/tb_argmax_unit.sv
 	$(VVP) -n $(BUILD)/sim/argmax.vvp
+	$(IVERILOG) -g2012 -o $(BUILD)/sim/argmax_restart.vvp rtl/argmax_unit.sv tb/tb_argmax_restart.sv
+	$(VVP) -n $(BUILD)/sim/argmax_restart.vvp
 	$(IVERILOG) -g2012 -o $(BUILD)/sim/attention.vvp rtl/attention_unit.sv tb/tb_attention_unit.sv
 	$(VVP) -n $(BUILD)/sim/attention.vvp
 	$(IVERILOG) -g2012 -o $(BUILD)/sim/sequencer.vvp rtl/op_sequencer.sv tb/tb_op_sequencer.sv

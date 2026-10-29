@@ -56,6 +56,13 @@ make demo MODEL=alexnet INDEX=1234
 
 The trained models are checked in under `models/`; `make train` retrains them.
 
+The compiler validates layer shapes, integer coefficient ranges, accumulator
+bounds, and hardware address limits before exporting a design. It chooses the
+ROM address width from the compiled memory sizes. Simulation succeeds only
+when the process exits successfully and every expected layer and class matches.
+`make test-py` includes tests for these checks, interrupted downloads, custom
+output paths, and a weight ROM that crosses the 20-bit address boundary.
+
 ## Demo
 
 ```sh

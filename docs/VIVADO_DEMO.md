@@ -69,9 +69,11 @@ vivado build/vivado/cnn_accel_u250.xpr
 3. For another image: run `python3 python/compile.py --model ... --index ...`
    again and relaunch the simulation; Vivado copies the new `.mem` files.
 
-The bench's default parameters (L=32, P=32, 64 KB feature buffers) cover all
-three models. If the files were compiled for another L or P, the bench stops
-with a message that names both values.
+The compiler writes `params.tcl` with the array sizes, memory depths, and ROM
+address width. Project creation applies these values to both the design and
+simulation filesets. Recreate the project after changing the model or hardware
+configuration; another input for the same model can use the existing project.
+Scalar AlexNet needs 21 ROM address bits, which the compiler selects automatically.
 
 Waveforms worth adding: `dut/state`, `dut/li`, `dut/mac/issuing`,
 `dut/mac/g`, `dut/mac/out_valid`, `dut/mac/out_data`, `dut/fuse_we`,

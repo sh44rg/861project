@@ -145,6 +145,14 @@ class IntegerTransformer:
     def generate(self, prompt: list[int], new_tokens: int):
         if not prompt:
             raise ValueError("prompt must contain at least one token")
+        if not isinstance(new_tokens, (int, np.integer)) or new_tokens < 0:
+            raise ValueError("new_tokens must be a nonnegative integer")
+        if any(not isinstance(token, (int, np.integer)) or not 0 <= token < self.cfg["vocab_size"] for token in prompt):
+            raise ValueError("prompt token outside vocabulary")
+        # Every returned token is consumed so the returned logits and cache
+        # describe the entire generated sequence. Validate before changing it.
+        if self.position + len(prompt) + new_tokens > self.cfg["seq_len"]:
+            raise ValueError("sequence exceeds configured context")
         logits = None
         for token in prompt:
             logits = self.forward_token(token)
@@ -169,6 +177,7 @@ def main():
     debug = args.debug_dir or args.model.parent / "debug"
     model = IntegerTransformer(args.model, debug)
     generated, logits = model.generate(prompt, args.new_tokens)
+    output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("".join(f"{token}\n" for token in generated))
     np.save(args.model.parent / "final_logits.npy", logits)
     print("prompt:", " ".join(map(str, prompt)))

@@ -24,6 +24,7 @@ def round_shift_scalar(value: int, shift: int) -> int:
     model.
     """
 
+    value = int(value)
     if shift < 0:
         return value << -shift
     if shift == 0:
@@ -37,21 +38,24 @@ def requantize(acc: np.ndarray, multiplier: np.ndarray, shift: np.ndarray) -> np
     acc64 = np.asarray(acc, dtype=np.int64)
     mul64 = np.broadcast_to(np.asarray(multiplier, dtype=np.int64), acc64.shape)
     shifts = np.broadcast_to(np.asarray(shift, dtype=np.int64), acc64.shape)
-    out = np.empty(acc64.shape, dtype=np.int64)
+    out = np.empty(acc64.shape, dtype=np.int8)
     for idx in np.ndindex(acc64.shape):
-        out[idx] = round_shift_scalar(int(acc64[idx] * mul64[idx]), int(shifts[idx]))
-    return clip_int8(out)
+        value = round_shift_scalar(int(acc64[idx]) * int(mul64[idx]), int(shifts[idx]))
+        out[idx] = max(INT8_MIN, min(INT8_MAX, value))
+    return out
 
 
 def choose_multiplier(real_scale: np.ndarray, max_shift: int = 30) -> Tuple[np.ndarray, np.ndarray]:
     """Approximate positive scales as M / 2**S with signed 31-bit M."""
 
     scales = np.asarray(real_scale, dtype=np.float64)
+    if not isinstance(max_shift, (int, np.integer)) or not 0 <= max_shift <= 63:
+        raise ValueError("max_shift must be an integer in 0..63")
     multipliers = np.zeros(scales.shape, dtype=np.int32)
     shifts = np.zeros(scales.shape, dtype=np.int32)
     for idx in np.ndindex(scales.shape):
         scale = float(scales[idx])
-        if not math.isfinite(scale) or scale < 0:
+        if not math.isfinite(scale) or not 0 <= scale <= (1 << 31) - 1:
             raise ValueError(f"invalid scale {scale}")
         if scale == 0:
             continue

@@ -35,11 +35,52 @@ FIELDS = {
     "out_size": 24, "last": 25,
 }
 PIPELINE = 5  # mac_engine stages A..E
+FM_LIMIT = 1 << 17  # tb_cnn_accel AW
+ROM_LIMIT = 1 << 32  # descriptor ROM base fields
+EXPECTED_LIMIT = 1 << 18  # tb_cnn_accel EXP_MAX
 
 
 def _check(condition: bool, message: str):
     if not condition:
         raise ValueError(message)
+
+
+def _validate(spec: dict, layers: list[dict], lanes: int, par: int, pool_lanes: int):
+    for name, value in (("lanes", lanes), ("par", par), ("pool_lanes", pool_lanes)):
+        _check(isinstance(value, (int, np.integer)) and value > 0, f"{name} must be a positive integer")
+    _check(pool_lanes <= 9, "pool_lanes must be 1..9")
+    _check(par <= 65535, "par exceeds the 16-bit channel counter")
+    _check(bool(spec["layers"]) and len(layers) == len(spec["layers"]), "parameter layer count must match the nonempty network")
+    _check(spec["layers"][-1]["type"] == "fc", "the last layer must be fully connected")
+    _check(len(spec["input"]) == 3 and all(isinstance(v, (int, np.integer)) and v > 0 for v in spec["input"]),
+           "input must be a positive CHW shape")
+    for layer in spec["layers"]:
+        _check(layer["type"] in ("conv", "fc"), "unknown layer type")
+        _check(isinstance(layer["out"], (int, np.integer)) and 1 <= layer["out"] <= 65535,
+               "output channels must fit the 16-bit counter")
+        if layer["type"] == "conv":
+            for key, low, high in (("k", 1, 15), ("stride", 1, 255), ("pad", 0, 255)):
+                _check(isinstance(layer[key], (int, np.integer)) and low <= layer[key] <= high,
+                       f"conv {key} is outside the hardware range {low}..{high}")
+            if layer.get("pool"):
+                _check(len(layer["pool"]) == 2 and all(isinstance(v, (int, np.integer)) and 1 <= v <= 255 for v in layer["pool"]),
+                       "pool kernel and stride must be in 1..255")
+    geometry = nets.geometry(spec)
+    for index, (layer, params, info) in enumerate(zip(spec["layers"], layers, geometry)):
+        _check(all(v > 0 for v in info["conv"] + info["out"]), f"layer {index}: empty output geometry")
+        _check(int(np.prod(info["in"])) <= FM_LIMIT, f"layer {index}: input exceeds the 17-bit feature address space")
+        shape = ((layer["out"], info["in"][0], layer["k"], layer["k"])
+                 if layer["type"] == "conv" else (layer["out"], int(np.prod(info["in"]))))
+        for key, expected, low, high in (
+            ("weight", shape, -128, 127), ("bias", (layer["out"],), -2**31, 2**31 - 1),
+            ("multiplier", (layer["out"],), 0, 2**31 - 1), ("shift", (layer["out"],), 0, 63),
+        ):
+            values = np.asarray(params[key])
+            _check(values.shape == expected and np.issubdtype(values.dtype, np.integer),
+                   f"layer {index}: {key} must be an integer array of shape {expected}")
+            _check(np.all((values >= low) & (values <= high)), f"layer {index}: {key} outside [{low}, {high}]")
+    qnet.check_accumulator_bound(layers)
+    return geometry
 
 
 def _reduction(layer: dict, info: dict):
@@ -61,7 +102,7 @@ def build(spec: dict, layers: list[dict], lanes: int, par: int,
           fuse: bool = True, flatten: bool = True, pool_lanes: int = 9) -> dict:
     """Lay out every hardware layer. Returns descriptor words and ROM contents."""
 
-    geometry = nets.geometry(spec)
+    geometry = _validate(spec, layers, lanes, par, pool_lanes)
     hw = []
     taps, weights, bias, mult, shift = [], [], [], [], []
     tap_base = w_base = coef_base = 0
@@ -81,6 +122,8 @@ def build(spec: dict, layers: list[dict], lanes: int, par: int,
             tap = np.arange(terms) % taps_per_channel
             group_of = ic * per_channel + tap // lanes
             lane_of = tap % lanes
+
+        _check(1 <= groups <= 65535, "reduction groups exceed the 16-bit counter")
 
         _check(int(offset.max()) < 2**20, "tap offset exceeds 20 bits")
         table = np.zeros((groups, lanes), dtype=np.uint32)
@@ -133,6 +176,7 @@ def build(spec: dict, layers: list[dict], lanes: int, par: int,
             entry.update(out_h=full_h, out_w=full_w, plane=full_h * full_w,
                          out_size=out_c * full_h * full_w)
         entry["ocg_step"] = par * entry["plane"]
+        _check(entry["out_size"] <= FM_LIMIT, "output exceeds the 17-bit feature address space")
         entry["cycles_model"] = n_ocg * entry["out_h"] * entry["out_w"] * groups
         _check(k <= 15 and max(height, width, entry["out_h"], entry["out_w"]) <= 255,
                "kernel or map size exceeds descriptor field width")
@@ -145,6 +189,8 @@ def build(spec: dict, layers: list[dict], lanes: int, par: int,
             pool_k, pool_s = pool
             _, pool_h, pool_w = info["out"]
             _check(out_c <= 255, "pool engine channel field is 8 bits")
+            _check(out_c * full_h * full_w <= 2**16, "unfused pool exceeds its 16-bit feature address space")
+            _check(pool_k * pool_k <= 255, "unfused pool window exceeds its 8-bit tap counter")
             hw.append({
                 "name": f"pool{index + 1}", "type": 1, "relu": 0, "fuse": 0,
                 "in_c": out_c, "in_h": full_h, "in_w": full_w, "out_c": out_c,
@@ -159,6 +205,9 @@ def build(spec: dict, layers: list[dict], lanes: int, par: int,
     for entry in hw:
         entry.setdefault("last", 0)
     _check(hw[-1]["plane"] == 1, "the last layer must be fully connected")
+    _check(len(hw) <= 256, "network exceeds the 8-bit layer counter")
+    _check(max(tap_base, w_base, coef_base) <= ROM_LIMIT, "network exceeds the 32-bit ROM base fields")
+    _check(sum(entry["out_size"] for entry in hw) <= EXPECTED_LIMIT, "expected outputs exceed testbench memory")
     return {
         "layers": hw,
         "taps": np.concatenate(taps),
@@ -253,6 +302,7 @@ def write(directory: Path, design: dict, x_int8: np.ndarray, outputs: list[dict]
         "L": design["lanes"], "P": design["par"], "POOL_LANES": design["pool_lanes"], "MAX_LAYERS": max(16, len(hw)),
         "FM_DEPTH": max(fm_depth, 1024), "W_ROWS": len(design["weights"]),
         "T_ROWS": len(design["taps"]), "C_ROWS": len(design["bias"]),
+        "RW": max(20, (max(len(design["weights"]), len(design["taps"]), len(design["bias"])) - 1).bit_length()),
     }
     mem_dir = str(directory.resolve().relative_to(ROOT)) + "/" if directory.resolve().is_relative_to(ROOT) else str(directory.resolve()) + "/"
     (directory / "sim.args").write_text(
@@ -260,6 +310,9 @@ def write(directory: Path, design: dict, x_int8: np.ndarray, outputs: list[dict]
         + f" '-Ptb_cnn_accel.MEM_DIR=\"{mem_dir}\"'" + "\n")
     (directory / "xsim.args").write_text(
         " ".join(f"-generic_top {k}={v}" for k, v in params.items()) + "\n")
+    # Tcl can source this directly; no JSON package is required on the lab machine.
+    (directory / "params.tcl").write_text(
+        "set accel_generics {" + " ".join(f"{k}={v}" for k, v in params.items()) + "}\n")
 
     penultimate = outputs[-2]["pool"].ravel() if len(outputs) > 1 else np.array([])
     summary = dict(meta)
@@ -282,6 +335,7 @@ def compile_image(name: str, index: int, output: Path, lanes: int = 32, par: int
 
     spec, layers = qnet.load(name)
     _, _, test_x, test_y = datasets.load(spec["dataset"])
+    _check(0 <= index < len(test_x), f"test index must be in [0, {len(test_x) - 1}]")
     x = datasets.quantise_input(spec["dataset"], test_x[index:index + 1])[0]
     design = build(spec, layers, lanes, par, fuse, flatten, pool_lanes)
     outputs = reference_outputs(spec, layers, x)

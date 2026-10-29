@@ -158,7 +158,9 @@ def quantise_and_report(name: str, model, data, seed: int):
             best = (accuracy, percentile, scales, layers)
     _, percentile, scales, layers = best
 
-    float_pred = nets.float_forward(folded, spec, datasets.normalise(spec["dataset"], test_x)).argmax(1).numpy()
+    # A single float64 AlexNet forward over 10,000 images allocates multi-GB
+    # intermediate feature maps. Keep evaluation bounded like INT8 inference.
+    float_pred = predict_folded(folded, spec, test_x)
     int_pred = qnet.int_predict(layers, spec, test_x)
     info = {
         "model": name,
@@ -178,6 +180,16 @@ def quantise_and_report(name: str, model, data, seed: int):
     print(f"{name}: float {info['float_accuracy']:.4f}  INT8 {info['int8_accuracy']:.4f}  "
           f"agreement {info['int8_float_agreement']:.4f}  (full test set)")
     return info
+
+
+def predict_folded(folded, spec: dict, images: np.ndarray, batch: int = 500) -> np.ndarray:
+    if batch < 1:
+        raise ValueError("batch must be positive")
+    predictions = []
+    for start in range(0, len(images), batch):
+        inputs = datasets.normalise(spec["dataset"], images[start:start + batch])
+        predictions.append(nets.float_forward(folded, spec, inputs).argmax(1).numpy())
+    return np.concatenate(predictions) if predictions else np.empty(0, dtype=np.int64)
 
 
 def main():

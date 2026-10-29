@@ -35,6 +35,11 @@ def _row(values) -> str:
     return " ".join(f"{int(v):4d}" for v in values)
 
 
+def _display_path(path: Path) -> str:
+    resolved = path.resolve()
+    return str(resolved.relative_to(ROOT)) if resolved.is_relative_to(ROOT) else str(resolved)
+
+
 def _float_logits(name: str, spec: dict, image_uint8: np.ndarray) -> np.ndarray:
     import torch
 
@@ -79,6 +84,8 @@ def main():
     _, _, test_x, test_y = datasets.load(spec["dataset"])
     if args.random or args.index is None:
         args.index = int(np.random.default_rng().integers(len(test_x)))
+    if not 0 <= args.index < len(test_x):
+        parser.error(f"--index must be in [0, {len(test_x) - 1}]")
     classes = datasets.class_names(spec["dataset"])
     image = test_x[args.index]
     label = int(test_y[args.index])
@@ -104,8 +111,8 @@ def main():
     # 3. compile the input
     summary = accel_compile.compile_image(args.model, args.index, args.output, args.lanes, args.par)
     png = _save_png(image, args.output / "input.png")
-    print(f"\n[3] compiled {len(summary['layers'])} hardware layers into {args.output.relative_to(ROOT)}/"
-          + (f" (image preview: {png.relative_to(ROOT)})" if png else ""))
+    print(f"\n[3] compiled {len(summary['layers'])} hardware layers into {_display_path(args.output)}/"
+          + (f" (image preview: {_display_path(png)})" if png else ""))
 
     # 4. hardware behavioural simulation
     import shutil
@@ -116,6 +123,9 @@ def main():
     simulator = {"xsim": "Vivado xsim", "verilator": "Verilator", "icarus": "Icarus Verilog"}[choice]
     print(f"[4] behavioural simulation of rtl/cnn_accel.sv ({simulator}, L={args.lanes} lanes x P={args.par} channels)")
     result = sim.run(args.output, choice)
+    if not result["passed"]:
+        print(result["log"].rstrip())
+        raise SystemExit("FAIL: hardware simulation did not pass")
     names = [entry["name"] for entry in summary["layers"]]
     for item in result["layers"]:
         status = "ok" if item["match"] == item["count"] else "MISMATCH"

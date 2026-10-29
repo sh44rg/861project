@@ -30,6 +30,11 @@ add_files -fileset sim_1 -norecurse [file join $root tb tb_pool_engine.sv]
 add_files -fileset sim_1 -norecurse [file join $root tb tb_pool_k3.sv]
 
 set mem_dir [file join $root build run]
+set params_file [file join $mem_dir params.tcl]
+if {![file exists $params_file]} {
+    error "Missing build/run/params.tcl; run python/compile.py first"
+}
+source $params_file
 if {[file exists [file join $mem_dir desc.mem]]} {
     add_files -fileset sim_1 -norecurse [glob -directory $mem_dir *.mem]
 } else {
@@ -38,8 +43,11 @@ if {[file exists [file join $mem_dir desc.mem]]} {
 
 set_property top cnn_accel [get_filesets sources_1]
 # Elaboration/synthesis of the design sources reads the ROM images by absolute path.
-set_property generic "MEM_DIR=\"$mem_dir/\"" [get_filesets sources_1]
+set_property generic [concat $accel_generics [list "MEM_DIR=\"$mem_dir/\""]] [get_filesets sources_1]
 set_property top $sim_top [get_filesets sim_1]
+if {$sim_top eq "tb_cnn_accel"} {
+    set_property generic $accel_generics [get_filesets sim_1]
+}
 set_property verilog_define {FLAT_MEM} [get_filesets sim_1]
 set_property xsim.simulate.runtime all [get_filesets sim_1]
 update_compile_order -fileset sources_1

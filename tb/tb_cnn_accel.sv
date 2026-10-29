@@ -13,6 +13,7 @@ module tb_cnn_accel;
     parameter integer W_ROWS = 4096;
     parameter integer T_ROWS = 1024;
     parameter integer C_ROWS = 256;
+    parameter integer RW = 20;
     parameter integer TIMEOUT = 50000000;
     parameter MEM_DIR = "build/run/";
     localparam integer AW = 17;
@@ -45,7 +46,7 @@ module tb_cnn_accel;
     always #5 clk = ~clk;
 
     cnn_accel #(
-        .L(L), .P(P), .POOL_LANES(POOL_LANES), .MAX_LAYERS(MAX_LAYERS),
+        .L(L), .P(P), .POOL_LANES(POOL_LANES), .MAX_LAYERS(MAX_LAYERS), .RW(RW),
         .FM_DEPTH(FM_DEPTH), .W_ROWS(W_ROWS), .T_ROWS(T_ROWS), .C_ROWS(C_ROWS),
         .MEM_DIR(MEM_DIR)
     ) dut (

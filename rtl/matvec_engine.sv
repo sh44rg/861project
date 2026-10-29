@@ -27,7 +27,7 @@ module matvec_engine #(
     output reg signed [7:0]             out_data
 );
     localparam integer CHUNKS = (IN_DIM + LANES - 1) / LANES;
-    localparam integer BANK_DEPTH = OUT_DIM * CHUNKS;
+    localparam integer BANK_DEPTH = (OUT_DIM * IN_DIM + LANES - 1) / LANES;
     localparam integer ROW_W = (OUT_DIM <= 1) ? 1 : $clog2(OUT_DIM);
     localparam integer CHUNK_W = (CHUNKS <= 1) ? 1 : $clog2(CHUNKS);
 
@@ -44,6 +44,7 @@ module matvec_engine #(
 
     integer lane;
     integer input_index;
+    integer flat_index, bank_index;
     reg signed [7:0] lane_weight;
     reg signed [63:0] cycle_sum;
     reg signed [63:0] next_accumulator;
@@ -76,10 +77,13 @@ module matvec_engine #(
     initial begin
         if (LANES != 4)
             $fatal(1, "this baseline memory wrapper currently requires LANES=4");
-        $readmemh(WEIGHT_LANE0_FILE, weight_mem0);
-        $readmemh(WEIGHT_LANE1_FILE, weight_mem1);
-        $readmemh(WEIGHT_LANE2_FILE, weight_mem2);
-        $readmemh(WEIGHT_LANE3_FILE, weight_mem3);
+        $readmemh(WEIGHT_LANE0_FILE, weight_mem0, 0, (OUT_DIM * IN_DIM - 1) / LANES);
+        if (OUT_DIM * IN_DIM > 1)
+            $readmemh(WEIGHT_LANE1_FILE, weight_mem1, 0, (OUT_DIM * IN_DIM - 2) / LANES);
+        if (OUT_DIM * IN_DIM > 2)
+            $readmemh(WEIGHT_LANE2_FILE, weight_mem2, 0, (OUT_DIM * IN_DIM - 3) / LANES);
+        if (OUT_DIM * IN_DIM > 3)
+            $readmemh(WEIGHT_LANE3_FILE, weight_mem3, 0, (OUT_DIM * IN_DIM - 4) / LANES);
         $readmemh(MULTIPLIER_FILE, multiplier_mem);
         $readmemh(SHIFT_FILE, shift_mem);
     end
@@ -89,15 +93,19 @@ module matvec_engine #(
         input_index = 0;
         for (lane = 0; lane < LANES; lane = lane + 1) begin
             input_index = chunk * LANES + lane;
-            case (lane)
-                0: lane_weight = weight_mem0[row * CHUNKS + chunk];
-                1: lane_weight = weight_mem1[row * CHUNKS + chunk];
-                2: lane_weight = weight_mem2[row * CHUNKS + chunk];
-                default: lane_weight = weight_mem3[row * CHUNKS + chunk];
-            endcase
-            if (input_index < IN_DIM)
+            flat_index = row * IN_DIM + input_index;
+            bank_index = flat_index / LANES;
+            lane_weight = 0;
+            if (input_index < IN_DIM) begin
+                case (flat_index % LANES)
+                    0: lane_weight = weight_mem0[bank_index];
+                    1: lane_weight = weight_mem1[bank_index];
+                    2: lane_weight = weight_mem2[bank_index];
+                    default: lane_weight = weight_mem3[bank_index];
+                endcase
                 cycle_sum = cycle_sum
                     + $signed(lane_weight) * $signed(x_mem[input_index]);
+            end
         end
         next_accumulator = accumulator + cycle_sum;
     end

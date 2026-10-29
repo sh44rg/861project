@@ -17,3 +17,4 @@ third_party/
 *.cache/
 *.hw/
 *.ip_user_files/
+results/*.log

@@ -1,0 +1,25 @@
+{
+  "model": "lenet5",
+  "dataset": "mnist",
+  "test_images": 10000,
+  "float_accuracy": 0.9922,
+  "int8_accuracy": 0.9923,
+  "int8_float_agreement": 0.9995,
+  "percentile": 99.99,
+  "percentile_study_validation": {
+    "99.9": 0.9914,
+    "99.99": 0.9918,
+    "99.999": 0.9916,
+    "100.0": 0.9916
+  },
+  "input_scale": 0.007874015748031496,
+  "output_scales": [
+    0.04330494372879389,
+    0.030888557366142662,
+    0.027620524648150183,
+    0.03830038965469046,
+    0.11599469737587585
+  ],
+  "macs": 416520,
+  "weights": 61470
+}

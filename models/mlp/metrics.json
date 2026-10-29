@@ -1,0 +1,23 @@
+{
+  "model": "mlp",
+  "dataset": "mnist",
+  "test_images": 10000,
+  "float_accuracy": 0.9828,
+  "int8_accuracy": 0.9828,
+  "int8_float_agreement": 0.9998,
+  "percentile": 99.99,
+  "percentile_study_validation": {
+    "99.9": 0.9826,
+    "99.99": 0.9828,
+    "99.999": 0.9822,
+    "100.0": 0.9824
+  },
+  "input_scale": 0.007874015748031496,
+  "output_scales": [
+    0.029996406810061396,
+    0.044252649332584,
+    0.11868941773282674
+  ],
+  "macs": 109184,
+  "weights": 109184
+}

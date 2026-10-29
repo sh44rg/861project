@@ -1,124 +1,96 @@
-# Integer transformer, LeNet, and AlexNet
+# INT8 CNN accelerator for the Alveo U250
 
-This repository implements three INT8 inference workloads for the Alveo U250
-project: a Llama-style transformer, a LeNet-style MNIST CNN, and a width-scaled
-AlexNet. All three use the rounding and requantization contract in
-`python/fixed.py`. Both CNNs are simulated end to end. The demo transformer
-(16-wide, 2 layers, 32 tokens) also has a bit-exact RTL token pipeline.
-See `docs/DESIGN.md` for the measured cycles and the decision versus
-optimization split.
+One generic, parameterised INT8 accelerator (`rtl/cnn_accel.sv`) runs three
+trained networks, each bit-exact against PyTorch in behavioural simulation:
 
-The checked-in default is a deliberately small deterministic transformer
-(`demo`: 16-wide, 2 layers, 32 tokens) so that the complete software flow and
-RTL unit tests finish in seconds. The same Python arithmetic is parameterized
-for llama2.c checkpoints; generated memory files are consumed directly by the
-RTL.
+| Model | Dataset | Notes |
+|---|---|---|
+| MLP 784-128-64-10 | MNIST | matrix-vector workload |
+| LeNet-5 | MNIST | classic CNN, 5x5 kernels |
+| AlexNet (5 conv + 3 FC, overlapping pools) | CIFAR-10 | 89 M MACs, 1.3 M weights |
+
+INT8 accuracy on the full test sets: 98.28%, 99.23% and 89.85%. On AlexNet the
+default 32x32 array takes 88,206 cycles per image, 1,014x fewer than a scalar
+baseline, at 98.8% MAC utilisation.
+
+A Llama-style integer transformer token pipeline (`rtl/transformer_top.sv`)
+is included as an extension.
+
+* Measured results (accuracy, bit-exact counts, ablation, sweep, resources): [docs/RESULTS.md](docs/RESULTS.md)
+* Decisions vs optimisations, and limitations: [docs/DESIGN.md](docs/DESIGN.md)
+* Demo runbook (Icarus, Verilator and Vivado): [docs/VIVADO_DEMO.md](docs/VIVADO_DEMO.md)
+* Report draft and presentation plan with Q&A: [docs/REPORT_DRAFT.md](docs/REPORT_DRAFT.md),
+  [docs/PRESENTATION.md](docs/PRESENTATION.md)
+
+## Architecture
+
+```
+            descriptor ROM (per layer: shape, kernel, stride, pad, pool, ROM bases)
+                               |
+ image --> fm0 <-> fm1 ---> mac_engine (L lanes x P output channels, 5-stage pipeline)
+           ping-pong   L reads  |  tap table: lane address offsets (no dividers)
+           buffers              |  weight ROM: P x L INT8 per row
+                                v
+                        requant (32x32) + ReLU --> pool_fuse (max-pool on write) --> fm
+                                                   pool_engine (unfused pools, ablation)
+```
+
+FC layers run as 1x1 convolutions on the same engine. `python/compile.py`
+turns a quantised network into the descriptor ROM, tap table, weight rows,
+coefficients and per-layer expected outputs.
 
 ## Quick start
 
-Requirements: Python 3.10+, NumPy, GNU Make, and Icarus Verilog 12+ (or
-Vivado/XSim).
+Requirements: Python 3.10+, `pip install -r requirements.txt` (numpy, torch,
+matplotlib), Icarus Verilog 12+, GNU Make. Optional: Verilator 5 (used
+automatically when installed; an AlexNet image simulates in under a second
+instead of about 3.5 minutes in Icarus), Vivado (xsim demo and synthesis),
+Yosys (per-module synthesis estimates).
 
 ```sh
 make setup
-make all
+make data          # MNIST and CIFAR-10 into data/
+make test          # unit tests, every model, 40 random layer shapes, transformer
+make demo MODEL=alexnet INDEX=1234
 ```
 
-`make all`:
+The trained models are checked in under `models/`; `make train` retrains them.
 
-1. generates and exports a deterministic quantized demo model;
-2. runs the integer transformer and writes golden tokens/debug tensors;
-3. generates RTL unit-test vectors and lane-banked memory files;
-4. runs the Python tests, the transformer unit tests and demo token pipeline,
-   and the LeNet and AlexNet simulations at scalar, 3-wide, and fully unrolled
-   datapaths.
-
-Useful targets:
+## Demo
 
 ```sh
-make demo       # regenerate the transformer demo, golden outputs, and vectors
-make test-py    # fixed-point, transformer, and CNN reference tests
-make test-rtl   # transformer units and the demo token pipeline, with iverilog
-make test-cnn   # LeNet units plus scalar, 3-wide, and unrolled image runs
-make test-alexnet
-make sim-cnn    # one LeNet image, unrolled datapath
-make sim-alexnet
-make clean
+python3 python/demo.py --model alexnet --index 1234   # or lenet5 / mlp, --random
+python3 python/demo.py --model alexnet --index 1234 --xsim   # Vivado simulator
 ```
 
-## MNIST CNN demo
+The script prints the PyTorch float output, the PyTorch INT8 penultimate
+layer and logits, simulates the RTL (which checks every layer against
+PyTorch), and compares the last two layers side by side.
+
+## Reproducing the results
 
 ```sh
-python3 python/cnn_torch_demo.py --sample 0
-python3 python/cnn_demo.py --index 17
-make sim-cnn
+make regress          # 200 random test images per model, every layer checked
+make regress-random   # 200 random layer shapes across 5 array configurations
+make sweep            # ablation and L x P sweep (LeNet-5, AlexNet)
+make synth            # per-module Yosys synthesis for UltraScale+
+make results          # all of the above, then docs/RESULTS.md and docs/figures/
+make vivado-synth     # Vivado out-of-context synthesis (lab machine)
 ```
 
-The PyTorch command prints the penultimate INT8 layer and the final INT8
-logits. `make sim-cnn` fails unless the RTL produces those same values. The
-packaged network reaches 98.2% INT8 accuracy on 1,000 MNIST test images, with
-100% argmax agreement against the float model. On the packaged digit, Icarus
-measures 221,325 cycles with a scalar datapath and 24,301 cycles with the
-unrolled datapath (121 conv lanes, 16 FC lanes, 9 pool lanes). `make sim-cnn`
-is the unrolled run.
+## Layout
 
-## AlexNet demo
-
-The second CNN uses the torchvision AlexNet kernel schedule on MNIST resized
-to 64×64 and repeated across three channels. Widths are 4, 8, 16, 16, 16 and
-the classifier is 64, 64, 10. The saved model is `models/alexnet/quantized.npz`.
-Retrain with `python3 python/alexnet_train.py`.
-
-```sh
-python3 python/alexnet_demo.py --sample 0
-make sim-alexnet
-```
-
-Sample 0 is the digit 7. The integer logits are `-52 -4 11 16 -36 -18 -106 45 1 14`.
-On 1,000 test images the float model is 92.9% accurate, the INT8 model is
-93.0%, and the two argmaxes agree on 99.4%. On the packaged digit, Icarus
-measures 426,079 cycles with a scalar datapath and 10,695 cycles unrolled.
-`make sim-alexnet` is the unrolled run. The RTL check covers the 64-value FC2
-layer and the 10 logits.
-
-## Demo transformer
-
-`make demo` exports the deterministic model and packs `build/demo/top/` for
-`transformer_top`. `make test-rtl` ends in `tb_transformer_top`. The prompt is
-tokens 1, 7, 3. The six argmaxes are 1, 0, 3, 3, 3, 3, and the logits after the
-first token and after the full prompt match the integer reference. Icarus
-measures 2133, 2149, 2165, 2181, 2197, and 2213 cycles for those six forwards.
-
-## Exporting a llama2.c checkpoint
-
-```sh
-python3 python/export.py \
-  --checkpoint path/to/stories260K.bin \
-  --output build/stories260k \
-  --lanes 8
-```
-
-The exporter reads dimensions from the checkpoint header instead of relying on
-hard-coded model sizes. It folds RMSNorm gains into the following matrix
-columns, quantizes matrix rows to INT8, and emits JSON metadata plus lane-banked
-hex files. Run `python3 python/ref_int.py --model build/stories260k/model.json`
-to produce golden outputs.
-
-## Repository layout
-
-- `python/`: transformer export and reference, CNN training, quantization, and
-  the demos
-- `rtl/`: the demo transformer token pipeline, the shared conv/pool/FC engines,
-  and both CNN controllers
-- `tb/`: self-checking behavioral testbenches
-- `models/cnn/`: trained float weights and the quantized LeNet
-- `models/alexnet/`: trained float weights and the quantized AlexNet
-- `build/`: generated memories, logs, and debug dumps
-- `docs/`: design measurements and the Vivado demo
-
-## Current boundary
-
-Both CNN image paths and the demo transformer token pipeline are verified in
-behavioral simulation. stories260K and stories15M still run as the integer
-reference after export. Synthesis utilization and achievable clock are still
-open. Cycle counts in `docs/DESIGN.md` are Icarus measurements.
+* `rtl/` accelerator (`cnn_accel`, `mac_engine`, `pool_fuse`, `pool_engine`,
+  `requant_relu`) and the transformer extension
+* `tb/` self-checking benches (`tb_cnn_accel` checks every layer)
+* `python/` training (`train.py`, `nets.py`), quantisation and the PyTorch
+  golden model (`qnet.py`), compiler (`compile.py`), simulation and demo
+  (`sim.py`, `demo.py`), verification and measurement (`regress.py`,
+  `sweep.py`, `synth.py`, `report.py`), transformer flow
+* `models/` trained float (`model.pt`) and INT8 (`quantized.npz`) models with metrics
+* `results/` raw measurement data behind docs/RESULTS.md (regressions, sweeps, synthesis)
+* `mem_examples/` (in the submission zip only) compiled memory-initialisation files for
+  test image 0 of each model; copy one into `build/run/` to simulate `tb_cnn_accel`
+  without Python, e.g. `mkdir -p build/run && cp mem_examples/alexnet/* build/run/`
+* `scripts/` Vivado project and synthesis scripts, `package.sh` for the submission zip
+* `tests/` Python unit tests

@@ -1,0 +1,80 @@
+{
+  "model": "alexnet",
+  "images": 8,
+  "bit_exact": 8,
+  "class_agreement": 8,
+  "hardware_correct": 8,
+  "hardware_accuracy": 1.0,
+  "cycles": [
+    88206
+  ],
+  "lanes": 32,
+  "par": 32,
+  "simulator": "icarus",
+  "results": [
+    {
+      "index": 7755,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 88206,
+      "bit_exact": true
+    },
+    {
+      "index": 8335,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 88206,
+      "bit_exact": true
+    },
+    {
+      "index": 2252,
+      "label": 3,
+      "reference": 3,
+      "hardware": 3,
+      "cycles": 88206,
+      "bit_exact": true
+    },
+    {
+      "index": 8968,
+      "label": 8,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 88206,
+      "bit_exact": true
+    },
+    {
+      "index": 5781,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 88206,
+      "bit_exact": true
+    },
+    {
+      "index": 6247,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 88206,
+      "bit_exact": true
+    },
+    {
+      "index": 6838,
+      "label": 1,
+      "reference": 1,
+      "hardware": 1,
+      "cycles": 88206,
+      "bit_exact": true
+    },
+    {
+      "index": 9442,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 88206,
+      "bit_exact": true
+    }
+  ]
+}

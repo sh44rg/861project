@@ -65,11 +65,16 @@ def synthesise(top: str, files: list[str], params: dict) -> dict:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mac", nargs="*", default=["8x4", "16x8", "32x16", "32x32", "64x16"],
+    parser.add_argument("--mac", nargs="*", default=["8x4", "16x8", "32x8", "32x16", "32x32", "64x16"],
                         help="LxP mac_engine configurations")
+    parser.add_argument("--output", type=Path, default=ROOT / "results" / "synth_yosys.json",
+                        help="JSON output path (default: results/synth_yosys.json)")
     args = parser.parse_args()
+    tool_version = subprocess.run(["yosys", "-V"], cwd=ROOT, check=True,
+                                  capture_output=True, text=True).stdout.split()[1]
     reports = []
     jobs = [("requant_relu", ["rtl/requant_relu.sv"], {}),
+            ("pool_fuse", ["rtl/pool_fuse.sv"], {"P": 8}),
             ("pool_fuse", ["rtl/pool_fuse.sv"], {"P": 16}),
             ("pool_fuse", ["rtl/pool_fuse.sv"], {"P": 32})]
     # pool_engine uses SystemVerilog array ports that Yosys cannot parse; it is
@@ -79,12 +84,12 @@ def main():
         jobs.append(("mac_engine", ["rtl/requant_relu.sv", "rtl/mac_engine.sv"], {"L": lanes, "P": par}))
     for top, files, params in jobs:
         report = synthesise(top, files, params)
+        report["tool_version"] = tool_version
         reports.append(report)
         print(f"{top:12} {json.dumps(params):22} LUT {report['LUT']:7d}  FF {report['FF']:7d}  "
               f"DSP {report['DSP48E2']:5d}  CARRY {report['CARRY']:5d}  ({report['seconds']}s)", flush=True)
-    out = ROOT / "results"
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "synth_yosys.json").write_text(json.dumps(reports, indent=2) + "\n")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(reports, indent=2) + "\n")
 
 
 if __name__ == "__main__":

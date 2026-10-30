@@ -21,7 +21,7 @@ if {$sim_top eq ""} { set sim_top "tb_cnn_accel" }
 set root [file normalize [file join [file dirname [info script]] ".."]]
 create_project -force cnn_accel_u250 [file join $root $project_dir] -part xcu250-figd2104-2L-e
 
-set accel_rtl {requant_relu.sv mac_engine.sv pool_fuse.sv pool_engine.sv cnn_accel.sv}
+set accel_rtl {requant_relu.sv mac_engine.sv pool_fuse.sv pool_engine.sv feature_ram_replica.sv cnn_accel.sv}
 foreach name $accel_rtl {
     add_files -norecurse [file join $root rtl $name]
 }

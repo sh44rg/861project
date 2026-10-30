@@ -72,7 +72,7 @@ def figures(sweeps: dict):
         return []
     FIGURES.mkdir(parents=True, exist_ok=True)
     made = []
-    colours = {"lenet5": "#2a6f97", "alexnet": "#c8553d"}
+    colours = {"mlp": "#6a994e", "lenet5": "#2a6f97", "alexnet": "#c8553d"}
 
     fig, ax = plt.subplots(figsize=(6.4, 3.2))
     for offset, (model, data) in enumerate(sweeps.items()):
@@ -186,7 +186,7 @@ def main():
         lines.append(f"| Random layer shapes (k 1-11, stride 1-3, pad 0-2, 4 pool types, {configs} array configs) | "
                      f"{len(rand)} | {exact}/{len(rand)} | - | - |")
 
-    sweeps = {m: _load(f"sweep_{m}.json") for m in ("lenet5", "alexnet")}
+    sweeps = {m: _load(f"sweep_{m}.json") for m in ("mlp", "lenet5", "alexnet")}
     sweeps = {k: v for k, v in sweeps.items() if v}
     for model, data in sweeps.items():
         lines += ["", f"## Ablation: {TITLES[model]} ({data['macs']:,} MACs)", "",
@@ -220,7 +220,10 @@ def main():
 
     synth = _load("synth_yosys.json")
     if synth:
-        lines += ["", "## Per-module synthesis (Yosys, UltraScale+ cells)", "",
+        version = synth[0].get("tool_version")
+        synth_title = f"## Per-module synthesis (Yosys {version}, UltraScale+ cells)" if version else \
+            "## Per-module synthesis (Yosys, UltraScale+ cells)"
+        lines += ["", synth_title, "",
                   "| Module | Parameters | LUT | FF | DSP48E2 | CARRY |", "|---|---|---:|---:|---:|---:|"]
         for s in synth:
             params = ", ".join(f"{k}={v}" for k, v in s["params"].items()) or "-"

@@ -13,8 +13,11 @@ module tb_cnn_accel;
     parameter integer W_ROWS = 4096;
     parameter integer T_ROWS = 1024;
     parameter integer C_ROWS = 256;
+    parameter integer FM_REPLICAS = 0;
+    parameter integer ENABLE_FUSE = 1;
     parameter integer RW = 20;
     parameter integer TIMEOUT = 50000000;
+    parameter integer TIMEOUT_CYCLES = TIMEOUT;
     parameter MEM_DIR = "build/run/";
     localparam integer AW = 17;
     localparam integer EXP_MAX = 1 << 18;
@@ -48,6 +51,7 @@ module tb_cnn_accel;
     cnn_accel #(
         .L(L), .P(P), .POOL_LANES(POOL_LANES), .MAX_LAYERS(MAX_LAYERS), .RW(RW),
         .FM_DEPTH(FM_DEPTH), .W_ROWS(W_ROWS), .T_ROWS(T_ROWS), .C_ROWS(C_ROWS),
+        .FM_REPLICAS(FM_REPLICAS), .ENABLE_FUSE(ENABLE_FUSE),
         .MEM_DIR(MEM_DIR)
     ) dut (
         .clk(clk), .rst_n(rst_n), .start(start),
@@ -123,7 +127,7 @@ module tb_cnn_accel;
         start <= 1;
         @(posedge clk);
         start <= 0;
-        repeat (TIMEOUT) @(posedge clk);
+        repeat (TIMEOUT_CYCLES) @(posedge clk);
         $fatal(1, "cnn_accel timeout");
     end
 endmodule

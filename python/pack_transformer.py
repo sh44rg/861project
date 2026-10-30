@@ -16,7 +16,6 @@ from export import write_hex  # noqa: E402
 from ref_int import IntegerTransformer  # noqa: E402
 
 
-LANES = 4
 NAMES = ("wq", "wk", "wv", "wo", "w1", "w2", "w3")
 
 
@@ -68,30 +67,36 @@ def _pack_matrix(weight: np.ndarray, lanes: int) -> list[list[int]]:
     return [flat[lane::lanes].astype(np.int16).tolist() for lane in range(lanes)]
 
 
-def _rebuild(banks: list[list[int]], base: int, out_dim: int, in_dim: int) -> np.ndarray:
-    chunks = in_dim // LANES
+def _rebuild(banks: list[list[int]], base: int, out_dim: int, in_dim: int,
+             lanes: int) -> np.ndarray:
+    chunks = in_dim // lanes
     rebuilt = np.zeros((out_dim, in_dim), dtype=np.int8)
     for row in range(out_dim):
         for chunk in range(chunks):
-            for lane in range(LANES):
-                rebuilt[row, chunk * LANES + lane] = np.int8(banks[lane][base + row * chunks + chunk])
+            for lane in range(lanes):
+                rebuilt[row, chunk * lanes + lane] = np.int8(banks[lane][base + row * chunks + chunk])
     return rebuilt
 
 
 def pack(model_path: Path, output: Path, prompt: list[int], forwards: int,
-         golden_path: Path | None = None) -> None:
+         golden_path: Path | None = None, cache_bits: int = 8,
+         context_len: int | None = None) -> None:
     meta = json.loads(model_path.read_text())
     cfg = meta["config"]
+    context_len = int(cfg["seq_len"]) if context_len is None else int(context_len)
+    if not 1 <= context_len <= int(cfg["seq_len"]):
+        raise ValueError("context must fit the exported model")
     if not prompt or not len(prompt) <= forwards <= int(cfg["seq_len"]):
         raise ValueError("forwards must cover a nonempty prompt and fit the model context")
     if any(not 0 <= token < int(cfg["vocab_size"]) for token in prompt):
         raise ValueError("prompt token outside vocabulary")
-    if int(meta["memory"]["lanes"]) != LANES:
-        raise SystemExit("transformer_top expects the demo export with --lanes 4")
+    lanes = int(meta["memory"]["lanes"])
+    if not 1 <= lanes <= 4:
+        raise SystemExit("transformer_top supports --lanes 1..4")
     weights = np.load(model_path.parent / meta["weights"])
     output.mkdir(parents=True, exist_ok=True)
 
-    banks: list[list[int]] = [[] for _ in range(LANES)]
+    banks: list[list[int]] = [[] for _ in range(lanes)]
     multipliers: list[int] = []
     shifts: list[int] = []
     cursor = 0
@@ -101,21 +106,21 @@ def pack(model_path: Path, output: Path, prompt: list[int], forwards: int,
             matrix = weights[f"{key}.weight"]
             if tuple(matrix.shape) != (out_dim, in_dim):
                 raise SystemExit(f"{key} shape {matrix.shape} != {(out_dim, in_dim)}")
-            parts = _pack_matrix(matrix, LANES)
-            for lane in range(LANES):
+            parts = _pack_matrix(matrix, lanes)
+            for lane in range(lanes):
                 banks[lane].extend(parts[lane])
-            rebuilt = _rebuild(banks, cursor, out_dim, in_dim)
+            rebuilt = _rebuild(banks, cursor, out_dim, in_dim, lanes)
             if not np.array_equal(rebuilt, matrix):
                 raise SystemExit(f"lane packing did not round-trip {key}")
-            cursor += out_dim * (in_dim // LANES)
+            cursor += out_dim * (in_dim // lanes)
             multipliers.extend(int(value) for value in weights[f"{key}.multiplier"])
             shifts.extend(int(value) for value in weights[f"{key}.shift"])
 
     classifier = weights["classifier.weight"]
-    parts = _pack_matrix(classifier, LANES)
-    for lane in range(LANES):
+    parts = _pack_matrix(classifier, lanes)
+    for lane in range(lanes):
         banks[lane].extend(parts[lane])
-    rebuilt = _rebuild(banks, cursor, classifier.shape[0], classifier.shape[1])
+    rebuilt = _rebuild(banks, cursor, classifier.shape[0], classifier.shape[1], lanes)
     if not np.array_equal(rebuilt, classifier):
         raise SystemExit("lane packing did not round-trip classifier")
     multipliers.extend(int(value) for value in weights["classifier.multiplier"])
@@ -123,18 +128,19 @@ def pack(model_path: Path, output: Path, prompt: list[int], forwards: int,
     if len({len(bank) for bank in banks}) != 1:
         raise SystemExit("lane banks have different lengths")
 
-    for lane, bank in enumerate(banks):
+    for lane in range(4):
+        bank = banks[lane] if lane < lanes else [0] * len(banks[0])
         write_hex(output / f"w.lane{lane}.mem", np.array(bank, dtype=np.int8), 8)
     write_hex(output / "multiplier.mem", np.array(multipliers, dtype=np.int32), 32)
     write_hex(output / "shift.mem", np.array(shifts, dtype=np.int32), 8)
     write_hex(output / "embedding.mem", weights["embedding"], 8)
     head_dim = int(cfg["dim"]) // int(cfg["n_heads"])
-    cos, sin = _rope_table(int(cfg["seq_len"]), head_dim)
+    cos, sin = _rope_table(context_len, head_dim)
     write_hex(output / "rope_cos.mem", cos, 16)
     write_hex(output / "rope_sin.mem", sin, 16)
     write_hex(output / "silu.mem", _silu_lut(), 16)
 
-    model = IntegerTransformer(model_path, None)
+    model = IntegerTransformer(model_path, None, cache_bits=cache_bits)
     seen: list[int] = []
     logits = None
     first_logits = None
@@ -168,12 +174,15 @@ def main():
     parser.add_argument("--tokens", default="1,7,3")
     parser.add_argument("--forwards", type=int, default=6)
     parser.add_argument("--golden", type=Path, help="optional matching golden token stream")
+    parser.add_argument("--cache-bits", type=int, choices=(4, 8), default=8)
+    parser.add_argument("--context", type=int, help="limit the packed RoPE table to this context")
     args = parser.parse_args()
     prompt = [int(value) for value in args.tokens.split(",") if value]
     if args.forwards < len(prompt):
         parser.error("--forwards must cover the prompt")
     try:
-        pack(args.model, args.output, prompt, args.forwards, args.golden)
+        pack(args.model, args.output, prompt, args.forwards, args.golden,
+             args.cache_bits, args.context)
     except ValueError as exc:
         parser.error(str(exc))
 

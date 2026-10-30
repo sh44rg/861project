@@ -8,6 +8,7 @@ module attention_unit #(
     parameter integer HEAD_DIM = 4,
     parameter integer MAX_CONTEXT = 8,
     parameter integer SCORE_DIVISOR = 8,
+    parameter integer CACHE_BITS = 8,
     parameter EXP_LUT_FILE = "build/vectors/attention_exp.mem"
 ) (
     input  wire                                  clk,
@@ -33,8 +34,8 @@ module attention_unit #(
     localparam [2:0] IDLE = 0, SCORE = 1, EXP_SUM = 2, OUTPUT_VALUE = 3;
 
     reg signed [7:0] query [0:HEAD_DIM-1];
-    reg signed [7:0] key_cache [0:MAX_CONTEXT*HEAD_DIM-1];
-    reg signed [7:0] value_cache [0:MAX_CONTEXT*HEAD_DIM-1];
+    reg signed [CACHE_BITS-1:0] key_cache [0:MAX_CONTEXT*HEAD_DIM-1];
+    reg signed [CACHE_BITS-1:0] value_cache [0:MAX_CONTEXT*HEAD_DIM-1];
     reg signed [7:0] scores [0:MAX_CONTEXT-1];
     reg [15:0] weights [0:MAX_CONTEXT-1];
     reg [15:0] exp_lut [0:255];
@@ -67,6 +68,24 @@ module attention_unit #(
         end
     endfunction
 
+    function automatic signed [CACHE_BITS-1:0] quantize_cache;
+        input signed [7:0] value;
+        reg signed [7:0] clipped;
+        begin
+            if (CACHE_BITS == 4) begin
+                if (value > 7)
+                    clipped = 8'sd7;
+                else if (value < -8)
+                    clipped = -8'sd8;
+                else
+                    clipped = value;
+            end else begin
+                clipped = value;
+            end
+            quantize_cache = clipped;
+        end
+    endfunction
+
     function automatic signed [63:0] rounded_divide;
         input signed [63:0] numerator;
         input [31:0] denominator;
@@ -79,6 +98,8 @@ module attention_unit #(
     endfunction
 
     initial begin
+        if (CACHE_BITS != 4 && CACHE_BITS != 8)
+            $fatal(1, "attention CACHE_BITS must be 4 or 8");
         $readmemh(EXP_LUT_FILE, exp_lut);
     end
 
@@ -134,8 +155,8 @@ module attention_unit #(
             if (q_we)
                 query[q_index] <= q_data;
             if (kv_we) begin
-                key_cache[kv_position * HEAD_DIM + kv_index] <= k_data;
-                value_cache[kv_position * HEAD_DIM + kv_index] <= v_data;
+                key_cache[kv_position * HEAD_DIM + kv_index] <= quantize_cache(k_data);
+                value_cache[kv_position * HEAD_DIM + kv_index] <= quantize_cache(v_data);
             end
 
             case (state)

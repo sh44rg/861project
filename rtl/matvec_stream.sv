@@ -7,19 +7,20 @@
 module matvec_stream #(
     parameter integer MAX_IN = 32,
     parameter integer MAX_OUT = 32,
-    parameter integer LANES = 4
+    parameter integer LANES = 4,
+    parameter integer WEIGHT_AW = 16
 ) (
     input  wire                          clk,
     input  wire                          rst_n,
     input  wire                          start,
     input  wire [15:0]                   cfg_in_dim,
     input  wire [15:0]                   cfg_out_dim,
-    input  wire [15:0]                   base_w,
+    input  wire [WEIGHT_AW-1:0]          base_w,
     input  wire [15:0]                   base_coeff,
     input  wire                          x_we,
     input  wire [$clog2(MAX_IN)-1:0]     x_addr,
     input  wire signed [7:0]             x_data,
-    output wire [15:0]                   w_addr [0:LANES-1],
+    output wire [WEIGHT_AW-1:0]          w_addr [0:LANES-1],
     input  wire signed [7:0]             w_data [0:LANES-1],
     output wire [15:0]                   coeff_addr,
     input  wire signed [31:0]            coeff_mult,
@@ -32,7 +33,8 @@ module matvec_stream #(
 );
     reg signed [7:0] x_mem [0:MAX_IN-1];
     reg [15:0] row = 0, chunk = 0;
-    reg [15:0] in_dim_r = 0, out_dim_r = 0, chunks_r = 1, base_w_r = 0, base_c_r = 0;
+    reg [15:0] in_dim_r = 0, out_dim_r = 0, chunks_r = 1, base_c_r = 0;
+    reg [WEIGHT_AW-1:0] base_w_r = 0;
     reg signed [63:0] accumulator;
     reg signed [63:0] cycle_sum;
     reg signed [63:0] next_accumulator;
@@ -118,11 +120,9 @@ module matvec_stream #(
             if (x_we)
                 x_mem[x_addr] <= x_data;
             if (start && !busy) begin
-                if (LANES != 4)
-                    $fatal(1, "matvec_stream lanes must be 4");
                 if (cfg_in_dim == 0 || cfg_out_dim == 0 ||
                     cfg_in_dim > MAX_IN || cfg_out_dim > MAX_OUT ||
-                    cfg_in_dim[1:0] != 0)
+                    (cfg_in_dim % LANES) != 0)
                     $fatal(1, "illegal matvec shape in=%0d out=%0d", cfg_in_dim, cfg_out_dim);
                 busy <= 1'b1;
                 row <= 0;

@@ -30,6 +30,32 @@ Every run compares **every layer's** INT8 output buffer with the PyTorch integer
 | AlexNet (CIFAR-10 adaptation), Icarus Verilog cross-check | 8 | 8/8 | 8/8 | 100.0% |
 | Random layer shapes (k 1-11, stride 1-3, pad 0-2, 4 pool types, 6 array configs) | 200 | 200/200 | - | - |
 
+## Ablation: MLP 784-128-64-10 (109,184 MACs)
+
+Same RTL; each row adds one optimisation. Bit-exact rows were simulated; 'model' rows use the exact cycle model, which matched every simulated row.
+
+| | Configuration | Multipliers | Cycles | Speed-up | MAC utilisation | Feature buffer | Check |
+|---|---|---:|---:|---:|---:|---:|---|
+| A0 | Scalar baseline: 1 multiplier, separate pool pass | 1 | 109,211 | 1.0x | 100.0% | 1,024 B | bit-exact |
+| A1 | + 32 lanes over one channel's kernel taps | 32 | 3,503 | 31.2x | 97.4% | 1,024 B | bit-exact |
+| A2 | + 32 output channels share each activation read | 1024 | 137 | 797.2x | 77.8% | 1,024 B | bit-exact |
+| A3 | + flattened channel x kernel reduction | 1024 | 137 | 797.2x | 77.8% | 1,024 B | bit-exact |
+| A4 | + fused max-pool with dead-output elimination | 1024 | 137 | 797.2x | 77.8% | 1,024 B | bit-exact |
+
+Array sweep of the final design (MLP 784-128-64-10):
+
+| L x P | Multipliers | Cycles | Speed-up vs scalar | Utilisation | Latency @ 200 MHz | Images/s @ 200 MHz |
+|---|---:|---:|---:|---:|---:|---:|
+| 8 x 4 | 32 | 3,443 | 32x | 99.1% | 17.2 us | 58,089 |
+| 16 x 8 | 128 | 883 | 124x | 96.6% | 4.4 us | 226,501 |
+| 32 x 8 | 256 | 463 | 236x | 92.1% | 2.3 us | 431,965 |
+| 32 x 16 | 512 | 245 | 446x | 87.0% | 1.2 us | 816,327 |
+| 32 x 32 | 1024 | 137 | 797x | 77.8% | 0.7 us | 1,459,854 |
+| 64 x 16 | 1024 | 140 | 780x | 76.2% | 0.7 us | 1,428,571 |
+| 64 x 32 | 2048 | 84 | 1300x | 63.5% | 0.4 us | 2,380,952 |
+| 128 x 16 | 2048 | 88 | 1241x | 60.6% | 0.4 us | 2,272,727 |
+| 128 x 32 | 4096 | 58 | 1883x | 46.0% | 0.3 us | 3,448,276 |
+
 ## Ablation: LeNet-5 (416,520 MACs)
 
 Same RTL; each row adds one optimisation. Bit-exact rows were simulated; 'model' rows use the exact cycle model, which matched every simulated row.
@@ -95,18 +121,20 @@ Array sweep of the final design (AlexNet (CIFAR-10 adaptation)):
 | fc7 | 41 | 0.0% | 32,768 | 78.0% |
 | fc8 | 13 | 0.0% | 1,280 | 9.6% |
 
-## Per-module synthesis (Yosys, UltraScale+ cells)
+## Per-module synthesis (Yosys 0.66, UltraScale+ cells)
 
 | Module | Parameters | LUT | FF | DSP48E2 | CARRY |
 |---|---|---:|---:|---:|---:|
-| requant_relu | - | 660 | 0 | 4 | 68 |
-| pool_fuse | P=16 | 2,737 | 0 | 11 | 484 |
-| pool_fuse | P=32 | 5,369 | 0 | 26 | 948 |
-| mac_engine | L=8, P=4 | 4,693 | 1,240 | 48 | 564 |
-| mac_engine | L=16, P=8 | 11,611 | 2,691 | 160 | 1,054 |
-| mac_engine | L=32, P=16 | 33,164 | 7,130 | 576 | 2,041 |
-| mac_engine | L=64, P=16 | 55,303 | 11,258 | 1,088 | 2,544 |
-| mac_engine | L=32, P=32 | 64,044 | 13,929 | 1,152 | 3,534 |
+| requant_relu | - | 777 | 0 | 4 | 71 |
+| pool_fuse | P=8 | 1,486 | 0 | 4 | 254 |
+| pool_fuse | P=16 | 2,869 | 0 | 11 | 486 |
+| pool_fuse | P=32 | 5,681 | 0 | 26 | 950 |
+| mac_engine | L=8, P=4 | 5,534 | 1,240 | 48 | 605 |
+| mac_engine | L=16, P=8 | 15,763 | 2,691 | 160 | 1,129 |
+| mac_engine | L=32, P=8 | 26,383 | 3,731 | 288 | 1,401 |
+| mac_engine | L=32, P=16 | 50,106 | 7,130 | 576 | 2,177 |
+| mac_engine | L=32, P=32 | 97,444 | 13,929 | 1,152 | 3,729 |
+| mac_engine | L=64, P=16 | 95,787 | 11,258 | 1,088 | 2,721 |
 
 ## Full-design estimate on the Alveo U250 (AlexNet memory images)
 
@@ -114,9 +142,11 @@ Logic = mac_engine + pool_fuse (Yosys). ROMs are mapped by width and depth: weig
 
 | L x P | LUT | FF | DSP | URAM (weights) | BRAM36 (taps + coef) | Feature buffers | BRAM36 if replicated per read lane |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 32 x 16 | 35,901 (10.8%) | 7,130 | 587 (20.4%) | 57 (17.8%) | 31 (6.2%) | 2 x 14,400 B | 256 (51.2%) |
-| 64 x 16 | 58,040 (17.5%) | 11,258 | 1,099 (38.2%) | 114 (35.6%) | 45 (9.0%) | 2 x 14,400 B | 512 (102.4%) |
-| 32 x 32 | 69,413 (20.9%) | 13,929 | 1,178 (40.9%) | 114 (35.6%) | 47 (9.4%) | 2 x 14,400 B | 256 (51.2%) |
+| 16 x 8 | 17,249 (5.2%) | 2,691 | 164 (5.7%) | 45 (14.1%) | 16 (3.2%) | 2 x 14,400 B | 128 (25.6%) |
+| 32 x 8 | 27,869 (8.4%) | 3,731 | 292 (10.1%) | 58 (18.1%) | 23 (4.6%) | 2 x 14,400 B | 256 (51.2%) |
+| 32 x 16 | 52,975 (16.0%) | 7,130 | 587 (20.4%) | 57 (17.8%) | 31 (6.2%) | 2 x 14,400 B | 256 (51.2%) |
+| 32 x 32 | 103,125 (31.1%) | 13,929 | 1,178 (40.9%) | 114 (35.6%) | 47 (9.4%) | 2 x 14,400 B | 256 (51.2%) |
+| 64 x 16 | 98,656 (29.7%) | 11,258 | 1,099 (38.2%) | 114 (35.6%) | 45 (9.0%) | 2 x 14,400 B | 512 (102.4%) |
 
 The feature buffers are modelled behaviourally as multi-ported RAM (L reads plus the fused-pool read-modify-writes per cycle). The last column is the cost of the simplest physical mapping, one BRAM copy per read lane per buffer: it grows with L, which is why the default array is 32 x 32 rather than 64 x 16 (same multipliers, half the copies). A channel-last wide-word buffer would remove the replication; see docs/DESIGN.md, 'Limitations'.
 

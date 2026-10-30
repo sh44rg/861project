@@ -25,6 +25,11 @@ module cnn_accel #(
     parameter integer W_ROWS = 4096,
     parameter integer T_ROWS = 1024,
     parameter integer C_ROWS = 256,
+    // FM_REPLICAS=0 keeps the compact behavioral multiport arrays. A positive
+    // value creates one synchronous-read copy per MAC lane; use P=1 and
+    // ENABLE_FUSE=0 so every physical copy has one read and one write port.
+    parameter integer FM_REPLICAS = 0,
+    parameter integer ENABLE_FUSE = 1,
     parameter MEM_DIR = "build/run/"
 ) (
     input  wire              clk,
@@ -92,11 +97,22 @@ module cnn_accel #(
     // ---------------- layer configuration ----------------
     reg [2:0]  state;
     reg [7:0]  li;
-    reg [31:0] cfg [0:31];
+    // Store the descriptor as one packed vector. Vivado's simulator rejects
+    // variable-index writes to an unpacked array inside the S_LOAD loop.
+    // These constant word views keep the existing cfg[field] connections
+    // while allowing the loop to use a variable indexed part-select.
+    reg  [1023:0] cfg_words;
+    wire [31:0]   cfg [0:31];
+    genvar cfg_word;
+    generate
+        for (cfg_word = 0; cfg_word < 32; cfg_word = cfg_word + 1) begin : g_cfg_words
+            assign cfg[cfg_word] = cfg_words[cfg_word * 32 +: 32];
+        end
+    endgenerate
     integer f;
 
     wire is_pool = (cfg[F_TYPE] == 1);
-    wire fuse = cfg[F_FUSE][0];
+    wire fuse = ENABLE_FUSE ? cfg[F_FUSE][0] : 1'b0;
     wire last_layer = cfg[F_LAST][0];
     wire src_is_1 = li[0];
 
@@ -110,6 +126,8 @@ module cnn_accel #(
     reg  [P*8-1:0]   shift_q;
     wire [L*AW-1:0]  act_addr;
     reg  [L*8-1:0]   act_q;
+    wire [L*8-1:0]   act_data;
+    wire [L*8-1:0]   rep_read_data;
     wire             mac_valid;
     wire [P-1:0]     mac_mask;
     wire [AW-1:0]    mac_chbase, mac_pix, mac_qrow;
@@ -131,7 +149,7 @@ module cnn_accel #(
         .tap_addr(tap_addr), .tap_data(tap_q),
         .w_addr(w_addr), .w_data(w_q),
         .coef_addr(coef_addr), .bias_data(bias_q), .mult_data(mult_q), .shift_data(shift_q),
-        .act_addr(act_addr), .act_data(act_q),
+        .act_addr(act_addr), .act_data(act_data),
         .out_valid(mac_valid), .out_mask(mac_mask), .out_chbase(mac_chbase),
         .out_pix(mac_pix), .out_qy(mac_qy), .out_ry(mac_ry), .out_qx(mac_qx),
         .out_rx(mac_rx), .out_qrow(mac_qrow), .out_data(mac_data)
@@ -143,7 +161,7 @@ module cnn_accel #(
     wire [15:0] pool_out_addr;
     wire signed [7:0] pool_out_data;
 
-    pool_engine #(.LANES(POOL_LANES)) pool (
+    pool_engine #(.LANES(POOL_LANES), .SYNC_READ(FM_REPLICAS != 0)) pool (
         .clk(clk), .rst_n(rst_n), .start(pool_start),
         .cfg_channels(cfg[F_IN_C][7:0]), .cfg_in_h(cfg[F_IN_H][7:0]),
         .cfg_in_w(cfg[F_IN_W][7:0]), .cfg_k(cfg[F_K][7:0]), .cfg_stride(cfg[F_STRIDE][7:0]),
@@ -177,19 +195,44 @@ module cnn_accel #(
         bias_q <= bias_rom[coef_addr];
         mult_q <= mult_rom[coef_addr];
         shift_q <= shift_rom[coef_addr];
-        for (i = 0; i < L; i = i + 1)
-            act_q[i*8 +: 8] <= src_is_1 ? fm1[act_addr[i*AW +: AW]] : fm0[act_addr[i*AW +: AW]];
     end
 
-    // pool engine and fused-pool read-modify-write reads (one continuous
-    // assignment per port keeps each read sensitive to its own address only)
+    // Legacy behavior uses independent asynchronous pool/fusion ports. The
+    // synthesis profile below instead reads one replica per MAC lane and one
+    // synchronous copy for the serialized, unfused pooling pass.
     genvar gr;
     generate
-        for (gr = 0; gr < POOL_LANES; gr = gr + 1) begin : pool_read
-            assign pool_in_data[gr] = src_is_1 ? fm1[pool_in_addr[gr]] : fm0[pool_in_addr[gr]];
-        end
-        for (gr = 0; gr < NW; gr = gr + 1) begin : rmw_read
-            assign fuse_old[gr*8 +: 8] = src_is_1 ? fm0[fuse_addr[gr*AW +: AW]] : fm1[fuse_addr[gr*AW +: AW]];
+        if (FM_REPLICAS == 0) begin : legacy_fm_reads
+            assign act_data = act_q;
+            for (gr = 0; gr < L; gr = gr + 1) begin : mac_read
+                always @(posedge clk)
+                    act_q[gr*8 +: 8] <= src_is_1 ? fm1[act_addr[gr*AW +: AW]] : fm0[act_addr[gr*AW +: AW]];
+            end
+            for (gr = 0; gr < POOL_LANES; gr = gr + 1) begin : pool_read
+                assign pool_in_data[gr] = src_is_1 ? fm1[pool_in_addr[gr]] : fm0[pool_in_addr[gr]];
+            end
+            for (gr = 0; gr < NW; gr = gr + 1) begin : rmw_read
+                assign fuse_old[gr*8 +: 8] = src_is_1 ? fm0[fuse_addr[gr*AW +: AW]] : fm1[fuse_addr[gr*AW +: AW]];
+            end
+        end else begin : replicated_fm_reads
+            assign act_data = rep_read_data;
+            assign pool_in_data[0] = rep_read_data[7:0];
+            for (gr = 1; gr < POOL_LANES; gr = gr + 1) begin : unused_pool_lanes
+                assign pool_in_data[gr] = 8'sd0;
+            end
+            for (gr = 0; gr < L; gr = gr + 1) begin : mac_read
+                feature_ram_replica #(.DEPTH(FM_DEPTH), .AW(AW)) copy (
+                    .clk(clk), .read_fm1(src_is_1), .pool_read((gr == 0) && pool_busy),
+                    .mac_read_addr(act_addr[gr*AW +: AW]), .pool_read_addr(pool_in_addr[0]),
+                    .read_data(rep_read_data[gr*8 +: 8]),
+                    .image_we(img_we && state == S_IDLE), .image_addr(img_addr), .image_data(img_data),
+                    .mac_we(mac_valid && mac_mask[0] && !fuse), .mac_write_fm0(src_is_1),
+                    .mac_write_addr(mac_chbase + mac_pix), .mac_write_data(mac_data[7:0]),
+                    .pool_we(pool_we), .pool_write_fm0(src_is_1),
+                    .pool_write_addr(pool_out_addr), .pool_write_data(pool_out_data)
+                );
+            end
+            assign fuse_old = {NW*8{1'b0}};
         end
     endgenerate
 
@@ -200,29 +243,37 @@ module cnn_accel #(
     reg have_best;
     reg [15:0] best_index;
 
-    always @(posedge clk) begin
-        if (img_we && state == S_IDLE)
-            fm0[img_addr] <= img_data;
-        if (mac_valid && !fuse) begin
-            for (n = 0; n < P; n = n + 1) begin
-                if (mac_mask[n]) begin
-                    waddr = mac_chbase + n * cfg[F_PLANE] + mac_pix;
-                    if (src_is_1) fm0[waddr] <= mac_data[n*8 +: 8];
-                    else          fm1[waddr] <= mac_data[n*8 +: 8];
+    generate
+        if (FM_REPLICAS == 0) begin : legacy_fm_writes
+            always @(posedge clk) begin
+                if (img_we && state == S_IDLE)
+                    fm0[img_addr] <= img_data;
+                if (mac_valid && !fuse) begin
+                    for (n = 0; n < P; n = n + 1) begin
+                        if (mac_mask[n]) begin
+                            waddr = mac_chbase + n * cfg[F_PLANE] + mac_pix;
+                            if (src_is_1) fm0[waddr] <= mac_data[n*8 +: 8];
+                            else          fm1[waddr] <= mac_data[n*8 +: 8];
+                        end
+                    end
+                end
+                for (n = 0; n < NW; n = n + 1) begin
+                    if (fuse_we[n]) begin
+                        if (src_is_1) fm0[fuse_addr[n*AW +: AW]] <= fuse_wdata[n*8 +: 8];
+                        else          fm1[fuse_addr[n*AW +: AW]] <= fuse_wdata[n*8 +: 8];
+                    end
+                end
+                if (pool_we) begin
+                    if (src_is_1) fm0[pool_out_addr] <= pool_out_data;
+                    else          fm1[pool_out_addr] <= pool_out_data;
                 end
             end
-        end
-        for (n = 0; n < NW; n = n + 1) begin
-            if (fuse_we[n]) begin
-                if (src_is_1) fm0[fuse_addr[n*AW +: AW]] <= fuse_wdata[n*8 +: 8];
-                else          fm1[fuse_addr[n*AW +: AW]] <= fuse_wdata[n*8 +: 8];
+        end else begin : replicated_fm_writes
+            if (P != 1 || ENABLE_FUSE != 0 || POOL_LANES != 1 || FM_REPLICAS != L) begin : invalid_ram_profile
+                initial $fatal(1, "replicated feature RAM requires P=1, ENABLE_FUSE=0, POOL_LANES=1, and FM_REPLICAS=L");
             end
         end
-        if (pool_we) begin
-            if (src_is_1) fm0[pool_out_addr] <= pool_out_data;
-            else          fm1[pool_out_addr] <= pool_out_data;
-        end
-    end
+    endgenerate
 
     // The last layer is fully connected (1x1 plane), so channel = chbase + n.
     // Channels arrive in ascending order; strict > keeps the first maximum,
@@ -286,7 +337,7 @@ module cnn_accel #(
                 end
                 S_LOAD: begin
                     for (f = 0; f < 32; f = f + 1)
-                        cfg[f] <= desc[li * 32 + f];
+                        cfg_words[f * 32 +: 32] <= desc[li * 32 + f];
                     state <= S_GO;
                 end
                 S_GO: begin

@@ -2,17 +2,29 @@
 
 // Feeds the demo prompt 1,7,3, then the DUT argmax, and checks every argmax.
 // Logits are compared after the first token and after the full prompt.
-module tb_transformer_top;
-    localparam integer N_PROMPT = 3;
-    localparam integer N_FORWARD = 6;
-    localparam integer VOCAB = 32;
+module tb_transformer_top #(
+    parameter integer DIM = 16,
+    parameter integer HIDDEN = 32,
+    parameter integer N_LAYERS = 2,
+    parameter integer N_HEADS = 4,
+    parameter integer N_KV_HEADS = 2,
+    parameter integer VOCAB = 32,
+    parameter integer SEQ = 16,
+    parameter integer LANES = 4,
+    parameter integer CACHE_BITS = 8,
+    parameter integer TIMEOUT_CYCLES = 1000000,
+    parameter integer N_PROMPT = 3,
+    parameter integer N_FORWARD = 6,
+    parameter MEM_DIR = "build/demo/top/",
+    parameter EXP_FILE = "build/vectors/attention_exp.mem"
+);
     reg clk = 0;
     reg rst_n = 0;
     reg start = 0;
     reg [15:0] token_id = 0;
     wire busy, done, logit_valid, token_valid;
     wire [31:0] cycle_count;
-    wire [7:0] position;
+    wire [((SEQ <= 256) ? 7 : $clog2(SEQ)-1):0] position;
     wire [15:0] logit_index, next_token;
     wire signed [7:0] logit_data;
     reg [15:0] prompt [0:N_PROMPT-1];
@@ -24,11 +36,37 @@ module tb_transformer_top;
     integer errors;
     integer step;
     integer i;
+    integer watchdog;
     reg [15:0] feed;
 
     always #5 clk = ~clk;
 
-    transformer_top dut (
+    always @(posedge clk) begin
+        if (!rst_n)
+            watchdog <= 0;
+        else begin
+            watchdog <= watchdog + 1;
+            if ((watchdog % 100000) == 0)
+                $display("watchdog=%0d top_state=%0d sequencer_busy=%0d op=%0d layer=%0d phase=%0d work=%0d elem=%0d mv_busy=%0d rms_busy=%0d rope_busy=%0d position=%0d",
+                         watchdog, dut.state, dut.seq_busy, dut.op_code,
+                         dut.layer_index, dut.phase, dut.work, dut.elem,
+                         dut.mv_busy, dut.rms_busy, dut.rope_busy, dut.position);
+            if (watchdog >= TIMEOUT_CYCLES)
+                $fatal(1, "transformer_top testbench timed out after %0d cycles", TIMEOUT_CYCLES);
+        end
+    end
+
+    transformer_top #(
+        .DIM(DIM), .HIDDEN(HIDDEN), .N_LAYERS(N_LAYERS), .N_HEADS(N_HEADS),
+        .N_KV_HEADS(N_KV_HEADS), .VOCAB(VOCAB), .SEQ(SEQ),
+        .LANES(LANES), .CACHE_BITS(CACHE_BITS),
+        .W0_FILE({MEM_DIR, "w.lane0.mem"}), .W1_FILE({MEM_DIR, "w.lane1.mem"}),
+        .W2_FILE({MEM_DIR, "w.lane2.mem"}), .W3_FILE({MEM_DIR, "w.lane3.mem"}),
+        .MULT_FILE({MEM_DIR, "multiplier.mem"}), .SHIFT_FILE({MEM_DIR, "shift.mem"}),
+        .EMBED_FILE({MEM_DIR, "embedding.mem"}), .ROPE_COS_FILE({MEM_DIR, "rope_cos.mem"}),
+        .ROPE_SIN_FILE({MEM_DIR, "rope_sin.mem"}), .SILU_FILE({MEM_DIR, "silu.mem"}),
+        .EXP_FILE(EXP_FILE)
+    ) dut (
         .clk(clk), .rst_n(rst_n), .start(start), .token_id(token_id),
         .busy(busy), .done(done), .cycle_count(cycle_count), .position(position),
         .logit_valid(logit_valid), .logit_index(logit_index), .logit_data(logit_data),
@@ -45,10 +83,11 @@ module tb_transformer_top;
     initial begin
         errors = 0;
         got_count = 0;
-        $readmemh("build/demo/top/prompt.mem", prompt);
-        $readmemh("build/demo/top/outputs.mem", outputs);
-        $readmemh("build/demo/top/logits.mem", expect_logits);
-        $readmemh("build/demo/top/logits0.mem", expect_logits0);
+        watchdog = 0;
+        $readmemh({MEM_DIR, "prompt.mem"}, prompt);
+        $readmemh({MEM_DIR, "outputs.mem"}, outputs);
+        $readmemh({MEM_DIR, "logits.mem"}, expect_logits);
+        $readmemh({MEM_DIR, "logits0.mem"}, expect_logits0);
         repeat (2) @(posedge clk);
         rst_n <= 1;
         @(posedge clk);

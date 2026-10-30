@@ -18,6 +18,8 @@ is included as an extension.
 
 * Measured results (accuracy, bit-exact counts, ablation, sweep, resources): [docs/RESULTS.md](docs/RESULTS.md)
 * Decisions vs optimisations, and limitations: [docs/DESIGN.md](docs/DESIGN.md)
+* First-pass pruning, mixed-precision, HWC and sparse-execution screens: [docs/EFFICIENCY_EXPERIMENTS.md](docs/EFFICIENCY_EXPERIMENTS.md)
+* Consolidated efficiency, validation, optimization, paper, and work-log reports: [reports/README.md](reports/README.md)
 * Demo runbook (Icarus, Verilator and Vivado): [docs/VIVADO_DEMO.md](docs/VIVADO_DEMO.md)
 * Report draft and presentation plan with Q&A: [docs/REPORT_DRAFT.md](docs/REPORT_DRAFT.md),
   [docs/PRESENTATION.md](docs/PRESENTATION.md)
@@ -83,7 +85,13 @@ make sweep            # ablation and L x P sweep (LeNet-5, AlexNet)
 make synth            # per-module Yosys synthesis for UltraScale+
 make results          # all of the above, then docs/RESULTS.md and docs/figures/
 make vivado-synth     # Vivado out-of-context synthesis (lab machine)
+make vivado-post-synth # Full-core synthesis, behavioral/post-synth simulation, SAIF power
+make vivado-power      # Refresh SAIF and power estimate after synthesis
 ```
+
+The full-core flow expects compiled memories in `build/run/`. It targets the
+U250 part with virtual I/O timing budgets; see [docs/U250_IMPLEMENTATION.md](docs/U250_IMPLEMENTATION.md)
+for the host-stream boundary, board-shell limits, and report interpretation.
 
 ## Layout
 

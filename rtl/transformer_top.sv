@@ -13,6 +13,8 @@ module transformer_top #(
     parameter integer N_KV_HEADS = 2,
     parameter integer VOCAB = 32,
     parameter integer SEQ = 16,
+    parameter integer LANES = 4,
+    parameter integer CACHE_BITS = 8,
     parameter W0_FILE = "build/demo/top/w.lane0.mem",
     parameter W1_FILE = "build/demo/top/w.lane1.mem",
     parameter W2_FILE = "build/demo/top/w.lane2.mem",
@@ -32,15 +34,15 @@ module transformer_top #(
     output wire               busy,
     output reg                done,
     output reg [31:0]         cycle_count,
-    output reg [7:0]          position,
+    output reg [((SEQ <= 256) ? 7 : $clog2(SEQ)-1):0] position,
     output reg                logit_valid,
     output reg [15:0]         logit_index,
     output reg signed [7:0]   logit_data,
     output reg                token_valid,
     output reg [15:0]         next_token
 );
-    localparam integer LANES = 4;
     localparam integer KV_DIM = DIM * N_KV_HEADS / N_HEADS;
+    localparam integer MAX_MV_OUT = (VOCAB > HIDDEN) ? VOCAB : HIDDEN;
     localparam integer HEAD_DIM = DIM / N_HEADS;
     localparam integer PAIRS = HEAD_DIM / 2;
     localparam integer Q_PER_KV = N_HEADS / N_KV_HEADS;
@@ -55,6 +57,7 @@ module transformer_top #(
     localparam integer BW_3 = HIDDEN * (DIM / LANES);
     localparam integer LAYER_BANK = BW_Q + BW_K + BW_V + BW_O + BW_1 + BW_2 + BW_3;
     localparam integer BANK_DEPTH = N_LAYERS * LAYER_BANK + VOCAB * (DIM / LANES);
+    localparam integer WEIGHT_AW = (BANK_DEPTH <= 1) ? 1 : $clog2(BANK_DEPTH);
 
     localparam integer LAYER_COEFF = DIM + KV_DIM + KV_DIM + DIM + HIDDEN + DIM + HIDDEN;
     localparam integer COEFF_DEPTH = N_LAYERS * LAYER_COEFF + VOCAB;
@@ -102,7 +105,8 @@ module transformer_top #(
     reg [2:0] work;
     reg [2:0] phase;
     reg [15:0] token_q;
-    reg [15:0] base_w, base_c, cfg_in, cfg_out;
+    reg [WEIGHT_AW-1:0] base_w;
+    reg [15:0] base_c, cfg_in, cfg_out;
     reg is_class, do_argmax;
     reg [2:0] mat_id, src, dst;
     reg [3:0] latched_op;
@@ -127,11 +131,11 @@ module transformer_top #(
     reg mv_start, mv_x_we;
     reg [$clog2(HIDDEN)-1:0] mv_x_addr;
     reg signed [7:0] mv_x_data;
-    wire [15:0] w_addr [0:3];
-    wire signed [7:0] w_data [0:3];
+    wire [WEIGHT_AW-1:0] w_addr [0:LANES-1];
+    wire signed [7:0] w_data [0:LANES-1];
     wire [15:0] coeff_addr;
     wire mv_busy, mv_done, mv_out_valid;
-    wire [$clog2(HIDDEN)-1:0] mv_out_index;
+    wire [$clog2(MAX_MV_OUT)-1:0] mv_out_index;
     wire signed [7:0] mv_out_data;
 
     reg rope_start, rope_x_we, rope_cos_we, rope_sin_we;
@@ -146,7 +150,7 @@ module transformer_top #(
     reg attn_q_we, attn_kv_we, attn_start;
     reg [$clog2(HEAD_DIM)-1:0] attn_index;
     reg signed [7:0] attn_q_data, attn_k_data, attn_v_data;
-    wire [$clog2(SEQ+1)-1:0] context_len = position[$clog2(SEQ+1)-1:0] + {{($clog2(SEQ+1)-1){1'b0}}, 1'b1};
+    wire [$clog2(SEQ+1)-1:0] context_len = position + 1'b1;
     localparam integer N_ATTN = N_LAYERS * N_KV_HEADS;
     wire [N_ATTN-1:0] a_done, a_out_valid;
     wire [$clog2(HEAD_DIM)-1:0] a_out_index [0:N_ATTN-1];
@@ -157,7 +161,7 @@ module transformer_top #(
     wire [$clog2(HEAD_DIM)-1:0] attn_out_index = a_out_index[attn_slot];
     wire signed [7:0] attn_out_data = a_out_data[attn_slot];
     genvar ai;
-    wire [15:0] arg_index = {{(16 - $clog2(HIDDEN)){1'b0}}, mv_out_index};
+    wire [15:0] arg_index = mv_out_index;
     wire signed [7:0] arg_unused;
 
     reg arg_start;
@@ -257,8 +261,9 @@ module transformer_top #(
     endfunction
 
     initial begin
-        if (DIM % N_HEADS != 0 || N_HEADS % N_KV_HEADS != 0 ||
-            DIM % LANES != 0 || HIDDEN % LANES != 0 || HEAD_DIM != 4)
+        if (LANES < 1 || LANES > 4 || (CACHE_BITS != 4 && CACHE_BITS != 8) ||
+            DIM % N_HEADS != 0 || N_HEADS % N_KV_HEADS != 0 ||
+            DIM % LANES != 0 || HIDDEN % LANES != 0 || HEAD_DIM < 2 || HEAD_DIM % 2 != 0)
             $fatal(1, "transformer_top geometry is not supported");
         $readmemh(W0_FILE, w0);
         $readmemh(W1_FILE, w1);
@@ -272,10 +277,15 @@ module transformer_top #(
         $readmemh(SILU_FILE, silu_lut);
     end
 
-    assign w_data[0] = w0[w_addr[0]];
-    assign w_data[1] = w1[w_addr[1]];
-    assign w_data[2] = w2[w_addr[2]];
-    assign w_data[3] = w3[w_addr[3]];
+    genvar wi;
+    generate
+        for (wi = 0; wi < LANES; wi = wi + 1) begin : weight_lane
+            if (wi == 0) assign w_data[wi] = w0[w_addr[wi]];
+            else if (wi == 1) assign w_data[wi] = w1[w_addr[wi]];
+            else if (wi == 2) assign w_data[wi] = w2[w_addr[wi]];
+            else if (wi == 3) assign w_data[wi] = w3[w_addr[wi]];
+        end
+    endgenerate
 
     op_sequencer #(.N_LAYERS(N_LAYERS)) sequencer (
         .clk(clk), .rst_n(rst_n), .start(seq_start),
@@ -291,7 +301,8 @@ module transformer_top #(
         .out_valid(rms_out_valid), .out_index(rms_out_index), .out_data(rms_out_data)
     );
 
-    matvec_stream #(.MAX_IN(HIDDEN), .MAX_OUT(HIDDEN), .LANES(LANES)) matvec (
+    matvec_stream #(.MAX_IN(HIDDEN), .MAX_OUT(MAX_MV_OUT),
+                    .LANES(LANES), .WEIGHT_AW(WEIGHT_AW)) matvec (
         .clk(clk), .rst_n(rst_n), .start(mv_start),
         .cfg_in_dim(cfg_in), .cfg_out_dim(cfg_out),
         .base_w(base_w), .base_coeff(base_c),
@@ -317,6 +328,7 @@ module transformer_top #(
         for (ai = 0; ai < N_ATTN; ai = ai + 1) begin : attn
             attention_unit #(
                 .HEAD_DIM(HEAD_DIM), .MAX_CONTEXT(SEQ), .SCORE_DIVISOR(SCORE_DIV),
+                .CACHE_BITS(CACHE_BITS),
                 .EXP_LUT_FILE(EXP_FILE)
             ) u (
                 .clk(clk), .rst_n(rst_n),

@@ -4,7 +4,8 @@
 // cycle, and the maximum is retired on the cycle that accepts the last tap.
 // A partial trailing window is dropped.
 module pool_engine #(
-    parameter integer LANES = 1
+    parameter integer LANES = 1,
+    parameter integer SYNC_READ = 0
 ) (
     input  wire               clk,
     input  wire               rst_n,
@@ -22,7 +23,7 @@ module pool_engine #(
     output reg [15:0]         out_addr,
     output reg signed [7:0]   out_data
 );
-    localparam [1:0] IDLE = 0, READ = 1;
+    localparam [1:0] IDLE = 0, READ = 1, WAIT_READ = 2;
 
     reg [1:0] phase;
     reg [7:0] tap;
@@ -102,6 +103,44 @@ module pool_engine #(
                 tap <= 0;
                 channel <= 0; oy <= 0; ox <= 0;
             end else if (phase == READ) begin
+                if (SYNC_READ) begin
+                    // The address is presented during READ. A synchronous
+                    // feature RAM updates in_data on this edge, so consume it
+                    // on the following WAIT_READ edge.
+                    phase <= WAIT_READ;
+                end else begin
+                    chosen = group_max;
+                    if (tap != 0 && running_max > chosen)
+                        chosen = running_max;
+                    if (tap + group_taps == window) begin
+                        out_we <= 1'b1;
+                        out_data <= chosen;
+                        out_addr <= (channel * out_h + oy) * out_w + ox;
+                        tap <= 0;
+                        if (ox + 8'd1 == out_w) begin
+                            ox <= 0;
+                            if (oy + 8'd1 == out_h) begin
+                                oy <= 0;
+                                if (channel + 8'd1 == cfg_channels) begin
+                                    channel <= 0;
+                                    phase <= IDLE;
+                                    busy <= 1'b0;
+                                    done <= 1'b1;
+                                end else begin
+                                    channel <= channel + 8'd1;
+                                end
+                            end else begin
+                                oy <= oy + 8'd1;
+                            end
+                        end else begin
+                            ox <= ox + 8'd1;
+                        end
+                    end else begin
+                        running_max <= chosen;
+                        tap <= tap + group_taps;
+                    end
+                end
+            end else if (phase == WAIT_READ) begin
                 chosen = group_max;
                 if (tap != 0 && running_max > chosen)
                     chosen = running_max;
@@ -120,17 +159,21 @@ module pool_engine #(
                                 busy <= 1'b0;
                                 done <= 1'b1;
                             end else begin
-                                channel <= channel + 8'd1;
+                                channel <= channel + 1'b1;
+                                phase <= READ;
                             end
                         end else begin
-                            oy <= oy + 8'd1;
+                            oy <= oy + 1'b1;
+                            phase <= READ;
                         end
                     end else begin
-                        ox <= ox + 8'd1;
+                        ox <= ox + 1'b1;
+                        phase <= READ;
                     end
                 end else begin
                     running_max <= chosen;
                     tap <= tap + group_taps;
+                    phase <= READ;
                 end
             end
         end

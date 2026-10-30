@@ -99,10 +99,14 @@ def _reduction(layer: dict, info: dict):
 
 
 def build(spec: dict, layers: list[dict], lanes: int, par: int,
-          fuse: bool = True, flatten: bool = True, pool_lanes: int = 9) -> dict:
+          fuse: bool = True, flatten: bool = True, pool_lanes: int = 9,
+          fm_replicas: int = 0) -> dict:
     """Lay out every hardware layer. Returns descriptor words and ROM contents."""
 
     geometry = _validate(spec, layers, lanes, par, pool_lanes)
+    if fm_replicas:
+        _check(fm_replicas == lanes and par == 1 and not fuse and pool_lanes == 1,
+               "replicated feature RAM mode requires FM_REPLICAS=lanes, par=1, --no-fuse, and --pool-lanes=1")
     hw = []
     taps, weights, bias, mult, shift = [], [], [], [], []
     tap_base = w_base = coef_base = 0
@@ -216,6 +220,7 @@ def build(spec: dict, layers: list[dict], lanes: int, par: int,
         "mult": np.concatenate(mult),
         "shift": np.concatenate(shift),
         "lanes": lanes, "par": par, "fuse": fuse, "flatten": flatten, "pool_lanes": pool_lanes,
+        "fm_replicas": fm_replicas,
     }
 
 
@@ -302,6 +307,9 @@ def write(directory: Path, design: dict, x_int8: np.ndarray, outputs: list[dict]
         "L": design["lanes"], "P": design["par"], "POOL_LANES": design["pool_lanes"], "MAX_LAYERS": max(16, len(hw)),
         "FM_DEPTH": max(fm_depth, 1024), "W_ROWS": len(design["weights"]),
         "T_ROWS": len(design["taps"]), "C_ROWS": len(design["bias"]),
+        "FM_REPLICAS": design["fm_replicas"], "ENABLE_FUSE": int(design["fuse"]),
+        "TIMEOUT_CYCLES": 2 * (sum(entry["cycles_model"] + (5 if entry["type"] == 1 else 9)
+                                     for entry in hw)) + 10000,
         "RW": max(20, (max(len(design["weights"]), len(design["taps"]), len(design["bias"])) - 1).bit_length()),
     }
     mem_dir = str(directory.resolve().relative_to(ROOT)) + "/" if directory.resolve().is_relative_to(ROOT) else str(directory.resolve()) + "/"
@@ -330,14 +338,15 @@ def write(directory: Path, design: dict, x_int8: np.ndarray, outputs: list[dict]
 
 
 def compile_image(name: str, index: int, output: Path, lanes: int = 32, par: int = 32,
-                  fuse: bool = True, flatten: bool = True, pool_lanes: int = 9) -> dict:
+                  fuse: bool = True, flatten: bool = True, pool_lanes: int = 9,
+                  fm_replicas: int = 0) -> dict:
     import datasets
 
     spec, layers = qnet.load(name)
     _, _, test_x, test_y = datasets.load(spec["dataset"])
     _check(0 <= index < len(test_x), f"test index must be in [0, {len(test_x) - 1}]")
     x = datasets.quantise_input(spec["dataset"], test_x[index:index + 1])[0]
-    design = build(spec, layers, lanes, par, fuse, flatten, pool_lanes)
+    design = build(spec, layers, lanes, par, fuse, flatten, pool_lanes, fm_replicas)
     outputs = reference_outputs(spec, layers, x)
     meta = {"model": name, "dataset": spec["dataset"], "index": index,
             "label": int(test_y[index]), "classes": list(datasets.class_names(spec["dataset"]))}
@@ -383,9 +392,9 @@ def random_layer(seed: int):
 
 
 def compile_random(seed: int, output: Path, lanes: int = 32, par: int = 32, fuse: bool = True,
-                   flatten: bool = True, pool_lanes: int = 9) -> dict:
+                   flatten: bool = True, pool_lanes: int = 9, fm_replicas: int = 0) -> dict:
     spec, layers, x = random_layer(seed)
-    design = build(spec, layers, lanes, par, fuse, flatten, pool_lanes)
+    design = build(spec, layers, lanes, par, fuse, flatten, pool_lanes, fm_replicas)
     outputs = reference_outputs(spec, layers, x)
     meta = {"model": f"random{seed}", "dataset": "random", "index": seed, "label": None,
             "spec": json.loads(json.dumps(spec))}
@@ -401,15 +410,19 @@ def main():
     parser.add_argument("--lanes", type=int, default=32)
     parser.add_argument("--par", type=int, default=32)
     parser.add_argument("--pool-lanes", type=int, default=9)
+    parser.add_argument("--fm-replicas", type=int, default=0,
+                        help="enable one replicated synchronous feature RAM per MAC lane")
     parser.add_argument("--no-fuse", action="store_true")
     parser.add_argument("--no-flatten", action="store_true")
     args = parser.parse_args()
     if args.random_layer is not None:
         summary = compile_random(args.random_layer, args.output, args.lanes, args.par,
-                                 not args.no_fuse, not args.no_flatten, args.pool_lanes)
+                                 not args.no_fuse, not args.no_flatten, args.pool_lanes,
+                                 args.fm_replicas)
     elif args.model:
         summary = compile_image(args.model, args.index, args.output, args.lanes, args.par,
-                                not args.no_fuse, not args.no_flatten, args.pool_lanes)
+                                not args.no_fuse, not args.no_flatten, args.pool_lanes,
+                                args.fm_replicas)
     else:
         parser.error("pass --model or --random-layer")
     print(f"compiled {summary['model']} input {summary['index']} -> {args.output} "

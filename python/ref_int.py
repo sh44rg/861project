@@ -24,12 +24,16 @@ from fixed import (  # noqa: E402
 
 
 class IntegerTransformer:
-    def __init__(self, model_path: Path, debug_dir: Path | None = None):
+    def __init__(self, model_path: Path, debug_dir: Path | None = None,
+                 cache_bits: int = 8):
         self.model_path = model_path
         self.meta = json.loads(model_path.read_text())
         self.cfg = self.meta["config"]
         self.weights = np.load(model_path.parent / self.meta["weights"])
         self.debug_dir = debug_dir
+        if cache_bits not in (4, 8):
+            raise ValueError("cache_bits must be 4 or 8")
+        self.cache_bits = cache_bits
         if debug_dir:
             debug_dir.mkdir(parents=True, exist_ok=True)
         self.position = 0
@@ -80,6 +84,10 @@ class IntegerTransformer:
             q_heads[head] = rope(q_heads[head], cos, sin)
         for head in range(cfg["n_kv_heads"]):
             k_heads[head] = rope(k_heads[head], cos, sin)
+
+        if self.cache_bits == 4:
+            k_heads = np.clip(k_heads, -8, 7).astype(np.int8)
+            v_heads = np.clip(v_heads, -8, 7).astype(np.int8)
 
         self.k_cache[layer].append(k_heads)
         self.v_cache[layer].append(v_heads)
@@ -170,12 +178,13 @@ def main():
     parser.add_argument("--tokens", default="1,7,3")
     parser.add_argument("--new-tokens", type=int, default=4)
     parser.add_argument("--debug-dir", type=Path)
+    parser.add_argument("--cache-bits", type=int, choices=(4, 8), default=8)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     prompt = [int(value) for value in args.tokens.split(",") if value]
     output = args.output or args.model.parent / "golden_tokens.txt"
     debug = args.debug_dir or args.model.parent / "debug"
-    model = IntegerTransformer(args.model, debug)
+    model = IntegerTransformer(args.model, debug, cache_bits=args.cache_bits)
     generated, logits = model.generate(prompt, args.new_tokens)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("".join(f"{token}\n" for token in generated))

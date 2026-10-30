@@ -10,7 +10,7 @@ TF_MODEL := $(BUILD)/demo/model.json
 
 .PHONY: all setup data train demo demo-xsim sim test test-py test-accel test-units \
         regress regress-random sweep synth results vivado vivado-synth \
-        transformer test-transformer check clean
+        transformer test-transformer transformer-synth check clean vivado-post-synth vivado-power
 
 all: test
 
@@ -73,6 +73,7 @@ regress-random:
 	$(PYTHON) python/regress.py --random-layers 200
 
 sweep:
+	$(PYTHON) python/sweep.py --model mlp
 	$(PYTHON) python/sweep.py --model lenet5
 	$(PYTHON) python/sweep.py --model alexnet --max-sim 20000000
 
@@ -88,12 +89,24 @@ vivado:
 vivado-synth:
 	vivado -mode batch -source scripts/vivado_synth.tcl
 
+# Behavioral simulation, full-core synthesis, post-synthesis functional
+# simulation, and a SAIF-based post-synthesis power estimate. No place/route.
+vivado-post-synth:
+	vivado -mode batch -source scripts/vivado_post_synth.tcl -tclargs $(or $(PERIOD),4.0) $(or $(RUN_DIR),build/run) $(or $(OUT_DIR),build/vivado_post_synth) $(FLOW)
+
+# Regenerate activity and power report for an already synthesized design.
+vivado-power:
+	vivado -mode batch -source scripts/vivado_power_saif.tcl
+
 # ---------------------------------------------------------------- transformer extension
 transformer:
 	$(PYTHON) python/export.py --demo --output $(BUILD)/demo --lanes 4
 	$(PYTHON) python/ref_int.py --model $(TF_MODEL) --tokens 1,7,3 --new-tokens 4
 	$(PYTHON) python/gen_vectors.py --output $(BUILD)/vectors --lanes 4
 	$(PYTHON) python/pack_transformer.py --model $(TF_MODEL) --tokens 1,7,3 --forwards 6 --golden $(BUILD)/demo/golden_tokens.txt
+
+transformer-synth:
+	vivado -mode batch -source scripts/vivado_transformer_synth.tcl -tclargs $(or $(TF_MEM),build/transformer/tiny_stories/context16_one_token) $(or $(TF_SYNTH_OUT),build/vivado_transformer) $(or $(TF_PERIOD),10.0) $(or $(TF_LANES),4) $(or $(TF_CACHE_BITS),8)
 
 test-transformer: transformer | $(BUILD)/sim
 	$(IVERILOG) -g2012 -o $(BUILD)/sim/matvec.vvp rtl/matvec_engine.sv tb/tb_matvec_engine.sv

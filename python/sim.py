@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RTL = ["rtl/requant_relu.sv", "rtl/mac_engine.sv", "rtl/pool_fuse.sv",
-       "rtl/pool_engine.sv", "rtl/cnn_accel.sv"]
+       "rtl/pool_engine.sv", "rtl/feature_ram_replica.sv", "rtl/cnn_accel.sv"]
 BENCH = "tb/tb_cnn_accel.sv"
 
 

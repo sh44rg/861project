@@ -92,9 +92,18 @@ data.
 | Where are the weights on the U250? | `docs/RESULTS.md`, full-design estimate |
 | What is not finished? | `docs/DESIGN.md`, Limitations |
 
-## Transformer extension
+## Tiny GPT demo
 
-`make test-transformer` runs the integer Llama-style token pipeline
-(`rtl/transformer_top.sv`) on a small deterministic model. It is bit-exact
-against `python/ref_int.py`, but its weights are synthetic, so present it as
-an extension, not as a trained workload.
+```sh
+make gpt-data gpt-export          # once (internet once); or use the zip's mem_examples/gpt
+python3 python/gpt_demo.py --prompt "<instructor's prompt>" --new-tokens 24
+```
+
+Prints the tokenised prompt, the PyTorch FP32 continuation, the INT8 golden
+model's continuation, then runs `rtl/transformer_top.sv` (the testbench fails
+unless every generated token and every INT8 logit of every step matches the
+golden model) and shows the last two layers' outputs and the final logits
+side by side with decoded text. INT8 text may differ from FP32 after ~16 tokens;
+the hardware must equal the INT8 golden model exactly. For Vivado, add
+`rtl/*.sv` (not the CNN files) and `tb/tb_transformer_top.sv` with the
+parameters printed in `build/gpt/demo_run/top_params.json` and `python/transformer_sim.py`.

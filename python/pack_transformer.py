@@ -12,7 +12,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from export import write_hex  # noqa: E402
+from export import pad_columns, write_hex  # noqa: E402
+from fixed import arithmetic_contract  # noqa: E402
 from ref_int import IntegerTransformer  # noqa: E402
 
 
@@ -48,34 +49,26 @@ def _rope_table(seq_len: int, head_dim: int) -> tuple[np.ndarray, np.ndarray]:
     return cos, sin
 
 
-def _silu_lut() -> np.ndarray:
-    return np.array(
-        [
-            int(math.floor((x / (1.0 + math.exp(-x / 16.0))) + 0.5))
-            if x >= 0
-            else -int(math.floor(abs(x / (1.0 + math.exp(-x / 16.0))) + 0.5))
-            for x in range(-128, 128)
-        ],
-        dtype=np.int16,
-    )
+def _chunks(in_dim: int, lanes: int) -> int:
+    return -(-in_dim // lanes)
 
 
 def _pack_matrix(weight: np.ndarray, lanes: int) -> list[list[int]]:
-    flat = np.asarray(weight, dtype=np.int8).reshape(-1)
-    if flat.size % lanes:
-        raise ValueError(f"matrix length {flat.size} is not divisible by {lanes}")
+    """Lane banks of a row-padded matrix: bank[lane][row * chunks + chunk]."""
+
+    flat = pad_columns(weight, lanes).reshape(-1)
     return [flat[lane::lanes].astype(np.int16).tolist() for lane in range(lanes)]
 
 
 def _rebuild(banks: list[list[int]], base: int, out_dim: int, in_dim: int,
              lanes: int) -> np.ndarray:
-    chunks = in_dim // lanes
-    rebuilt = np.zeros((out_dim, in_dim), dtype=np.int8)
+    chunks = _chunks(in_dim, lanes)
+    rebuilt = np.zeros((out_dim, chunks * lanes), dtype=np.int8)
     for row in range(out_dim):
         for chunk in range(chunks):
             for lane in range(lanes):
                 rebuilt[row, chunk * lanes + lane] = np.int8(banks[lane][base + row * chunks + chunk])
-    return rebuilt
+    return rebuilt[:, :in_dim]
 
 
 def pack(model_path: Path, output: Path, prompt: list[int], forwards: int,
@@ -91,8 +84,8 @@ def pack(model_path: Path, output: Path, prompt: list[int], forwards: int,
     if any(not 0 <= token < int(cfg["vocab_size"]) for token in prompt):
         raise ValueError("prompt token outside vocabulary")
     lanes = int(meta["memory"]["lanes"])
-    if not 1 <= lanes <= 4:
-        raise SystemExit("transformer_top supports --lanes 1..4")
+    if not 1 <= lanes <= 64:
+        raise SystemExit("transformer_top supports --lanes 1..64")
     weights = np.load(model_path.parent / meta["weights"])
     output.mkdir(parents=True, exist_ok=True)
 
@@ -112,7 +105,7 @@ def pack(model_path: Path, output: Path, prompt: list[int], forwards: int,
             rebuilt = _rebuild(banks, cursor, out_dim, in_dim, lanes)
             if not np.array_equal(rebuilt, matrix):
                 raise SystemExit(f"lane packing did not round-trip {key}")
-            cursor += out_dim * (in_dim // lanes)
+            cursor += out_dim * _chunks(in_dim, lanes)
             multipliers.extend(int(value) for value in weights[f"{key}.multiplier"])
             shifts.extend(int(value) for value in weights[f"{key}.shift"])
 
@@ -128,9 +121,8 @@ def pack(model_path: Path, output: Path, prompt: list[int], forwards: int,
     if len({len(bank) for bank in banks}) != 1:
         raise SystemExit("lane banks have different lengths")
 
-    for lane in range(4):
-        bank = banks[lane] if lane < lanes else [0] * len(banks[0])
-        write_hex(output / f"w.lane{lane}.mem", np.array(bank, dtype=np.int8), 8)
+    for lane in range(lanes):
+        write_hex(output / f"w.lane{lane}.mem", np.array(banks[lane], dtype=np.int8), 8)
     write_hex(output / "multiplier.mem", np.array(multipliers, dtype=np.int32), 32)
     write_hex(output / "shift.mem", np.array(shifts, dtype=np.int32), 8)
     write_hex(output / "embedding.mem", weights["embedding"], 8)
@@ -138,16 +130,25 @@ def pack(model_path: Path, output: Path, prompt: list[int], forwards: int,
     cos, sin = _rope_table(context_len, head_dim)
     write_hex(output / "rope_cos.mem", cos, 16)
     write_hex(output / "rope_sin.mem", sin, 16)
-    write_hex(output / "silu.mem", _silu_lut(), 16)
+    contract = arithmetic_contract(meta["arithmetic"], head_dim)
+    write_hex(output / "silu.mem", contract["silu_lut"], 16)
+    write_hex(output / "exp.mem", contract["exp_lut"], 16)
+    (output / "top_params.json").write_text(json.dumps({
+        "NORM_SCALE": contract["norm_scale"],
+        "SCORE_DIV": contract["score_divisor"],
+        "SILU_SHIFT": contract["silu_shift"],
+    }, indent=2) + "\n")
 
     model = IntegerTransformer(model_path, None, cache_bits=cache_bits)
     seen: list[int] = []
     logits = None
     first_logits = None
     prompt_logits = None
+    all_logits: list[np.ndarray] = []
     for step in range(forwards):
         token = prompt[step] if step < len(prompt) else seen[-1]
         logits = model.forward_token(token)
+        all_logits.append(np.asarray(logits).copy())
         if step == 0:
             first_logits = np.asarray(logits).copy()
         if step == len(prompt) - 1:
@@ -161,6 +162,7 @@ def pack(model_path: Path, output: Path, prompt: list[int], forwards: int,
     write_hex(output / "outputs.mem", np.array(seen, dtype=np.int32), 16)
     write_hex(output / "logits0.mem", np.asarray(first_logits), 8)
     write_hex(output / "logits.mem", np.asarray(prompt_logits), 8)
+    write_hex(output / "logits_all.mem", np.concatenate(all_logits), 8)
     print(
         f"packed transformer banks={len(banks[0])} coeffs={len(multipliers)} "
         f"forwards={forwards} outputs={' '.join(map(str, seen))}"

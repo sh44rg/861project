@@ -7,10 +7,15 @@ INDEX ?= 0
 LANES ?= 32
 PAR ?= 32
 TF_MODEL := $(BUILD)/demo/model.json
+GPT_LANES ?= 64
+PROMPT ?= Once upon a time
+NEW_TOKENS ?= 24
+HF := https://huggingface.co/karpathy/tinyllamas/resolve/main
 
 .PHONY: all setup data train demo demo-xsim sim test test-py test-accel test-units \
         regress regress-random sweep synth results vivado vivado-synth \
-        transformer test-transformer transformer-synth check clean vivado-post-synth vivado-power
+        transformer test-transformer transformer-synth check clean vivado-post-synth vivado-power \
+        gpt-data gpt-export gpt-demo gpt-test gpt-synth
 
 all: test
 
@@ -129,8 +134,38 @@ test-transformer: transformer | $(BUILD)/sim
 	$(VVP) -n $(BUILD)/sim/sequencer.vvp
 	$(IVERILOG) -g2012 -o $(BUILD)/sim/matvec_stream.vvp rtl/matvec_stream.sv tb/tb_matvec_stream.sv
 	$(VVP) -n $(BUILD)/sim/matvec_stream.vvp
-	$(IVERILOG) -g2012 -o $(BUILD)/sim/transformer.vvp rtl/matvec_stream.sv rtl/rope_stream.sv rtl/rmsnorm_unit.sv rtl/attention_unit.sv rtl/argmax_unit.sv rtl/op_sequencer.sv rtl/transformer_top.sv tb/tb_transformer_top.sv
+	@for dim in 5 6 7; do \
+	  $(IVERILOG) -g2012 -Ptb_matvec_stream.IN_DIM=$$dim -Ptb_matvec_stream.VECTOR_PREFIX="\"$(BUILD)/vectors/mvs$$dim\"" -o $(BUILD)/sim/mvs$$dim.vvp rtl/matvec_stream.sv tb/tb_matvec_stream.sv && \
+	  $(VVP) -n $(BUILD)/sim/mvs$$dim.vvp || exit 1; \
+	done
+	$(IVERILOG) -g2012 -o $(BUILD)/sim/transformer.vvp rtl/matvec_stream.sv rtl/rmsnorm_unit.sv rtl/attention_unit.sv rtl/argmax_unit.sv rtl/op_sequencer.sv rtl/transformer_top.sv tb/tb_transformer_top.sv
 	$(VVP) -n $(BUILD)/sim/transformer.vvp
+
+# ---------------------------------------------------------------- Tiny GPT (TinyStories-260K)
+# checkpoint + tokenizer + calibration/evaluation text (needs internet once)
+gpt-data:
+	mkdir -p checkpoints data/tinystories
+	test -f checkpoints/stories260K.bin || curl -L -o checkpoints/stories260K.bin $(HF)/stories260K/stories260K.bin
+	test -f checkpoints/tok512.bin || curl -L -o checkpoints/tok512.bin $(HF)/stories260K/tok512.bin
+	test -f data/tinystories/valid.txt || curl -L -o data/tinystories/valid.txt https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt
+
+# calibrate activation scales on TinyStories, export INT8 banks, report quality vs FP32
+gpt-export:
+	$(PYTHON) python/calibrate.py --checkpoint checkpoints/stories260K.bin --tokenizer checkpoints/tok512.bin \
+	  --corpus data/tinystories/valid.txt --output $(BUILD)/gpt/stories260k --lanes $(GPT_LANES) \
+	  --calib-stories 100 --eval-stories 50 --report results/gpt_quality_stories260k.json
+
+# PyTorch FP32 vs INT8 golden model vs RTL, last two layers shown, text decoded
+gpt-demo:
+	$(PYTHON) python/gpt_demo.py --prompt "$(PROMPT)" --new-tokens $(NEW_TOKENS)
+
+# 24 forward passes, every INT8 logit of every step checked against the golden model
+gpt-test:
+	$(PYTHON) python/transformer_sim.py --model $(BUILD)/gpt/stories260k/model.json --prompt 1,403,407,261,378 \
+	  --forwards 24 --context 32 --check-all-logits --output $(BUILD)/gpt/test_run
+
+gpt-synth:
+	$(PYTHON) python/synth.py --gpt
 
 check: transformer
 ifndef ACTUAL

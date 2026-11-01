@@ -1,0 +1,13 @@
+{
+  "plan_percentiles": {
+    "res": 98.5,
+    "act": 99.9,
+    "score": 99.0,
+    "logit": 99.99,
+    "norm": 99.9
+  },
+  "positions": 6400,
+  "top1_agreement": 0.8996875,
+  "perplexity_fp32": 3.4533284336319516,
+  "perplexity_int8": 3.663509226999611
+}

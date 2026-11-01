@@ -22,7 +22,14 @@ module mac_engine #(
     parameter integer L = 64,
     parameter integer P = 16,
     parameter integer AW = 17,
-    parameter integer RW = 20
+    parameter integer RW = 20,
+    // PACK=1: two adjacent output channels share one activation operand, so
+    // one 27x18 DSP48E2 multiplier computes both INT8 products (Xilinx WP486):
+    //   a * (wa + wb * 2^18) = a*wa + (a*wb) * 2^18
+    // The low product is the sign-extended low 16 bits; the high product is the
+    // upper bits plus the borrow when the low product is negative. Exact for
+    // every INT8 input, so results are bit-identical to PACK=0.
+    parameter integer PACK = 1
 ) (
     input  wire               clk,
     input  wire               rst_n,
@@ -130,12 +137,27 @@ module mac_engine #(
     localparam integer N = (L <= 1) ? 1 : (1 << $clog2(L));
     wire [P*32-1:0] partial;
     genvar gc, gt;
+    wire signed [15:0] prodv [0:P*L-1];
     generate
+        for (gc = 0; gc < P; gc = gc + 1) begin : mul_col
+            for (gt = 0; gt < L; gt = gt + 1) begin : mul_lane
+                if (PACK != 0 && (gc % 2) == 0 && gc + 1 < P) begin : packed_pair
+                    wire signed [7:0]  wa = c_w[(gc*L + gt)*8 +: 8];
+                    wire signed [7:0]  wb = c_w[((gc+1)*L + gt)*8 +: 8];
+                    wire signed [25:0] wpk = $signed({wb, 18'd0}) + $signed({{18{wa[7]}}, wa});
+                    wire signed [33:0] full = $signed(act_data[gt*8 +: 8]) * wpk;
+                    assign prodv[gc*L + gt] = full[15:0];
+                    assign prodv[(gc+1)*L + gt] = $signed(full[33:18]) + $signed({1'b0, full[17]});
+                end else if (!(PACK != 0 && (gc % 2) == 1)) begin : single
+                    assign prodv[gc*L + gt] = $signed(act_data[gt*8 +: 8]) * $signed(c_w[(gc*L + gt)*8 +: 8]);
+                end
+            end
+        end
         for (gc = 0; gc < P; gc = gc + 1) begin : column
             wire signed [31:0] node [1:2*N-1];
             for (gt = 0; gt < N; gt = gt + 1) begin : leaf
                 if (gt < L) begin : used
-                    wire signed [15:0] product = $signed(act_data[gt*8 +: 8]) * $signed(c_w[(gc*L + gt)*8 +: 8]);
+                    wire signed [15:0] product = prodv[gc*L + gt];
                     assign node[N + gt] = c_mask[gt] ? product : 32'sd0;
                 end else begin : unused
                     assign node[N + gt] = 32'sd0;

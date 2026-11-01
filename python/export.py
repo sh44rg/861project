@@ -129,9 +129,23 @@ def write_hex(path: Path, values: np.ndarray, bits: int):
             stream.write(f"{int(value) & mask:0{width}x}\n")
 
 
+def pad_columns(weights: np.ndarray, lanes: int) -> np.ndarray:
+    """Zero-pad each row to a multiple of ``lanes`` (the final chunk is masked in RTL)."""
+
+    weights = np.asarray(weights, dtype=np.int8)
+    if weights.ndim != 2:
+        return weights
+    chunks = -(-weights.shape[1] // lanes)
+    padded = np.zeros((weights.shape[0], chunks * lanes), dtype=np.int8)
+    padded[:, : weights.shape[1]] = weights
+    return padded
+
+
 def write_lane_banks(
     directory: Path, name: str, weights: np.ndarray, lanes: int
 ) -> list[str]:
+    # Flat row-major banking (flat_index % lanes), as read by matvec_engine.
+    # transformer_top uses the row-padded layout written by pack_transformer.py.
     flat = np.asarray(weights, dtype=np.int8).reshape(-1)
     files = []
     for lane in range(lanes):
@@ -147,6 +161,7 @@ def export_model(
     source: Dict[str, np.ndarray],
     lanes: int,
     activation_scale: float,
+    plan: dict | None = None,
 ):
     if lanes <= 0 or not np.isfinite(activation_scale) or activation_scale <= 0:
         raise ValueError("lanes and activation_scale must be positive and finite")
@@ -156,8 +171,11 @@ def export_model(
     exported: Dict[str, np.ndarray] = {}
     manifest: Dict[str, dict] = {}
 
+    # With a calibration plan (calibrate.make_plan) every tensor gets its own
+    # scale; without one the original single-scale export is reproduced exactly.
+    embedding_scale = plan["residual_scale"] if plan else activation_scale
     embedding = np.clip(
-        np.floor(np.abs(source["token_embedding"] / activation_scale) + 0.5)
+        np.floor(np.abs(source["token_embedding"] / embedding_scale) + 0.5)
         * np.sign(source["token_embedding"]),
         -128,
         127,
@@ -165,9 +183,12 @@ def export_model(
     exported["embedding"] = embedding
     write_hex(mem_dir / "embedding.mem", embedding, 8)
 
-    def add_matrix(name: str, matrix: np.ndarray):
+    def add_matrix(name: str, matrix: np.ndarray, in_scale: float | None = None,
+                   out_scale: float | None = None):
         q, multiplier, shift, weight_scale = quantize_rows(
-            matrix, activation_scale, activation_scale
+            matrix,
+            activation_scale if in_scale is None else in_scale,
+            activation_scale if out_scale is None else out_scale,
         )
         exported[f"{name}.weight"] = q
         exported[f"{name}.multiplier"] = multiplier
@@ -183,29 +204,44 @@ def export_model(
             "shift_file": f"{name}.shift.mem",
         }
 
+    norm_in = 1.0 / plan["norm_scale"] if plan else None   # RMSNorm output scale
+    residual = plan["residual_scale"] if plan else None
     for layer in range(cfg["n_layers"]):
         att_gain = source["rms_att"][layer][None, :]
         ffn_gain = source["rms_ffn"][layer][None, :]
-        add_matrix(f"layer{layer}.wq", source["wq"][layer] * att_gain)
-        add_matrix(f"layer{layer}.wk", source["wk"][layer] * att_gain)
-        add_matrix(f"layer{layer}.wv", source["wv"][layer] * att_gain)
-        add_matrix(f"layer{layer}.wo", source["wo"][layer])
-        add_matrix(f"layer{layer}.w1", source["w1"][layer] * ffn_gain)
-        add_matrix(f"layer{layer}.w2", source["w2"][layer])
-        add_matrix(f"layer{layer}.w3", source["w3"][layer] * ffn_gain)
-    add_matrix("classifier", source["classifier"] * source["rms_final"][None, :])
+        sc = plan["layers"][layer] if plan else {}
+        add_matrix(f"layer{layer}.wq", source["wq"][layer] * att_gain, norm_in, sc.get("q"))
+        add_matrix(f"layer{layer}.wk", source["wk"][layer] * att_gain, norm_in, sc.get("k"))
+        add_matrix(f"layer{layer}.wv", source["wv"][layer] * att_gain, norm_in, sc.get("v"))
+        # attention output is a weighted average of V, so it keeps V's scale
+        add_matrix(f"layer{layer}.wo", source["wo"][layer], sc.get("v"), residual)
+        add_matrix(f"layer{layer}.w1", source["w1"][layer] * ffn_gain, norm_in,
+                   plan["silu"]["gate_scale"] if plan else None)
+        add_matrix(f"layer{layer}.w2", source["w2"][layer], sc.get("hidden"), residual)
+        add_matrix(f"layer{layer}.w3", source["w3"][layer] * ffn_gain, norm_in, sc.get("up"))
+    add_matrix("classifier", source["classifier"] * source["rms_final"][None, :], norm_in,
+               plan["logit_scale"] if plan else None)
 
     np.savez_compressed(output / "weights.npz", **exported)
+    arithmetic = {
+        "activation_scale": activation_scale,
+        "norm_scale": 32,
+        "accumulator_bits": 32,
+        "rounding": "symmetric-half-up",
+        "rope_fraction_bits": 14,
+    }
+    if plan:
+        arithmetic.update({
+            "norm_scale": plan["norm_scale"],
+            "score_divisor": plan["score_divisor"],
+            "exp_tau": plan["exp_tau"],
+            "silu": plan["silu"],
+            "plan": plan,
+        })
     metadata = {
         "format_version": 1,
         "config": cfg,
-        "arithmetic": {
-            "activation_scale": activation_scale,
-            "norm_scale": 32,
-            "accumulator_bits": 32,
-            "rounding": "symmetric-half-up",
-            "rope_fraction_bits": 14,
-        },
+        "arithmetic": arithmetic,
         "weights": "weights.npz",
         "memory": {"lanes": lanes, "directory": "mem", "matrices": manifest},
     }
@@ -228,8 +264,6 @@ def main():
     if args.lanes <= 0:
         parser.error("--lanes must be positive")
     cfg, arrays = make_demo() if args.demo else load_llama2_checkpoint(args.checkpoint)
-    if cfg["dim"] % args.lanes:
-        parser.error("lane count must divide model dimension")
     export_model(args.output, cfg, arrays, args.lanes, args.activation_scale)
 
 

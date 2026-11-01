@@ -13,6 +13,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fixed import (  # noqa: E402
+    arithmetic_contract,
     clip_int8,
     matvec,
     residual_add,
@@ -31,6 +32,8 @@ class IntegerTransformer:
         self.cfg = self.meta["config"]
         self.weights = np.load(model_path.parent / self.meta["weights"])
         self.debug_dir = debug_dir
+        head_dim = self.cfg["dim"] // self.cfg["n_heads"]
+        self.contract = arithmetic_contract(self.meta["arithmetic"], head_dim)
         if cache_bits not in (4, 8):
             raise ValueError("cache_bits must be 4 or 8")
         self.cache_bits = cache_bits
@@ -92,7 +95,7 @@ class IntegerTransformer:
         self.k_cache[layer].append(k_heads)
         self.v_cache[layer].append(v_heads)
         output = np.empty_like(q_heads)
-        score_divisor = max(1, math.isqrt(head_dim) * 4)
+        score_divisor = self.contract["score_divisor"]
         for q_head in range(cfg["n_heads"]):
             kv_head = q_head * cfg["n_kv_heads"] // cfg["n_heads"]
             keys = np.stack([item[kv_head] for item in self.k_cache[layer]])
@@ -108,7 +111,7 @@ class IntegerTransformer:
                     ]
                 )
             )
-            output[q_head] = softmax_weighted_value(scores, values)
+            output[q_head] = softmax_weighted_value(scores, values, self.contract["exp_lut"])
         return output.reshape(-1), q_heads.reshape(-1), k_heads.reshape(-1)
 
     def forward_token(self, token: int) -> np.ndarray:
@@ -118,11 +121,12 @@ class IntegerTransformer:
         if self.position >= cfg["seq_len"]:
             raise ValueError("sequence exceeds configured context")
         position = self.position
+        self.layer_outputs: list[np.ndarray] = []   # residual stream after every layer
         x = self.weights["embedding"][token].astype(np.int8)
         self._dump(position, "in", "embedding", x)
 
         for layer in range(cfg["n_layers"]):
-            norm = rmsnorm(x, self.meta["arithmetic"]["norm_scale"])
+            norm = rmsnorm(x, self.contract["norm_scale"])
             self._dump(position, layer, "att_norm", norm)
             q = self._matrix(f"layer{layer}.wq", norm)
             k = self._matrix(f"layer{layer}.wk", norm)
@@ -135,15 +139,16 @@ class IntegerTransformer:
             x = residual_add(x, projected)
             self._dump(position, layer, "att_residual", x)
 
-            norm = rmsnorm(x, self.meta["arithmetic"]["norm_scale"])
+            norm = rmsnorm(x, self.contract["norm_scale"])
             gate = self._matrix(f"layer{layer}.w1", norm)
             up = self._matrix(f"layer{layer}.w3", norm)
-            hidden = silu_gate(up, gate)
+            hidden = silu_gate(up, gate, self.contract["silu_lut"], self.contract["silu_shift"])
             down = self._matrix(f"layer{layer}.w2", hidden)
             x = residual_add(x, down)
+            self.layer_outputs.append(x.copy())
             self._dump(position, layer, "ffn_residual", x)
 
-        final_norm = rmsnorm(x, self.meta["arithmetic"]["norm_scale"])
+        final_norm = rmsnorm(x, self.contract["norm_scale"])
         logits = self._matrix("classifier", final_norm)
         self._dump(position, "final", "norm", final_norm)
         self._dump(position, "final", "logits", logits)

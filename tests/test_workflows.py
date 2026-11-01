@@ -25,7 +25,9 @@ class SimulationTests(unittest.TestCase):
     def test_custom_demo_output_path(self):
         self.assertEqual(demo._display_path(Path("build/custom")), "build/custom")
         self.assertEqual(demo._display_path(ROOT / "build/custom"), "build/custom")
-        self.assertEqual(demo._display_path(Path("/tmp/other-output")), "/tmp/other-output")
+        outside = Path(tempfile.gettempdir()) / "other-output"
+        # macOS resolves /tmp through a symlink, so compare against the resolved path
+        self.assertEqual(demo._display_path(outside), str(outside.resolve()))
 
     def test_process_result_checks_all_expected_layers(self):
         with tempfile.TemporaryDirectory() as tmp:

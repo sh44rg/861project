@@ -9,7 +9,7 @@ below use the project's own FP32 checkpoints.
 ## CNN checkpoint size and accuracy
 
 The checked-in FP32 checkpoint and quantized export sizes are actual file sizes.
-Accuracy and argmax agreement use the full CIFAR-10 test split.
+Accuracy and argmax agreement use each model's full 10,000-image test set (MNIST for the MLP and LeNet-5, CIFAR-10 for AlexNet).
 
 | Model | Parameters | FP32 accuracy | INT8 accuracy | Argmax agreement | FP32 checkpoint | INT8 export | File reduction |
 |---|---:|---:|---:|---:|---:|---:|---:|

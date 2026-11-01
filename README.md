@@ -13,8 +13,11 @@ INT8 accuracy on the full test sets: 98.28%, 99.23% and 89.85%. On AlexNet the
 default 32x32 array takes 88,206 cycles per image, 1,014x fewer than a scalar
 baseline, at 98.8% MAC utilisation.
 
-A Llama-style integer transformer token pipeline (`rtl/transformer_top.sv`)
-is included as an extension.
+A Llama-style integer transformer (`rtl/transformer_top.sv`) runs the real
+TinyStories-260K model (5 layers, dim 64, 512-token vocabulary), bit-exact against
+an integer PyTorch/NumPy reference over multi-token generation, with calibrated
+INT8 scales (90% top-1 agreement with FP32, perplexity 3.66 vs 3.45 on held-out
+stories) and 5,099 cycles/token at 64 lanes. See [docs/EFFICIENCY_GAINS.md](docs/EFFICIENCY_GAINS.md).
 
 * Measured results (accuracy, bit-exact counts, ablation, sweep, resources): [docs/RESULTS.md](docs/RESULTS.md)
 * Decisions vs optimisations, and limitations: [docs/DESIGN.md](docs/DESIGN.md)
@@ -23,6 +26,16 @@ is included as an extension.
 * Demo runbook (Icarus, Verilator and Vivado): [docs/VIVADO_DEMO.md](docs/VIVADO_DEMO.md)
 * Report draft and presentation plan with Q&A: [docs/REPORT_DRAFT.md](docs/REPORT_DRAFT.md),
   [docs/PRESENTATION.md](docs/PRESENTATION.md)
+
+## Tiny GPT quick start
+
+```sh
+make gpt-data      # TinyStories-260K checkpoint, tokenizer, validation text (internet once)
+make gpt-export    # calibrate scales on TinyStories, export INT8 banks, quality vs FP32
+make gpt-demo PROMPT="Once upon a time" NEW_TOKENS=24   # PyTorch FP32 vs INT8 golden vs RTL
+make gpt-test      # 24 forward passes, every INT8 logit of every step checked
+make gpt-synth     # per-module Yosys resource estimates
+```
 
 ## Architecture
 

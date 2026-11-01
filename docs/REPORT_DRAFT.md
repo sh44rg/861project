@@ -115,20 +115,29 @@ timing report replaces it):
 | LeNet-5 | 1,396 | 7.0 us | 143 K | 303x |
 | AlexNet | 88,206 | 441 us | 2,267 | 1,014x |
 
-**Resources** (Yosys, UltraScale+; *replace with Vivado*):
+**Resources** (Yosys 0.66 per-module synthesis, UltraScale+; Vivado numbers still to be added):
 
 | Module | LUT | FF | DSP |
 |---|---:|---:|---:|
-| mac_engine 32x32 | 64,044 | 13,929 | 1,152 |
-| pool_fuse P=32 | 5,369 | 0 | 26 |
-| requant_relu (one of 32, inside mac_engine) | 660 | 0 | 4 |
+| mac_engine 32x32 | 97,444 | 13,929 | 1,152 |
+| pool_fuse P=32 | 5,681 | 0 | 26 |
+| requant_relu (one of 32, inside mac_engine) | 777 | 0 | 4 |
 
-Extrapolated full design (AlexNet images): about 69K LUT (21% of one SLR),
-1,178 DSP (41%), 114 URAM for weights (36%), 47 BRAM36 for taps and
-coefficients (9%), plus feature buffers (256 BRAM36 if replicated per lane).
-The design fits in one SLR. Extrapolation method: engine and fused-pool logic
-from synthesis; ROMs mapped by width and depth (URAM 72 b x 4096, BRAM36
-72 b x 512); feature buffers by replication per read lane.
+Extrapolated full design (AlexNet images, docs/RESULTS.md): about 103K LUT
+(31% of one SLR), 1,178 DSP (41%), 114 URAM for weights (36%), 47 BRAM36 for
+taps and coefficients (9%), plus feature buffers (256 BRAM36 if replicated per
+lane). Method: engine and fused-pool logic from synthesis; ROMs mapped by width
+and depth (URAM 72 b x 4096, BRAM36 72 b x 512); feature buffers by replication
+per read lane. **INT8 DSP packing** (O7, WP486; two output channels per DSP)
+cuts the 32x32 engine from 1,152 to 640 DSP48E2 for +7% LUT (Yosys 0.70,
+same-tool comparison, bit-exact), so the design would need about 22% of an
+SLR's DSPs.
+
+**Tiny GPT (second workload).** TinyStories-260K, bit-exact RTL over 24 forward
+passes; INT8 vs FP32: 90.0% top-1 agreement, perplexity 3.66 vs 3.45 (held-out
+stories). 72,602 -> 5,099 cycles/token (4 -> 64 lanes plus zero-copy operands,
+parallel attention, folded RoPE, 8-wide RMSNorm). Per-module resources and the extrapolation
+(about 78K LUT, 631 DSP at context 16) are in docs/EFFICIENCY_GAINS.md, G1-G7.
 
 ## 6. Limitations and next steps
 
@@ -136,10 +145,8 @@ from synthesis; ROMs mapped by width and depth (URAM 72 b x 4096, BRAM36
   is a channel-last (HWC) wide-word buffer, so one BRAM read delivers L
   channels of a pixel; the tap table already supports any address pattern.
 * Resource and clock numbers must be confirmed in Vivado.
-* INT8 packing of two multiplies per DSP48E2 (Xilinx WP486) would halve DSP
-  use, since the P output channels share each activation operand.
-* The Llama-style transformer RTL in the repository is bit-exact but runs
-  synthetic weights; it is an extension, not one of the evaluated workloads.
+* * The Tiny GPT attention unit keeps K/V in registers (no BRAM/URAM mapping), and
+  stories15M is verified in the Python reference only.
 
 ## References
 

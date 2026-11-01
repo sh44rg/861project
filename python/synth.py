@@ -69,7 +69,11 @@ def main():
                         help="LxP mac_engine configurations")
     parser.add_argument("--output", type=Path, default=ROOT / "results" / "synth_yosys.json",
                         help="JSON output path (default: results/synth_yosys.json)")
+    parser.add_argument("--gpt", action="store_true",
+                        help="synthesise the Tiny GPT modules instead (results/synth_gpt_yosys.json)")
     args = parser.parse_args()
+    if args.gpt and args.output == ROOT / "results" / "synth_yosys.json":
+        args.output = ROOT / "results" / "synth_gpt_yosys.json"
     tool_version = subprocess.run(["yosys", "-V"], cwd=ROOT, check=True,
                                   capture_output=True, text=True).stdout.split()[1]
     reports = []
@@ -79,6 +83,19 @@ def main():
             ("pool_fuse", ["rtl/pool_fuse.sv"], {"P": 32})]
     # pool_engine uses SystemVerilog array ports that Yosys cannot parse; it is
     # covered by scripts/vivado_synth.tcl.
+    if args.gpt:
+        # stories260K geometry: dim 64, hidden 172, vocab 512, head dim 8
+        jobs = []
+        for lanes in (1, 4, 8, 16, 32, 64):
+            jobs.append(("matvec_stream", ["rtl/matvec_stream.sv"],
+                         {"MAX_IN": 172, "MAX_OUT": 512, "LANES": lanes, "WEIGHT_AW": 20, "EXTERNAL_X": 1}))
+        jobs.append(("rmsnorm_unit", ["rtl/rmsnorm_unit.sv"], {"DIM": 64, "EXTERNAL_X": 1}))
+        for context in (16, 32, 64):
+            jobs.append(("attention_unit", ["rtl/attention_unit.sv"],
+                         {"HEAD_DIM": 8, "MAX_CONTEXT": context, "SCORE_DIVISOR": 32}))
+        jobs.append(("argmax_unit", ["rtl/argmax_unit.sv"], {"INDEX_WIDTH": 16}))
+        jobs.append(("op_sequencer", ["rtl/op_sequencer.sv"], {"N_LAYERS": 5}))
+        args.mac = []
     for config in args.mac:
         lanes, par = (int(v) for v in config.split("x"))
         jobs.append(("mac_engine", ["rtl/requant_relu.sv", "rtl/mac_engine.sv"], {"L": lanes, "P": par}))

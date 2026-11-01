@@ -9,7 +9,7 @@ below use the project's own FP32 checkpoints.
 ## CNN checkpoint size and accuracy
 
 The checked-in FP32 checkpoint and quantized export sizes are actual file sizes.
-Accuracy and argmax agreement use the full CIFAR-10 test split.
+Accuracy and argmax agreement use each model's full 10,000-image test set (MNIST for the MLP and LeNet-5, CIFAR-10 for AlexNet).
 
 | Model | Parameters | FP32 accuracy | INT8 accuracy | Argmax agreement | FP32 checkpoint | INT8 export | File reduction |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -194,3 +194,301 @@ memory use and multi-token accuracy/perplexity remain unmeasured.
   `build/efficiency/alexnet_first_pass.json`.
 - `build/transformer/tiny_stories/one_token_report.json`.
 - `docs/EFFICIENCY_EXPERIMENTS.md` and `docs/U250_IMPLEMENTATION.md`.
+
+---
+
+# Optimisation log (final session, Nov 1-2)
+
+Each entry states the problem, what changed, how it was measured, and the
+before/after numbers. Everything below was re-verified bit-exact (RTL against
+the integer golden model) unless marked otherwise. Tools: Verilator 5.054,
+Icarus Verilog 13, Yosys 0.70. Simulation numbers are behavioural; there is no
+Vivado or board in this environment.
+
+## Tiny GPT
+
+Workload: TinyStories-260K (llama2.c checkpoint: 5 layers, dim 64, 8 query / 4 KV
+heads, hidden 172, vocabulary 512, trained on TinyStories). Quality is measured
+on 50 TinyStories validation stories the calibration never saw (6,400 tokens,
+first 128 tokens of each story), teacher-forced: **top-1 agreement** with the
+FP32 model's argmax and **perplexity** of each model on the true next token.
+The FP32 model is `python/llama_float.py`, which matches llama2.c's `run.c`
+exactly (same greedy text on stories260K and stories15M) and
+`python/llama_torch.py` (agrees to 6e-6).
+
+### G1. Per-tensor activation calibration (accuracy, data-only)
+
+*Problem.* The original export quantised every activation tensor with one
+fixed scale (1/32), while the RTL hard-wires several scale-dependent constants:
+RMSNorm output scale, softmax exponent table (exp(-d/16)), score divisor,
+SiLU table (x*sigmoid(x/16)) and its >>5 shift. Those only line up for one
+accidental scale choice, so the INT8 model was effectively broken: top-1
+agreement 1.4%, perplexity 112 against FP32's 3.45, and generated text such as
+`Once upon a time a t s shehe hhehehehe t t t ...`.
+
+*Change* (`python/calibrate.py`, `python/export.py`, `python/fixed.py`).
+1. The FP32 model runs over 100 calibration stories and records activation
+   ranges per tensor and layer (residual stream, post-RoPE q/k, v, gate, up,
+   SiLU product, attention scores, logits, RMSNorm output).
+2. `make_plan` derives one consistent scale set. Every matrix already carries a
+   per-row multiplier/shift, so per-tensor scales cost nothing in hardware: the
+   residual stream has one global scale; q, k, v, up and hidden scales are per
+   layer; the product sq*sk is fixed by the (global) softmax table temperature
+   tau and the score divisor D, with D the largest power of two that still lets
+   q and k fill their INT8 range. The SiLU table is regenerated for the
+   calibrated gate scale with amplitude chosen to fill INT16, and the SiLU
+   product shift is raised from 5 to 14 so the table keeps its resolution. The
+   RMSNorm output scale 1/norm_scale is chosen from the normalised-activation
+   range, and the logit scale from the classifier output range.
+3. The only RTL change is exposing three constants as parameters
+   (`NORM_SCALE`, `SCORE_DIV`, `SILU_SHIFT`; defaults reproduce the old
+   hardware). The SiLU and exp tables are ROM contents (`silu.mem`,
+   `exp.mem`), so they are data. The exporter, golden model (`ref_int.py`) and
+   packer share one definition (`fixed.arithmetic_contract`); a legacy model.json
+   without these keys behaves bit-for-bit as before (checked: the demo export is
+   byte-identical).
+4. Percentiles were chosen by sweeping 40 configurations on stories 1000-1015
+   (development set), then evaluated once on stories 2000-2050.
+
+*Result* (same 50 held-out stories, 6,400 tokens):
+
+| Export | Top-1 agreement with FP32 | Perplexity | Sample text |
+|---|---:|---:|---|
+| FP32 (reference) | 100% | 3.453 | `Once upon a time, there was a little girl named Lily. She loved to play outside in the park.` |
+| Original single-scale INT8 | 1.4% | 112.3 | gibberish |
+| Calibrated, percentile 99.99 everywhere | 80.9% | 4.278 | - |
+| **Calibrated, tuned (res 98.5 / act 99.9 / score 99 / norm 99.9)** | **90.0%** | **3.664** | `Once upon a time, there was a little girl named Lily. She loved to play with her toys and her toys. One day, Lily's mommy told her they were going to the park...` |
+
+Sweep findings (development set, perplexity): clipping the rare residual
+outliers beats covering them (residual percentile 100: 7.2; 99.99: 4.2;
+99.9: 3.5; 98.5: 3.39); score percentile and logit mode (all vs top-1 range)
+made no measurable difference. Remaining gap to FP32 (+6% perplexity) comes
+from INT8 activations and the integer RMSNorm/softmax/SiLU approximations.
+Result file: `results/gpt_quality_stories260k.json`.
+
+*Limits.* One checkpoint; perplexity over the first 128 tokens of each story;
+the INT8 model still diverges from FP32 greedy text after ~16-20 tokens.
+
+### G2. Wider matvec lanes with zero-padded rows (cycles)
+
+*Problem.* `transformer_top` supported only 1-4 lanes and required both model
+widths (64 and the FFN width 172) to divide the lane count; 172 = 4 x 43 allows
+nothing wider than 4.
+
+*Change.* `matvec_stream` now computes `ceil(in_dim / LANES)` chunks per row and
+masks the lanes past `in_dim` in the last chunk; `pack_transformer.py` zero-pads
+each row to a whole number of chunks; `transformer_top` generates one weight ROM
+per lane from `W_PREFIX` (any lane count up to 64) instead of four hard-wired
+arrays. New unit tests run `matvec_stream` with `IN_DIM` = 5, 6, 7 on 4 lanes.
+
+*Measured* (24 forward passes of the calibrated stories260K model: prompt of 5
+tokens plus 19 generated; every INT8 logit vector of every step compared with
+the golden model, identical logits for all lane counts):
+
+| Lanes | Cycles (24 tokens) | Cycles / token | Speed-up vs 1 lane | vs 4 lanes |
+|---:|---:|---:|---:|---:|
+| 1 | 6,410,352 | 267,098 | 1.0x | - |
+| 2 | 3,298,416 | 137,434 | 1.9x | - |
+| 4 | 1,742,448 | 72,602 | 3.7x | 1.0x |
+| 8 | 968,304 | 40,346 | 6.6x | 1.8x |
+| 16 | 577,392 | 24,058 | 11.1x | 3.0x |
+| 32 | 385,776 | 16,074 | 16.6x | 4.5x |
+| 64 | 286,128 | 11,922 | 22.4x | 6.1x |
+
+Scaling is sub-linear because only the multiply-accumulate phase shrinks. The
+per-op profile at 32 lanes (`--profile`, per 24 tokens) shows the rest:
+up/gate 25.7%, QKV+RoPE 21.6%, down 17.5%, attention 12.8%, three RMSNorms
+9%, classifier 6.8%, out-projection 6.2%. From the control flow, an estimated
+3,100 cycles per token (620 per layer) are spent copying each input vector into
+the matvec engine one element per cycle. These are the targets of G3 and G4.
+
+### G3-G5. Removing control overhead: zero-copy operands, parallel attention, folded RoPE
+
+The G2 profile showed that, as lanes grow, the matvec arithmetic stops
+dominating and the surrounding control does. Three changes, each measured
+bit-exact against the golden logits (same 24-token run, 7 lane counts, all
+producing the identical `logits_all.mem`, md5 9858a33e...):
+
+* **G3 Zero-copy operands (ours).** The sequencer used to copy every matvec
+  input vector, and every RMSNorm input, into the unit's private register file
+  one element per cycle (`DIM`/`HIDDEN` cycles per matvec, ~620 per layer).
+  `matvec_stream` and `rmsnorm_unit` now have an `EXTERNAL_X` mode that reads
+  the producer's buffer combinationally (the buffers are not written while the
+  unit is busy), so the copy loop and the private `x_mem` disappear.
+  (64 lanes: 286,128 -> 201,840 cycles for G3 alone.)
+* **G4 Parallel attention across KV heads (ours; motivated by the plan's
+  "parallel attention" item).** One `attention_unit` per (layer, KV head)
+  already existed, but the sequencer ran them one KV head at a time, reloading
+  K, V and Q through a one-element-per-cycle port. Now K/V are written to all
+  KV-head caches of the layer at once, the Q of query-head `q_local` is loaded
+  into every group simultaneously, and the groups run concurrently; the
+  sequencer waits for all of them. Attention cycles per 24 tokens:
+  49,440 -> 12,720 (3.9x; 4 KV heads).
+* **G5 RoPE folded into the QKV output stream (ours).** The old flow stored
+  Q/K, then loaded each of 12 heads into `rope_stream`, rotated, and stored
+  back (~250 cycles/layer). Now the even element of each pair is kept and the
+  odd element completes the rotation as the matvec emits it, with the same
+  Q1.14 symmetric-round arithmetic and the cos/sin read straight from the
+  position table. `rope_stream` is no longer instantiated. QKV+RoPE cycles at
+  64 lanes: 45,240 -> 17,280 (2.6x).
+
+**Cumulative result** (calibrated stories260K, 24 forward passes, every INT8
+logit of every step checked; cycles are behavioural-simulation counts):
+
+| Lanes | Baseline (G2) | After G3+G4+G5 | Gain | Cycles / token | Speed-up vs 1-lane baseline |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 6,410,352 | 6,261,384 | 1.02x | 260,891 | 1.0x |
+| 2 | 3,298,416 | 3,149,448 | 1.05x | 131,227 | 2.0x |
+| 4 | 1,742,448 | 1,593,480 | 1.09x | 66,395 | 3.9x |
+| 8 | 968,304 | 819,336 | 1.18x | 34,139 | 7.8x |
+| 16 | 577,392 | 428,424 | 1.35x | 17,851 | 14.4x |
+| 32 | 385,776 | 236,808 | 1.63x | 9,867 | 26.4x |
+| 64 | 286,128 | 137,160 | **2.09x** | 5,715 | **46.8x** |
+
+Against the original 4-lane design (72,602 cycles/token), the 64-lane design
+needs 5,715 cycles/token: 12.7x fewer. At an assumed 250 MHz that would be
+about 44K tokens/s per sequence; the clock is an assumption (see
+`reports/validation_status.md`), not a measurement. At 64 lanes the remaining
+time is up/gate (31%), down (18%), QKV (13%), RMSNorms (14%), attention (9%),
+classifier (9%), out-projection (6%); the matvec engine now produces one
+output row per cycle, so the next step would be output-channel parallelism.
+
+### G6. Tiny GPT resource estimate by per-module synthesis (Yosys 0.70, xcup)
+
+The brief allows module-level synthesis plus extrapolation. `make gpt-synth`
+(`python3 python/synth.py --gpt`) synthesises each GPT block out of context
+(stories260K geometry: dim 64, hidden 172, vocabulary 512, head dim 8). To make
+this possible the per-lane buses of `matvec_stream` and `rmsnorm_unit` were
+changed from unpacked arrays to packed vectors and the elaboration-time `$fatal`
+checks are skipped under `SYNTHESIS`; the simulation results were re-run after
+the change (identical logits). Raw data: `results/synth_gpt_yosys.json`.
+
+| Module | Parameters | LUT | FF | DSP48E2 |
+|---|---|---:|---:|---:|
+| matvec_stream | 1 lane | 1,138 | 185 | 9 |
+| matvec_stream | 4 lanes | 1,365 | 198 | 12 |
+| matvec_stream | 16 lanes | 2,083 | 196 | 24 |
+| matvec_stream | 32 lanes | 2,884 | 195 | 40 |
+| matvec_stream | 64 lanes | 4,319 | 194 | 72 |
+| rmsnorm_unit | dim 64 | 2,373 | 23 | 79 |
+| attention_unit | context 16 | 3,546 | 397 | 24 |
+| attention_unit | context 32 | 9,026 | 2,704 | 40 |
+| attention_unit | context 64 | 14,288 | 5,267 | 72 |
+| argmax_unit | 16-bit index | 60 | 51 | 0 |
+| op_sequencer | 5 layers | 26 | 15 | 0 |
+
+*Scaling.* The matvec engine is linear in lanes (about +50 LUT and +1 DSP per
+lane after a ~1.1K-LUT base, which is the 64-bit accumulator and requantiser).
+Attention is not: its K/V caches are register arrays with combinational
+all-position reads, so cost grows with context length (the 16 -> 32 jump is the
+caches turning into flip-flops). It is instantiated once per (layer, KV head),
+20 times.
+
+*Full-design extrapolation (64 lanes, context 16, excluding transformer_top
+glue, buffers and memories):* matvec 4.3K + RMSNorm 2.4K + 20 x attention 3.5K
+(= 70.9K) + argmax/sequencer 0.1K = **about 78K LUT, 631 DSP**
+(480 attention + 72 matvec + 79 RMSNorm), i.e. under 5% of the
+U250's LUTs and 5% of its DSPs. Memories (from byte counts, not synthesis):
+weight banks 4,152 words x 64 lanes = 265,728 B (2.5% zero padding over 259,328
+B), embedding 32,768 B (a separate copy of the classifier rows, so 65 KB could
+be saved by sharing), KV cache 163,840 B at the full 512-token context in INT8.
+
+*Limitation.* The register-based attention cache does not scale to a 512-token
+context (about 41K flip-flops per unit by extrapolating the 32- and 64-token
+points, x 20 units). A real build needs the caches in BRAM/URAM with registered
+reads, which in turn serialises the score loop; that redesign is not done.
+Vivado has not been run on any GPT module in this environment; these are Yosys
+estimates only.
+
+### G7. stories15M through the same flow (Python integer reference only)
+
+`checkpoints/stories15M.bin` (6 layers, dim 288, hidden 768, 6 heads, vocabulary
+32,000) runs through the identical calibrate -> export -> integer-reference
+path (`results/gpt_quality_stories15m.json`; 12 held-out stories, 1,152
+tokens): **63.3% top-1 agreement with FP32, perplexity 6.53 vs FP32 2.61**.
+Development sweeps showed the residual stream of this model has much heavier
+outliers than the 260K model: with the 260K percentiles the perplexity was
+25.9; with no residual clipping it collapses (> 10,000); the best setting
+found was residual percentile 96 / activation 99.9. This is weaker than the
+260K result (+150% perplexity) and is the cost of the hardware contract's
+single global residual scale and gain-free RMSNorm; per-channel residual
+scales or an INT16 residual would be the next step. The RTL was **not** run on
+stories15M (its 9.2 MB embedding table and 32,000-row classifier make
+behavioural simulation impractical here); it is a reference-model result only.
+
+### C1. INT8 DSP packing in the CNN MAC array (resources, ours-adapted)
+
+*Idea* (Xilinx WP486, "Deep learning with INT8 optimization on Xilinx
+devices"). The P output channels of a MAC group share each activation, so two
+adjacent channels can share one multiplier: `a*(wa + wb*2^18)` is a single
+27x18 product (one DSP48E2) holding `a*wa` in the low bits and `a*wb` above it.
+The low product is the sign-extended low 16 bits; the high product is the upper
+16 bits plus the borrow bit when the low product is negative.
+
+*Verification.* `mac_engine` has a `PACK` parameter (default 1; `PACK=0` is the
+previous design). The identity was checked exhaustively over all 16.7 million
+(activation, wa, wb) INT8 triples (`tests/test_gpt_flow.py`), and the RTL was
+re-run bit-exact: 120/120 random layer shapes (including odd P, where the last
+channel is unpaired), LeNet-5 40/40, AlexNet 20/20.
+
+*Resources* (Yosys 0.70, `results/synth_pack_yosys.json`; note these use a newer
+Yosys than the older table in RESULTS.md, so compare PACK=0 with PACK=1 within
+this table only):
+
+| L x P | DSP PACK=0 | DSP PACK=1 | LUT PACK=0 | LUT PACK=1 | CARRY PACK=0 | CARRY PACK=1 |
+|---|---:|---:|---:|---:|---:|---:|
+| 32 x 8 | 288 | 160 (-44%) | 17,707 | 18,908 (+6.8%) | 1,299 | 2,073 |
+| 32 x 16 | 576 | 320 (-44%) | 33,144 | 35,472 (+7.0%) | 2,047 | 3,574 |
+| 32 x 32 | 1,152 | 640 (-44%) | 64,011 | 68,721 (+7.4%) | 3,519 | 6,588 |
+
+Cycle counts are unchanged (same schedule). The trade is 512 fewer DSPs against
+about 4.7K more LUTs at 32 x 32 (the product splitting and borrow correction).
+The default AlexNet 32 x 32 design drops from 1,152 to 640 DSP48E2 (40.9% to
+about 22% of one SLR's 2,877). Not measured: Vivado's own DSP inference and
+timing for the packed multiplier (this environment has Yosys only).
+
+### G8. RMSNorm with several elements per cycle (cycles, small area cost)
+
+*Problem.* After G3-G5 the three RMSNorms per layer were 14% of 64-lane cycles:
+the unit divided one element per cycle, so each took `DIM` (64) cycles.
+
+*Change.* `rmsnorm_unit` has an `OPC` parameter: OPC divide-and-saturate lanes
+run in parallel and write OPC elements of the normalised vector per cycle
+(`out_vec`; `out_index`/`out_data` keep the old single-element meaning, so the
+original unit test is unchanged and passes). `transformer_top` takes `RMS_OPC`
+(default 1; the simulation flow defaults to 8).
+
+*Measured* (stories260K, 24 forward passes, 64 lanes, identical logits
+md5 9858a33e... for every OPC, every logit of every step checked):
+
+| OPC | Cycles (24 tokens) | vs OPC=1 | RMSNorm LUT (Yosys 0.70) | FF |
+|---:|---:|---:|---:|---:|
+| 1 | 137,160 | - | 2,385 | 23 |
+| 2 | 128,712 | -6.2% | - | - |
+| 8 | **122,376** | **-10.8%** | 3,955 (+1,570) | 75 |
+| 16 | 121,320 | -11.5% | 5,645 (+3,260) | 137 |
+| 64 | 120,528 | -12.1% | - | - |
+
+OPC=8 is the knee: nearly all of the gain for under 1.6K extra LUTs. At 4 lanes
+the gain is 1.0% (1,593,480 -> 1,578,696), because the matvec dominates there.
+**Final GPT figures:** 64 lanes, OPC 8: 122,376 cycles / 24 tokens = **5,099
+cycles/token, 14.2x fewer than the original 4-lane design (72,602)**.
+
+### C2. Choosing the array size per model (analysis of the existing sweeps)
+
+No RTL change: the compiler/RTL already accept any L x P, so each workload can
+use the array that suits it. The figure of merit is cycles x multipliers
+(area-time product; lower is better), from `results/sweep_*.json` (bit-exact
+simulated cycles):
+
+| Model | Smallest area-time | Default 32x32 | Reading |
+|---|---|---|---|
+| MLP | 8x4: 0.110M; 16x8: 0.113M (883 cycles); 32x8: 0.119M (463) | 0.140M (137 cycles, 77.8% util.) | Any array up to 32x16 stays within 14% of the minimum; 16x8 is 8x fewer multipliers than 32x32 for 6.4x the latency. |
+| LeNet-5 | 8x4: 0.504M; 32x8: 0.531M (2,074 cycles, 78.4% util.) | 1.430M (1,396 cycles, 29.1% util.) | 32x32 spends 2.7x the area-time of 32x8 for 1.5x lower latency; 32x8 uses 4x fewer multipliers and runs at 78% utilisation. |
+| AlexNet | 8x4: 89.27M ... 32x32: 90.32M (88,206 cycles, 98.8% util.) | same | Within 1.2% of minimum up to 32x32, so the large array is free here; beyond that (64x16 and wider) utilisation falls and area-time rises up to 7%. |
+
+Recommendation: keep 32x32 for AlexNet, use roughly 32x8 for LeNet-5 and 16x8
+for the MLP when those models are the only workload (fewer DSPs and BRAM read
+ports for similar or better efficiency). A single shared 32x32 accelerator runs
+all three, at the cost of 29% (LeNet-5) and 78% (MLP) utilisation. With INT8
+DSP packing (C1) the multiplier counts above map to half as many DSPs.

@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 
 // One-token Llama-style top for the deterministic demo geometry.
-// One matvec_stream, one rmsnorm_unit, and one rope_stream are reused.
+// One matvec_stream and one rmsnorm_unit are reused; RoPE is applied to Q/K as the matvec streams them out.
 // One attention_unit is instantiated per layer and KV head so each cache stays private.
 // op_sequencer supplies the layer operation list. The host presents one token
 // per start; the KV cache and position survive across starts until reset.
@@ -15,10 +15,15 @@ module transformer_top #(
     parameter integer SEQ = 16,
     parameter integer LANES = 4,
     parameter integer CACHE_BITS = 8,
-    parameter W0_FILE = "build/demo/top/w.lane0.mem",
-    parameter W1_FILE = "build/demo/top/w.lane1.mem",
-    parameter W2_FILE = "build/demo/top/w.lane2.mem",
-    parameter W3_FILE = "build/demo/top/w.lane3.mem",
+    // Arithmetic contract constants; the exporter writes the values that match
+    // each model's calibrated scales (model.json, top_params.json).
+    parameter integer NORM_SCALE = 32,
+    parameter integer SCORE_DIV = 8,
+    parameter integer SILU_SHIFT = 5,
+    // RMSNorm elements normalised per cycle (must divide DIM; 1 = original)
+    parameter integer RMS_OPC = 1,
+    // Weight bank for lane n is the file W_PREFIX + n + ".mem" (w.lane0.mem, ...).
+    parameter W_PREFIX = "build/demo/top/w.lane",
     parameter MULT_FILE = "build/demo/top/multiplier.mem",
     parameter SHIFT_FILE = "build/demo/top/shift.mem",
     parameter EMBED_FILE = "build/demo/top/embedding.mem",
@@ -46,17 +51,19 @@ module transformer_top #(
     localparam integer HEAD_DIM = DIM / N_HEADS;
     localparam integer PAIRS = HEAD_DIM / 2;
     localparam integer Q_PER_KV = N_HEADS / N_KV_HEADS;
-    localparam integer SCORE_DIV = 8;
 
-    localparam integer BW_Q = DIM * (DIM / LANES);
-    localparam integer BW_K = KV_DIM * (DIM / LANES);
-    localparam integer BW_V = KV_DIM * (DIM / LANES);
-    localparam integer BW_O = DIM * (DIM / LANES);
-    localparam integer BW_1 = HIDDEN * (DIM / LANES);
-    localparam integer BW_2 = DIM * (HIDDEN / LANES);
-    localparam integer BW_3 = HIDDEN * (DIM / LANES);
+    // Bank rows hold ceil(in_dim / LANES) chunks; the last chunk is zero padded.
+    localparam integer CH_D = (DIM + LANES - 1) / LANES;
+    localparam integer CH_H = (HIDDEN + LANES - 1) / LANES;
+    localparam integer BW_Q = DIM * CH_D;
+    localparam integer BW_K = KV_DIM * CH_D;
+    localparam integer BW_V = KV_DIM * CH_D;
+    localparam integer BW_O = DIM * CH_D;
+    localparam integer BW_1 = HIDDEN * CH_D;
+    localparam integer BW_2 = DIM * CH_H;
+    localparam integer BW_3 = HIDDEN * CH_D;
     localparam integer LAYER_BANK = BW_Q + BW_K + BW_V + BW_O + BW_1 + BW_2 + BW_3;
-    localparam integer BANK_DEPTH = N_LAYERS * LAYER_BANK + VOCAB * (DIM / LANES);
+    localparam integer BANK_DEPTH = N_LAYERS * LAYER_BANK + VOCAB * CH_D;
     localparam integer WEIGHT_AW = (BANK_DEPTH <= 1) ? 1 : $clog2(BANK_DEPTH);
 
     localparam integer LAYER_COEFF = DIM + KV_DIM + KV_DIM + DIM + HIDDEN + DIM + HIDDEN;
@@ -65,8 +72,7 @@ module transformer_top #(
     localparam integer S_IDLE = 0, S_EMBED = 1, S_SEQ = 2, S_WAIT = 3, S_ARM = 4;
     localparam integer S_RMS_LOAD = 5, S_RMS_RUN = 6;
     localparam integer S_MV_LOAD = 7, S_MV_RUN = 8;
-    localparam integer S_ROPE_COS = 9, S_ROPE_LOAD = 10, S_ROPE_RUN = 11;
-    localparam integer S_ATTN = 12, S_SILU = 13, S_ADD = 14, S_PULSE = 15, S_HOLD = 16;
+        localparam integer S_ATTN = 12, S_SILU = 13, S_ADD = 14, S_PULSE = 15, S_HOLD = 16;
 
     localparam integer W_RMS = 0, W_QKV = 1, W_ATTN = 2, W_OUT = 3;
     localparam integer W_UP = 4, W_DOWN = 5, W_CLASS = 6, W_ARG = 7;
@@ -79,10 +85,6 @@ module transformer_top #(
     localparam [3:0] OP_FFN_NORM = 4, OP_UP = 5, OP_DOWN = 6;
     localparam [3:0] OP_FINAL = 8, OP_CLASS = 9, OP_ARG = 10;
 
-    reg signed [7:0] w0 [0:BANK_DEPTH-1];
-    reg signed [7:0] w1 [0:BANK_DEPTH-1];
-    reg signed [7:0] w2 [0:BANK_DEPTH-1];
-    reg signed [7:0] w3 [0:BANK_DEPTH-1];
     reg signed [31:0] mult_mem [0:COEFF_DEPTH-1];
     reg [7:0] shift_mem [0:COEFF_DEPTH-1];
     reg signed [7:0] embedding [0:VOCAB*DIM-1];
@@ -113,8 +115,6 @@ module transformer_top #(
     reg [7:0] latched_layer;
     integer elem;
     integer kv_i, q_local, attn_phase;
-    reg rope_k;
-    reg [7:0] rope_base;
 
     reg seq_start, op_ready, engine_done;
     wire seq_busy, seq_done, op_valid;
@@ -127,39 +127,43 @@ module transformer_top #(
     wire rms_busy, rms_done, rms_out_valid;
     wire [$clog2(DIM)-1:0] rms_out_index;
     wire signed [7:0] rms_out_data;
+    wire [RMS_OPC*8-1:0] rms_out_vec;
 
     reg mv_start, mv_x_we;
     reg [$clog2(HIDDEN)-1:0] mv_x_addr;
     reg signed [7:0] mv_x_data;
-    wire [WEIGHT_AW-1:0] w_addr [0:LANES-1];
-    wire signed [7:0] w_data [0:LANES-1];
+    wire [LANES*16-1:0] mv_x_rd_idx;
+    wire [LANES*8-1:0] mv_x_rd_data;
+    wire [LANES*WEIGHT_AW-1:0] w_addr;
+    wire [LANES*8-1:0] w_data;
+    wire [DIM*8-1:0] x_buf_packed;
+    genvar xp;
+    generate
+        for (xp = 0; xp < DIM; xp = xp + 1) begin : pack_x
+            assign x_buf_packed[xp*8 +: 8] = x_buf[xp];
+        end
+    endgenerate
     wire [15:0] coeff_addr;
     wire mv_busy, mv_done, mv_out_valid;
     wire [$clog2(MAX_MV_OUT)-1:0] mv_out_index;
     wire signed [7:0] mv_out_data;
 
-    reg rope_start, rope_x_we, rope_cos_we, rope_sin_we;
-    reg [$clog2(HEAD_DIM)-1:0] rope_x_addr;
-    reg [$clog2(PAIRS)-1:0] rope_pair_addr;
-    reg signed [7:0] rope_x_data;
-    reg signed [15:0] rope_cos_data, rope_sin_data;
-    wire rope_busy, rope_done, rope_out_valid;
-    wire [$clog2(HEAD_DIM)-1:0] rope_out_index;
-    wire signed [7:0] rope_out_data;
 
     reg attn_q_we, attn_kv_we, attn_start;
     reg [$clog2(HEAD_DIM)-1:0] attn_index;
-    reg signed [7:0] attn_q_data, attn_k_data, attn_v_data;
+    reg [N_KV_HEADS-1:0] attn_done_seen;
+    integer aj;
     wire [$clog2(SEQ+1)-1:0] context_len = position + 1'b1;
     localparam integer N_ATTN = N_LAYERS * N_KV_HEADS;
     wire [N_ATTN-1:0] a_done, a_out_valid;
     wire [$clog2(HEAD_DIM)-1:0] a_out_index [0:N_ATTN-1];
     wire signed [7:0] a_out_data [0:N_ATTN-1];
-    wire [$clog2(N_ATTN)-1:0] attn_slot = layer_index * N_KV_HEADS + kv_i;
-    wire attn_done = a_done[attn_slot];
-    wire attn_out_valid = a_out_valid[attn_slot];
-    wire [$clog2(HEAD_DIM)-1:0] attn_out_index = a_out_index[attn_slot];
-    wire signed [7:0] attn_out_data = a_out_data[attn_slot];
+    // All KV-head units of the active layer run in parallel (they are
+    // independent); each handles Q_PER_KV query heads one after another.
+    reg [N_KV_HEADS-1:0] layer_done_bits;
+    always @(*)
+        for (aj = 0; aj < N_KV_HEADS; aj = aj + 1)
+            layer_done_bits[aj] = a_done[layer_index * N_KV_HEADS + aj];
     genvar ai;
     wire [15:0] arg_index = mv_out_index;
     wire signed [7:0] arg_unused;
@@ -233,7 +237,7 @@ module transformer_top #(
             activated = silu_lut[lut_index];
             product = $signed(up_v) * activated;
             magnitude = product < 0 ? -product : product;
-            rounded = (magnitude + 32'sd16) >>> 5;
+            rounded = (magnitude + (32'sd1 <<< (SILU_SHIFT - 1))) >>> SILU_SHIFT;
             if (product < 0)
                 rounded = -rounded;
             if (rounded > 127)
@@ -244,6 +248,29 @@ module transformer_top #(
                 silu_apply = rounded[7:0];
         end
     endfunction
+
+    // Q1.14 RoPE on one (even, odd) pair, identical to fixed.rope: symmetric
+    // round-half-away shift by 14, saturated to INT8.
+    function automatic signed [7:0] rope_sat;
+        input signed [31:0] value;
+        reg signed [31:0] magnitude, rounded;
+        begin
+            magnitude = value < 0 ? -value : value;
+            rounded = (magnitude + 32'sd8192) >>> 14;
+            if (value < 0) rounded = -rounded;
+            if (rounded > 127) rope_sat = 8'sd127;
+            else if (rounded < -128) rope_sat = -8'sd128;
+            else rope_sat = rounded[7:0];
+        end
+    endfunction
+
+    wire [$clog2(PAIRS)-1:0] rope_pair = (mv_out_index % HEAD_DIM) >> 1;
+    wire signed [31:0] rc = rope_cos[position * PAIRS + rope_pair];
+    wire signed [31:0] rs = rope_sin[position * PAIRS + rope_pair];
+    wire signed [31:0] r_even = (dst == DST_Q) ? q_buf[mv_out_index - 1] : k_buf[mv_out_index - 1];
+    wire signed [31:0] r_odd = mv_out_data;
+    wire signed [7:0] rot_even = rope_sat(r_even * rc - r_odd * rs);
+    wire signed [7:0] rot_odd  = rope_sat(r_even * rs + r_odd * rc);
 
     function automatic signed [7:0] clip_add;
         input signed [7:0] a;
@@ -261,14 +288,12 @@ module transformer_top #(
     endfunction
 
     initial begin
-        if (LANES < 1 || LANES > 4 || (CACHE_BITS != 4 && CACHE_BITS != 8) ||
+        if (LANES < 1 || LANES > 64 || (CACHE_BITS != 4 && CACHE_BITS != 8) ||
             DIM % N_HEADS != 0 || N_HEADS % N_KV_HEADS != 0 ||
-            DIM % LANES != 0 || HIDDEN % LANES != 0 || HEAD_DIM < 2 || HEAD_DIM % 2 != 0)
+            HEAD_DIM < 2 || HEAD_DIM % 2 != 0 ||
+            RMS_OPC < 1 || DIM % RMS_OPC != 0 ||
+            NORM_SCALE < 1 || SCORE_DIV < 1 || SILU_SHIFT < 1 || SILU_SHIFT > 20)
             $fatal(1, "transformer_top geometry is not supported");
-        $readmemh(W0_FILE, w0);
-        $readmemh(W1_FILE, w1);
-        $readmemh(W2_FILE, w2);
-        $readmemh(W3_FILE, w3);
         $readmemh(MULT_FILE, mult_mem);
         $readmemh(SHIFT_FILE, shift_mem);
         $readmemh(EMBED_FILE, embedding);
@@ -277,13 +302,24 @@ module transformer_top #(
         $readmemh(SILU_FILE, silu_lut);
     end
 
+    // Zero-copy matvec input: each lane reads the selected source buffer
+    // directly (the buffers are not written while the matvec runs).
+    genvar xi;
+    generate
+        for (xi = 0; xi < LANES; xi = xi + 1) begin : x_read
+            wire [15:0] idx = mv_x_rd_idx[xi*16 +: 16];
+            assign mv_x_rd_data[xi*8 +: 8] = (src == SRC_ATTN) ? attn_buf[idx] :
+                                             (src == SRC_HID)  ? hidden_buf[idx] :
+                                                                 norm_buf[idx];
+        end
+    endgenerate
+
     genvar wi;
     generate
         for (wi = 0; wi < LANES; wi = wi + 1) begin : weight_lane
-            if (wi == 0) assign w_data[wi] = w0[w_addr[wi]];
-            else if (wi == 1) assign w_data[wi] = w1[w_addr[wi]];
-            else if (wi == 2) assign w_data[wi] = w2[w_addr[wi]];
-            else if (wi == 3) assign w_data[wi] = w3[w_addr[wi]];
+            reg signed [7:0] bank [0:BANK_DEPTH-1];
+            initial $readmemh($sformatf("%s%0d.mem", W_PREFIX, wi), bank);
+            assign w_data[wi*8 +: 8] = bank[w_addr[wi*WEIGHT_AW +: WEIGHT_AW]];
         end
     endgenerate
 
@@ -294,19 +330,20 @@ module transformer_top #(
         .op_code(op_code), .layer_index(layer_index)
     );
 
-    rmsnorm_unit #(.DIM(DIM), .NORM_SCALE(32)) norm (
+    rmsnorm_unit #(.DIM(DIM), .NORM_SCALE(NORM_SCALE), .EXTERNAL_X(1), .OPC(RMS_OPC)) norm (
         .clk(clk), .rst_n(rst_n), .start(rms_start),
-        .x_we(rms_x_we), .x_addr(rms_x_addr), .x_data(rms_x_data),
+        .x_we(rms_x_we), .x_addr(rms_x_addr), .x_data(rms_x_data), .x_ext(x_buf_packed),
         .busy(rms_busy), .done(rms_done),
-        .out_valid(rms_out_valid), .out_index(rms_out_index), .out_data(rms_out_data)
+        .out_valid(rms_out_valid), .out_index(rms_out_index), .out_data(rms_out_data), .out_vec(rms_out_vec)
     );
 
     matvec_stream #(.MAX_IN(HIDDEN), .MAX_OUT(MAX_MV_OUT),
-                    .LANES(LANES), .WEIGHT_AW(WEIGHT_AW)) matvec (
+                    .LANES(LANES), .WEIGHT_AW(WEIGHT_AW), .EXTERNAL_X(1)) matvec (
         .clk(clk), .rst_n(rst_n), .start(mv_start),
         .cfg_in_dim(cfg_in), .cfg_out_dim(cfg_out),
         .base_w(base_w), .base_coeff(base_c),
         .x_we(mv_x_we), .x_addr(mv_x_addr), .x_data(mv_x_data),
+        .x_rd_idx(mv_x_rd_idx), .x_rd_data(mv_x_rd_data),
         .w_addr(w_addr), .w_data(w_data),
         .coeff_addr(coeff_addr),
         .coeff_mult(mult_mem[coeff_addr]),
@@ -315,14 +352,6 @@ module transformer_top #(
         .out_valid(mv_out_valid), .out_index(mv_out_index), .out_data(mv_out_data)
     );
 
-    rope_stream #(.DIM(HEAD_DIM)) rope (
-        .clk(clk), .rst_n(rst_n), .start(rope_start),
-        .x_we(rope_x_we), .x_addr(rope_x_addr), .x_data(rope_x_data),
-        .cos_we(rope_cos_we), .cos_addr(rope_pair_addr), .cos_data(rope_cos_data),
-        .sin_we(rope_sin_we), .sin_addr(rope_pair_addr), .sin_data(rope_sin_data),
-        .busy(rope_busy), .done(rope_done),
-        .out_valid(rope_out_valid), .out_index(rope_out_index), .out_data(rope_out_data)
-    );
 
     generate
         for (ai = 0; ai < N_ATTN; ai = ai + 1) begin : attn
@@ -332,11 +361,13 @@ module transformer_top #(
                 .EXP_LUT_FILE(EXP_FILE)
             ) u (
                 .clk(clk), .rst_n(rst_n),
-                .q_we(attn_q_we && attn_slot == ai), .q_index(attn_index), .q_data(attn_q_data),
-                .kv_we(attn_kv_we && attn_slot == ai),
+                .q_we(attn_q_we && layer_index == ai / N_KV_HEADS), .q_index(attn_index),
+                .q_data(q_buf[((ai % N_KV_HEADS) * Q_PER_KV + q_local) * HEAD_DIM + attn_index]),
+                .kv_we(attn_kv_we && layer_index == ai / N_KV_HEADS),
                 .kv_position(position[$clog2(SEQ)-1:0]), .kv_index(attn_index),
-                .k_data(attn_k_data), .v_data(attn_v_data),
-                .start(attn_start && attn_slot == ai), .context_len(context_len),
+                .k_data(k_buf[(ai % N_KV_HEADS) * HEAD_DIM + attn_index]),
+                .v_data(v_buf[(ai % N_KV_HEADS) * HEAD_DIM + attn_index]),
+                .start(attn_start && layer_index == ai / N_KV_HEADS), .context_len(context_len),
                 .busy(), .done(a_done[ai]),
                 .out_valid(a_out_valid[ai]), .out_index(a_out_index[ai]), .out_data(a_out_data[ai])
             );
@@ -369,10 +400,6 @@ module transformer_top #(
             rms_x_we <= 1'b0;
             mv_start <= 1'b0;
             mv_x_we <= 1'b0;
-            rope_start <= 1'b0;
-            rope_x_we <= 1'b0;
-            rope_cos_we <= 1'b0;
-            rope_sin_we <= 1'b0;
             attn_q_we <= 1'b0;
             attn_kv_we <= 1'b0;
             attn_start <= 1'b0;
@@ -392,10 +419,6 @@ module transformer_top #(
             rms_x_we <= 1'b0;
             mv_start <= 1'b0;
             mv_x_we <= 1'b0;
-            rope_start <= 1'b0;
-            rope_x_we <= 1'b0;
-            rope_cos_we <= 1'b0;
-            rope_sin_we <= 1'b0;
             attn_q_we <= 1'b0;
             attn_kv_we <= 1'b0;
             attn_start <= 1'b0;
@@ -404,11 +427,20 @@ module transformer_top #(
                 cycle_count <= cycle_count + 32'd1;
 
             if (rms_out_valid)
-                norm_buf[rms_out_index] <= rms_out_data;
+                for (aj = 0; aj < RMS_OPC; aj = aj + 1)
+                    norm_buf[rms_out_index + aj] <= rms_out_vec[aj*8 +: 8];
             if (mv_out_valid) begin
                 case (dst)
-                    DST_Q: q_buf[mv_out_index] <= mv_out_data;
-                    DST_K: k_buf[mv_out_index] <= mv_out_data;
+                    // Q and K are rotated as they stream out: the even element is
+                    // stored raw, and the odd element completes the pair.
+                    DST_Q: if (mv_out_index[0]) begin
+                        q_buf[mv_out_index - 1] <= rot_even;
+                        q_buf[mv_out_index] <= rot_odd;
+                    end else q_buf[mv_out_index] <= mv_out_data;
+                    DST_K: if (mv_out_index[0]) begin
+                        k_buf[mv_out_index - 1] <= rot_even;
+                        k_buf[mv_out_index] <= rot_odd;
+                    end else k_buf[mv_out_index] <= mv_out_data;
                     DST_V: v_buf[mv_out_index] <= mv_out_data;
                     DST_PROJ: proj_buf[mv_out_index] <= mv_out_data;
                     DST_GATE: gate_buf[mv_out_index] <= mv_out_data;
@@ -422,14 +454,10 @@ module transformer_top #(
                     end
                 endcase
             end
-            if (rope_out_valid) begin
-                if (rope_k)
-                    k_buf[rope_base + rope_out_index] <= rope_out_data;
-                else
-                    q_buf[rope_base + rope_out_index] <= rope_out_data;
-            end
-            if (attn_out_valid)
-                attn_buf[(kv_i * Q_PER_KV + q_local) * HEAD_DIM + attn_out_index] <= attn_out_data;
+            for (aj = 0; aj < N_KV_HEADS; aj = aj + 1)
+                if (a_out_valid[layer_index * N_KV_HEADS + aj])
+                    attn_buf[(aj * Q_PER_KV + q_local) * HEAD_DIM + a_out_index[layer_index * N_KV_HEADS + aj]]
+                        <= a_out_data[layer_index * N_KV_HEADS + aj];
 
             case (state)
                 S_IDLE: if (start) begin
@@ -517,15 +545,9 @@ module transformer_top #(
                     endcase
                 end
                 S_RMS_LOAD: begin
-                    if (elem < DIM) begin
-                        rms_x_we <= 1'b1;
-                        rms_x_addr <= elem[$clog2(DIM)-1:0];
-                        rms_x_data <= x_buf[elem];
-                        elem <= elem + 1;
-                    end else begin
-                        rms_start <= 1'b1;
-                        state <= S_RMS_RUN;
-                    end
+                    // the norm unit reads x_buf directly: no vector copy
+                    rms_start <= 1'b1;
+                    state <= S_RMS_RUN;
                 end
                 S_RMS_RUN: if (rms_done)
                     state <= S_PULSE;
@@ -543,15 +565,8 @@ module transformer_top #(
                             cfg_out <= mat_out_dim(mat_id);
                         end
                     end
-                    if (elem < (is_class ? DIM : mat_in_dim(mat_id))) begin
-                        mv_x_we <= 1'b1;
-                        mv_x_addr <= elem[$clog2(HIDDEN)-1:0];
-                        case (src)
-                            SRC_ATTN: mv_x_data <= attn_buf[elem];
-                            SRC_HID: mv_x_data <= hidden_buf[elem];
-                            default: mv_x_data <= norm_buf[elem];
-                        endcase
-                        elem <= elem + 1;
+                    if (elem == 0) begin
+                        elem <= 1;      // configuration is registered; start next cycle
                     end else begin
                         mv_start <= 1'b1;
                         if (do_argmax)
@@ -572,7 +587,7 @@ module transformer_top #(
                             dst <= (phase == 0) ? DST_K : DST_V;
                             state <= S_MV_LOAD;
                         end else if (work == W_QKV) begin
-                            state <= S_ROPE_COS;
+                            state <= S_PULSE;
                         end else if (work == W_UP && phase == 0) begin
                             phase <= 1;
                             mat_id <= 6;
@@ -587,63 +602,12 @@ module transformer_top #(
                         end
                     end
                 end
-                S_ROPE_COS: begin
-                    if (elem < PAIRS) begin
-                        rope_cos_we <= 1'b1;
-                        rope_sin_we <= 1'b1;
-                        rope_pair_addr <= elem[$clog2(PAIRS)-1:0];
-                        rope_cos_data <= rope_cos[position * PAIRS + elem];
-                        rope_sin_data <= rope_sin[position * PAIRS + elem];
-                        elem <= elem + 1;
-                    end else begin
-                        elem <= 0;
-                        phase <= 0;
-                        rope_k <= 1'b0;
-                        rope_base <= 0;
-                        state <= S_ROPE_LOAD;
-                    end
-                end
-                S_ROPE_LOAD: begin
-                    if (elem < HEAD_DIM) begin
-                        rope_x_we <= 1'b1;
-                        rope_x_addr <= elem[$clog2(HEAD_DIM)-1:0];
-                        if (rope_k)
-                            rope_x_data <= k_buf[rope_base + elem];
-                        else
-                            rope_x_data <= q_buf[rope_base + elem];
-                        elem <= elem + 1;
-                    end else begin
-                        rope_start <= 1'b1;
-                        state <= S_ROPE_RUN;
-                    end
-                end
-                S_ROPE_RUN: if (rope_done) begin
-                    elem <= 0;
-                    if (!rope_k && phase + 1 < N_HEADS) begin
-                        phase <= phase + 1'b1;
-                        rope_base <= (phase + 1) * HEAD_DIM;
-                        state <= S_ROPE_LOAD;
-                    end else if (!rope_k) begin
-                        rope_k <= 1'b1;
-                        phase <= 0;
-                        rope_base <= 0;
-                        state <= S_ROPE_LOAD;
-                    end else if (phase + 1 < N_KV_HEADS) begin
-                        phase <= phase + 1'b1;
-                        rope_base <= (phase + 1) * HEAD_DIM;
-                        state <= S_ROPE_LOAD;
-                    end else begin
-                        state <= S_PULSE;
-                    end
-                end
                 S_ATTN: begin
                     case (attn_phase)
-                        0: begin
+                        0: begin      // append this position's K/V to every KV-head cache at once
                             if (elem < HEAD_DIM) begin
                                 attn_kv_we <= 1'b1;
                                 attn_index <= elem[$clog2(HEAD_DIM)-1:0];
-                                attn_k_data <= k_buf[kv_i * HEAD_DIM + elem];
-                                attn_v_data <= v_buf[kv_i * HEAD_DIM + elem];
                                 elem <= elem + 1;
                             end else begin
                                 elem <= 0;
@@ -651,11 +615,10 @@ module transformer_top #(
                             end
                         end
                         1: attn_phase <= 2;
-                        2: begin
+                        2: begin      // load query head q_local of every KV group
                             if (elem < HEAD_DIM) begin
                                 attn_q_we <= 1'b1;
                                 attn_index <= elem[$clog2(HEAD_DIM)-1:0];
-                                attn_q_data <= q_buf[(kv_i * Q_PER_KV + q_local) * HEAD_DIM + elem];
                                 elem <= elem + 1;
                             end else begin
                                 elem <= 0;
@@ -665,20 +628,19 @@ module transformer_top #(
                         3: attn_phase <= 4;
                         4: begin
                             attn_start <= 1'b1;
+                            attn_done_seen <= 0;
                             attn_phase <= 5;
                         end
-                        default: if (attn_done) begin
-                            if (q_local + 1 < Q_PER_KV) begin
-                                q_local <= q_local + 1;
-                                elem <= 0;
-                                attn_phase <= 2;
-                            end else if (kv_i + 1 < N_KV_HEADS) begin
-                                kv_i <= kv_i + 1;
-                                q_local <= 0;
-                                elem <= 0;
-                                attn_phase <= 0;
-                            end else begin
-                                state <= S_PULSE;
+                        default: begin
+                            attn_done_seen <= attn_done_seen | layer_done_bits;
+                            if ((attn_done_seen | layer_done_bits) == {N_KV_HEADS{1'b1}}) begin
+                                if (q_local + 1 < Q_PER_KV) begin
+                                    q_local <= q_local + 1;
+                                    elem <= 0;
+                                    attn_phase <= 2;
+                                end else begin
+                                    state <= S_PULSE;
+                                end
                             end
                         end
                     endcase

@@ -13,7 +13,7 @@ own earlier version of the design).
 | MLP | MNIST | 784-128-64-10 | Pure matrix-vector work; the course's suggested first step |
 | LeNet-5 | MNIST | conv5x5(6)+pool, conv5x5(16)+pool, FC 120-84-10 | The classic CNN, as named in the course suggestions |
 | AlexNet | CIFAR-10 | 5 conv (5x5, 5x5, 3x3, 3x3, 3x3; 64-128-192-192-128) with overlapping 3x3/2 pools, FC 256-128-10 | AlexNet topology (Krizhevsky et al., 2012) adapted to 32x32 RGB; 89 M MACs, 1.3 M weights |
-| Transformer (extension) | synthetic weights | Llama-style, 16-wide, 2 layers | Bit-exact integer token pipeline; not a trained workload |
+| Tiny GPT | TinyStories (text) | TinyStories-260K: Llama-style, 5 layers, dim 64, 8 query / 4 KV heads, FFN 172, vocabulary 512 | Language-model workload with attention, KV cache, RoPE, SwiGLU; trained checkpoint from Karpathy's llama2.c (not trained by us) |
 
 All three CNN/MLP models are trained in PyTorch (`python/train.py`), with
 BatchNorm folded into the conv/FC weights before quantisation (the fold is
@@ -142,5 +142,22 @@ requantiser than the 64-bit version.
 * Resource numbers in RESULTS.md are Yosys estimates. The Vivado numbers and
   the achievable clock come from `scripts/vivado_synth.tcl` on the lab
   machine; throughput figures assume 200 MHz until then.
-* The transformer RTL runs synthetic weights; stories260K/stories15M run only
-  in the Python integer reference.
+* The Tiny GPT RTL is verified on TinyStories-260K only. stories15M runs
+  through the calibration/export/integer-reference flow (perplexity 6.5 vs
+  FP32 2.6) but not in RTL. The attention unit keeps K/V in registers, so it does
+  not scale to a 512-token context without moving the caches to BRAM/URAM.
+  No Vivado run exists for any GPT module (Yosys estimates only).
+
+## Tiny GPT: decisions and optimisations
+
+Decisions: one shared matvec engine plus an op-list sequencer for every layer
+(control logic traded for reuse); per-row requantisation multipliers so every
+activation tensor gets its own calibrated scale at no hardware cost; gain-free
+RMSNorm with the gain folded into the next matrix; integer lookup tables for
+SiLU and exp; INT8 KV cache (INT4 optional).
+Optimisations, each measured with before/after numbers in
+[EFFICIENCY_GAINS.md](EFFICIENCY_GAINS.md): G1 per-tensor calibration (perplexity
+112 -> 3.66), G2 wider lanes with zero-padded rows (4 -> 64 lanes), G3 zero-copy
+operands, G4 parallel attention across KV heads, G5 RoPE folded into the QKV
+output stream, G8 RMSNorm 8 elements per cycle (72,602 -> 5,099 cycles/token overall), C1 INT8 DSP packing in the
+CNN array (-44% DSP).

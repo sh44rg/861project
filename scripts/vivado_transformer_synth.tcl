@@ -3,6 +3,7 @@
 #   vivado -mode batch -source scripts/vivado_transformer_synth.tcl \
 #     -tclargs build/transformer/tiny_stories/context16_one_token \
 #              build/vivado_transformer 10.0 4 8
+# mem dir comes from python/transformer_sim.py / pack_transformer.py (build/gpt/<run>).
 
 set root [file normalize [file join [file dirname [info script]] ".."]]
 set mem_dir [file normalize [lindex $argv 0]]
@@ -18,26 +19,31 @@ file mkdir $out
 set project_dir [file join $out vivado_project]
 create_project -force transformer_u250 $project_dir -part xcu250-figd2104-2L-e
 set rtl_files {
-    matvec_stream.sv rope_stream.sv rmsnorm_unit.sv attention_unit.sv
+    matvec_stream.sv rmsnorm_unit.sv attention_unit.sv
     argmax_unit.sv op_sequencer.sv transformer_top.sv
 }
 set sources {}
 foreach name $rtl_files { lappend sources [file join $root rtl $name] }
 add_files -norecurse $sources
 set_property top transformer_top [get_filesets sources_1]
+# arithmetic constants written by pack_transformer.py (top_params.json)
+set fd [open [file join $mem_dir top_params.json] r]
+set txt [read $fd]
+close $fd
+foreach key {NORM_SCALE SCORE_DIV SILU_SHIFT} {
+    if {![regexp "\"$key\": *(\[0-9\]+)" $txt -> top($key)]} { error "missing $key in top_params.json" }
+}
 set generics [list DIM=64 HIDDEN=172 N_LAYERS=5 N_HEADS=8 N_KV_HEADS=4 \
     VOCAB=512 SEQ=16 LANES=$lanes CACHE_BITS=$cache_bits \
-    "W0_FILE=\"$mem_dir/w.lane0.mem\"" \
-    "W1_FILE=\"$mem_dir/w.lane1.mem\"" \
-    "W2_FILE=\"$mem_dir/w.lane2.mem\"" \
-    "W3_FILE=\"$mem_dir/w.lane3.mem\"" \
+    "W_PREFIX=\"$mem_dir/w.lane\"" \
     "MULT_FILE=\"$mem_dir/multiplier.mem\"" \
     "SHIFT_FILE=\"$mem_dir/shift.mem\"" \
     "EMBED_FILE=\"$mem_dir/embedding.mem\"" \
     "ROPE_COS_FILE=\"$mem_dir/rope_cos.mem\"" \
     "ROPE_SIN_FILE=\"$mem_dir/rope_sin.mem\"" \
     "SILU_FILE=\"$mem_dir/silu.mem\"" \
-    "EXP_FILE=\"$root/build/vectors/attention_exp.mem\""]
+    "EXP_FILE=\"$mem_dir/exp.mem\"" \
+    NORM_SCALE=$top(NORM_SCALE) SCORE_DIV=$top(SCORE_DIV) SILU_SHIFT=$top(SILU_SHIFT)]
 set_property generic $generics [get_filesets sources_1]
 set xdc_template [file join $root constraints/u250/transformer_virtual_clock.xdc]
 set xdc_fd [open $xdc_template r]

@@ -1,16 +1,20 @@
 `timescale 1ns/1ps
 
-module tb_matvec_stream;
-    localparam IN_DIM = 8;
-    localparam OUT_DIM = 5;
-    localparam BANK = OUT_DIM * (IN_DIM / 4);
+// IN_DIM need not be a multiple of the 4 lanes: banks hold ceil(IN_DIM/4)
+// zero-padded chunks per row, the layout pack_transformer.py writes.
+module tb_matvec_stream #(
+    parameter integer IN_DIM = 8,
+    parameter integer OUT_DIM = 5,
+    parameter VECTOR_PREFIX = "build/vectors/matvec"
+);
+    localparam BANK = OUT_DIM * ((IN_DIM + 3) / 4);
     reg clk = 0;
     reg rst_n = 0;
     reg start = 0;
     reg x_we = 0;
     reg [$clog2(32)-1:0] x_addr = 0;
     reg signed [7:0] x_data = 0;
-    wire [15:0] w_addr [0:3];
+    wire [63:0] w_addr;
     wire [15:0] coeff_addr;
     wire busy, done, out_valid;
     wire [$clog2(32)-1:0] out_index;
@@ -23,23 +27,25 @@ module tb_matvec_stream;
     reg signed [7:0] lane3 [0:BANK-1];
     reg signed [31:0] multiplier [0:OUT_DIM-1];
     reg [7:0] shift [0:OUT_DIM-1];
-    wire signed [7:0] w_data [0:3];
+    wire [31:0] w_data;
+    wire [31:0] x_rd_idx;
     integer i;
     integer seen = 0;
     integer errors = 0;
 
     always #5 clk = ~clk;
 
-    assign w_data[0] = (w_addr[0] < BANK) ? lane0[w_addr[0]] : 8'sd0;
-    assign w_data[1] = (w_addr[1] < BANK) ? lane1[w_addr[1]] : 8'sd0;
-    assign w_data[2] = (w_addr[2] < BANK) ? lane2[w_addr[2]] : 8'sd0;
-    assign w_data[3] = (w_addr[3] < BANK) ? lane3[w_addr[3]] : 8'sd0;
+    assign w_data[7:0]   = (w_addr[15:0]  < BANK) ? lane0[w_addr[15:0]]  : 8'sd0;
+    assign w_data[15:8]  = (w_addr[31:16] < BANK) ? lane1[w_addr[31:16]] : 8'sd0;
+    assign w_data[23:16] = (w_addr[47:32] < BANK) ? lane2[w_addr[47:32]] : 8'sd0;
+    assign w_data[31:24] = (w_addr[63:48] < BANK) ? lane3[w_addr[63:48]] : 8'sd0;
 
     matvec_stream #(.MAX_IN(32), .MAX_OUT(32), .LANES(4)) dut (
         .clk(clk), .rst_n(rst_n), .start(start),
         .cfg_in_dim(16'(IN_DIM)), .cfg_out_dim(16'(OUT_DIM)),
         .base_w(16'd0), .base_coeff(16'd0),
         .x_we(x_we), .x_addr(x_addr), .x_data(x_data),
+        .x_rd_idx(x_rd_idx), .x_rd_data(32'd0),
         .w_addr(w_addr), .w_data(w_data),
         .coeff_addr(coeff_addr),
         .coeff_mult(multiplier[coeff_addr]),
@@ -69,14 +75,14 @@ module tb_matvec_stream;
     end
 
     initial begin
-        $readmemh("build/vectors/matvec_x.mem", x);
-        $readmemh("build/vectors/matvec_expected.mem", expected);
-        $readmemh("build/vectors/matvec_weight.lane0.mem", lane0);
-        $readmemh("build/vectors/matvec_weight.lane1.mem", lane1);
-        $readmemh("build/vectors/matvec_weight.lane2.mem", lane2);
-        $readmemh("build/vectors/matvec_weight.lane3.mem", lane3);
-        $readmemh("build/vectors/matvec_multiplier.mem", multiplier);
-        $readmemh("build/vectors/matvec_shift.mem", shift);
+        $readmemh({VECTOR_PREFIX, "_x.mem"}, x);
+        $readmemh({VECTOR_PREFIX, "_expected.mem"}, expected);
+        $readmemh({VECTOR_PREFIX, "_weight.lane0.mem"}, lane0);
+        $readmemh({VECTOR_PREFIX, "_weight.lane1.mem"}, lane1);
+        $readmemh({VECTOR_PREFIX, "_weight.lane2.mem"}, lane2);
+        $readmemh({VECTOR_PREFIX, "_weight.lane3.mem"}, lane3);
+        $readmemh({VECTOR_PREFIX, "_multiplier.mem"}, multiplier);
+        $readmemh({VECTOR_PREFIX, "_shift.mem"}, shift);
         repeat (2) @(posedge clk);
         rst_n <= 1;
         @(posedge clk);

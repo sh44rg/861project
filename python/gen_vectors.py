@@ -12,7 +12,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fixed import matvec, rmsnorm, rope, softmax_weighted_value  # noqa: E402
-from export import write_hex, write_lane_banks  # noqa: E402
+from export import pad_columns, write_hex, write_lane_banks  # noqa: E402
 
 
 def main():
@@ -39,6 +39,17 @@ def main():
         prefix = f"matvec{dim}"
         write_hex(out / f"{prefix}_x.mem", x[:dim], 8)
         write_lane_banks(out, f"{prefix}_weight", weights[:, :dim], args.lanes)
+        write_hex(out / f"{prefix}_multiplier.mem", multiplier, 32)
+        write_hex(out / f"{prefix}_shift.mem", shift, 8)
+        write_hex(out / f"{prefix}_expected.mem", matvec(weights[:, :dim], x[:dim], multiplier, shift), 8)
+
+    # matvec_stream vectors: row-padded banks for IN_DIM not divisible by the lane count
+    for dim in (5, 6, 7):
+        prefix = f"mvs{dim}"
+        padded = pad_columns(weights[:, :dim], args.lanes)
+        write_hex(out / f"{prefix}_x.mem", x[:dim], 8)
+        for lane in range(args.lanes):
+            write_hex(out / f"{prefix}_weight.lane{lane}.mem", padded.reshape(-1)[lane::args.lanes], 8)
         write_hex(out / f"{prefix}_multiplier.mem", multiplier, 32)
         write_hex(out / f"{prefix}_shift.mem", shift, 8)
         write_hex(out / f"{prefix}_expected.mem", matvec(weights[:, :dim], x[:dim], multiplier, shift), 8)

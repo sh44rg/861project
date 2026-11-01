@@ -98,8 +98,10 @@ module attention_unit #(
     endfunction
 
     initial begin
+`ifndef SYNTHESIS
         if (CACHE_BITS != 4 && CACHE_BITS != 8)
             $fatal(1, "attention CACHE_BITS must be 4 or 8");
+`endif
         $readmemh(EXP_LUT_FILE, exp_lut);
     end
 
@@ -161,8 +163,10 @@ module attention_unit #(
 
             case (state)
                 IDLE: if (start) begin
+`ifndef SYNTHESIS
                     if (context_len == 0 || context_len > MAX_CONTEXT)
                         $fatal(1, "invalid attention context length");
+`endif
                     active_context <= context_len;
                     position <= 0;
                     max_score <= -8'sd128;

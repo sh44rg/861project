@@ -7,7 +7,7 @@
     "norm": 99.9
   },
   "positions": 6400,
-  "top1_agreement": 0.8996875,
-  "perplexity_fp32": 3.4533284336319516,
-  "perplexity_int8": 3.663509226999611
+  "top1_agreement": 0.8978125,
+  "perplexity_fp32": 3.4533283902863587,
+  "perplexity_int8": 3.665747289632643
 }

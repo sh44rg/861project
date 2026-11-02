@@ -1,6 +1,6 @@
 # Remaining validation and checks
 
-Updated: 2026-11-02 (items 3 and 4 partly closed, see below)
+Updated: 2026-11-02 (validation rerun; details below)
 
 This document records what is still needed before treating the current results
 as final hardware performance. “Complete” means the check ran and produced the
@@ -10,28 +10,28 @@ stated evidence; it does not imply board-level validation.
 
 | Priority | Check | Current status | Evidence needed to close it |
 |---:|---|---|---|
-| 1 | Feature-map BRAM inference | **Open.** The RAM-friendly wrapper synthesizes, but its measured MLP/LeNet runs mapped replicated feature memories to LUTRAM. A `ram_style="block"` hint is now present. The follow-up synthesis-only check was not run. | Recompile the profile with `python3 python/compile.py --model lenet5 --index 0 --lanes 8 --par 1 --pool-lanes 1 --fm-replicas 8 --no-fuse --output build/bram_lenet5`, then run `make vivado-post-synth FLOW=synth-only RUN_DIR=build/bram_lenet5 OUT_DIR=build/vivado_block_hint_lenet5`. Compare LUTRAM, BRAM, timing, and behavior with the prior LeNet report. |
-| 2 | Transformer Vivado resource/timing report | **Open.** RTL synthesis was attempted with TinyStories-260K, 4 lanes, INT8 cache, and a 16-token synthesis cache cap. Vivado used roughly 14–17 GB resident memory and terminated before producing a complete report/checkpoint. | Retry on a host with more RAM or reduce the synthesis design. Save utilization and timing reports for at least one lane/cache profile before sweeping others. |
-| 3 | Transformer multi-token functional quality | **Closed for TinyStories-260K (RTL).** 24 forward passes (5-token prompt + 19 generated), every INT8 logit of every step bit-exact against the integer reference at 1-64 lanes, in Verilator and Icarus (`make gpt-test`). Original status: **Open.** The six lane/cache RTL combinations pass one generated token at position zero. The test has no prior KV entries. | Simulate prompts and generated continuations over multiple positions; verify every logit/token against the matching integer reference at each step. |
-| 4 | Transformer accuracy/perplexity | **Largely closed for 260K.** Per-tensor calibration gives 90.0% top-1 agreement and perplexity 3.66 vs 3.45 FP32 on 6,400 held-out tokens; stories15M reference-only: 63.3% / 6.53 vs 2.61. Not done: RTL on stories15M, longer contexts than 128 tokens. Original status: **Open.** For token ID 1 at position zero, FP32 predicts 403 while INT8 predicts 1. No tokenizer or evaluation text corpus was available. | Fix/calibrate quantization, then evaluate a held-out TinyStories text set and report token accuracy/perplexity for FP32, integer reference, and RTL. |
-| 5 | AlexNet post-synthesis simulation and power | **Open.** Synthesis and area/timing reports completed. Behavioral stream simulation passed. Post-synthesis XSim was stopped after 2m43 without finishing a 3,072-byte inference; there is no post-synthesis PASS marker or SAIF power report. | Find a practical XSim strategy or smaller verification configuration, finish the gate-level inference, and collect SAIF-based Vivado power. Preserve a full-model behavioral result as the correctness baseline. |
-| 6 | CNN feature-memory mapping for all models | **Partially open.** MLP and LeNet-5 post-synthesis stream simulations pass; AlexNet behavioral wrapper passes. Feature copies still map to LUTRAM in the completed runs. | Re-run the RAM-hint check, then repeat for the largest model if the mapping changes or if resource scaling is nonlinear. |
-| 7 | CNN timing closure | **Open.** The MLP and LeNet-5 synthesis timing summaries have negative WNS at the virtual 4 ns clock; AlexNet also has negative WNS. No implementation/place-and-route was run. | Choose a feasible period, optimize the critical paths, then run place-and-route with appropriate shell/board constraints. |
+| 1 | Feature-map BRAM inference | **Checked; still open.** Synthesis-only checks ran for MLP, LeNet-5, and AlexNet. The `ram_style="block"` hint was not honored for replicated feature memories; those copies map to LUTRAM. Behavioral stream checks passed. | Change the memory architecture (for example, wide channel-packed buffers or a different read/replication structure), then rerun synthesis and compare LUTRAM/BRAM and timing. |
+| 2 | Transformer Vivado resource/timing report | **Attempted; no report.** A corrected synthesis run used TinyStories-260K, one lane, INT4 cache, and 16-token context. Vivado completed elaboration but exited before producing utilization/timing reports or a checkpoint while using substantial host memory. | Retry on a host with more RAM or simplify the synthesized design, then save utilization and timing reports. |
+| 3 | Transformer multi-token functional quality | **Closed through position 128 for TinyStories-260K (RTL).** The 24-forward `make gpt-test` passed with every INT8 logit exact. A separate 129-forward run also passed with every logit exact, reaching position 128 (793,221 cycles). | For longer contexts or other models, continue checking every logit against the integer reference. |
+| 4 | Transformer accuracy/perplexity | **Closed for the tested 260K set.** Fresh calibration/evaluation covered 6,400 held-out tokens: 89.78% top-1 agreement; perplexity 3.6657 INT8 vs 3.4533 FP32. The existing stories15M result remains reference-only: 63.3% / 6.53 vs 2.61. Stories15M RTL was not run. | For stories15M RTL, first make the large classifier/embedding practical for simulation or hardware. |
+| 5 | AlexNet post-synthesis simulation and power | **Attempted; incomplete.** Behavioral simulation and synthesis passed. Reusing the synthesized netlist, XSim spent 15 minutes on the 3,072-byte gate-level inference without a PASS marker or SAIF; the run was stopped. | Improve the simulation strategy or reduce the verification configuration, then finish inference and collect SAIF-based power. |
+| 6 | CNN feature-memory mapping for all models | **Checked; mapping issue remains.** Synthesis completed for all three models, and the behavioral wrapper passed. Replicated feature memories mapped to LUTRAM in all three synthesis reports despite the block-RAM hint. | Change the feature-buffer architecture and repeat synthesis to demonstrate BRAM mapping. |
+| 7 | CNN timing closure | **Routed MLP; timing still fails.** MLP placement and routing completed under the virtual 4 ns clock, with routed WNS −1.439 ns and 47 failing setup endpoints. MLP, LeNet-5, and AlexNet also have negative synthesis WNS. | Optimize the critical paths and rerun implementation with appropriate shell/board constraints; current routed timing does not close. |
 | 8 | Board-level timing, energy, and power | **Not measured.** There is no U250 card in the test setup. The XDC uses a virtual clock and IO budgets. | Validate using an actual U250 and its shell clocks, host interface, and instrumentation. A board is required for measured card power and sustained clock. |
 | 9 | Hardware benefit from sparsity / W4 / W6 | **Open.** The screens and Network Slimming fine-tune are software-only; current CNN arithmetic and weight ROMs remain INT8 dense. | Implement matching low-bit or sparse storage/arithmetic/skip logic, then verify accuracy and synthesize it. Compare area, cycles, and activity-based energy. |
-| 10 | Laptop CPU/iGPU/dGPU comparison | **Not measured.** No consistent end-to-end latency or energy benchmark against the laptop devices is recorded. | Run the same model/checkpoint, input set, precision, and batch size on each available device; record warm-up, throughput, latency, memory, power source, and tool/runtime version. |
+| 10 | Laptop CPU/iGPU/dGPU comparison | **Latency measured for AlexNet FP32.** On a fixed 16-image CIFAR-10 batch, PyTorch CUDA and OpenVINO CPU/iGPU/dGPU all ran; all OpenVINO targets agreed with PyTorch CPU on all 16 classes. Power and energy were not measured. | Repeat with sustained representative batches and capture device power/energy if the intended comparison requires it. |
 
 ## Completed checks to retain
 
-- CNN model-level regressions: the report set records 200/200 bit-exact sample
-  predictions for MLP, LeNet-5, and AlexNet; the earlier Icarus cross-checks
-  also pass on their recorded samples.
+- CNN model-level regressions: fresh 200-image runs were 200/200 bit-exact for
+  MLP, LeNet-5, and AlexNet. The 200 randomized-layer checks were also 200/200
+  bit-exact across six configurations (Icarus).
 - Stream wrapper behavioral checks pass for MLP (784 input bytes, class 7),
   LeNet-5 (784 bytes, class 7), and AlexNet (3,072 bytes, class 3).
 - MLP and LeNet-5 post-synthesis stream simulations pass and have SAIF-based
   power reports. They use virtual IO and are not placed-and-routed.
 - AlexNet full-core synthesis completed and has utilization/timing evidence,
-  but its post-synthesis simulation did not finish.
+  but its post-synthesis simulation did not finish within a 15-minute run.
 - TinyStories Transformer one-token RTL/reference checks pass for lane widths
   1, 2, and 4 with both INT4 and INT8 KV-cache formats. They check position 0
   only, not multi-token cache behavior.

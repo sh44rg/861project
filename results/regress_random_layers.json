@@ -910,5 +910,3602 @@
       3
     ],
     "bit_exact": true
+  },
+  {
+    "seed": 41,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      6,
+      19,
+      19
+    ],
+    "k": 7,
+    "stride": 3,
+    "pad": 2,
+    "out": 5,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 42,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      1,
+      16,
+      16
+    ],
+    "k": 5,
+    "stride": 2,
+    "pad": 1,
+    "out": 34,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 43,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      5,
+      14,
+      14
+    ],
+    "k": 3,
+    "stride": 1,
+    "pad": 1,
+    "out": 1,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 44,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      6,
+      6,
+      6
+    ],
+    "k": 6,
+    "stride": 1,
+    "pad": 1,
+    "out": 16,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 45,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      8,
+      13,
+      13
+    ],
+    "k": 7,
+    "stride": 2,
+    "pad": 1,
+    "out": 30,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 46,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      5,
+      18,
+      18
+    ],
+    "k": 2,
+    "stride": 1,
+    "pad": 1,
+    "out": 11,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 47,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      1,
+      16,
+      16
+    ],
+    "k": 5,
+    "stride": 3,
+    "pad": 1,
+    "out": 19,
+    "pool": [
+      2,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 48,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      2,
+      10,
+      10
+    ],
+    "k": 3,
+    "stride": 2,
+    "pad": 2,
+    "out": 21,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 49,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      1,
+      10,
+      10
+    ],
+    "k": 10,
+    "stride": 2,
+    "pad": 0,
+    "out": 16,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 50,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      7,
+      16,
+      16
+    ],
+    "k": 7,
+    "stride": 3,
+    "pad": 2,
+    "out": 22,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 51,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      4,
+      19,
+      19
+    ],
+    "k": 11,
+    "stride": 1,
+    "pad": 1,
+    "out": 10,
+    "pool": [
+      3,
+      3
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 52,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      8,
+      14,
+      14
+    ],
+    "k": 2,
+    "stride": 2,
+    "pad": 0,
+    "out": 21,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 53,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      7,
+      5,
+      5
+    ],
+    "k": 5,
+    "stride": 3,
+    "pad": 2,
+    "out": 13,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 54,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      3,
+      8,
+      8
+    ],
+    "k": 2,
+    "stride": 2,
+    "pad": 1,
+    "out": 4,
+    "pool": [
+      3,
+      3
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 55,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      8,
+      17,
+      17
+    ],
+    "k": 7,
+    "stride": 3,
+    "pad": 0,
+    "out": 9,
+    "pool": [
+      2,
+      1
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 56,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      3,
+      15,
+      15
+    ],
+    "k": 3,
+    "stride": 1,
+    "pad": 2,
+    "out": 39,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 57,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      1,
+      15,
+      15
+    ],
+    "k": 7,
+    "stride": 2,
+    "pad": 2,
+    "out": 33,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 58,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      5,
+      9,
+      9
+    ],
+    "k": 5,
+    "stride": 3,
+    "pad": 2,
+    "out": 10,
+    "pool": [
+      2,
+      1
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 59,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      7,
+      13,
+      13
+    ],
+    "k": 7,
+    "stride": 3,
+    "pad": 1,
+    "out": 5,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 60,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      2,
+      9,
+      9
+    ],
+    "k": 3,
+    "stride": 1,
+    "pad": 2,
+    "out": 3,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 61,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      4,
+      10,
+      10
+    ],
+    "k": 7,
+    "stride": 3,
+    "pad": 1,
+    "out": 27,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 62,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      4,
+      14,
+      14
+    ],
+    "k": 5,
+    "stride": 3,
+    "pad": 2,
+    "out": 31,
+    "pool": [
+      2,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 63,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      4,
+      13,
+      13
+    ],
+    "k": 11,
+    "stride": 3,
+    "pad": 2,
+    "out": 8,
+    "pool": [
+      2,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 64,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      5,
+      19,
+      19
+    ],
+    "k": 11,
+    "stride": 2,
+    "pad": 0,
+    "out": 3,
+    "pool": [
+      2,
+      1
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 65,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      2,
+      5,
+      5
+    ],
+    "k": 5,
+    "stride": 2,
+    "pad": 0,
+    "out": 15,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 66,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      8,
+      18,
+      18
+    ],
+    "k": 2,
+    "stride": 3,
+    "pad": 1,
+    "out": 3,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 67,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      7,
+      11,
+      11
+    ],
+    "k": 5,
+    "stride": 1,
+    "pad": 1,
+    "out": 21,
+    "pool": [
+      2,
+      1
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 68,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      4,
+      12,
+      12
+    ],
+    "k": 5,
+    "stride": 3,
+    "pad": 0,
+    "out": 27,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 69,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      1,
+      13,
+      13
+    ],
+    "k": 7,
+    "stride": 2,
+    "pad": 2,
+    "out": 34,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 70,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      6,
+      10,
+      10
+    ],
+    "k": 2,
+    "stride": 3,
+    "pad": 0,
+    "out": 13,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 71,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      8,
+      8,
+      8
+    ],
+    "k": 3,
+    "stride": 2,
+    "pad": 1,
+    "out": 30,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 72,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      8,
+      17,
+      17
+    ],
+    "k": 5,
+    "stride": 1,
+    "pad": 1,
+    "out": 10,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 73,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      7,
+      12,
+      12
+    ],
+    "k": 7,
+    "stride": 1,
+    "pad": 0,
+    "out": 11,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 74,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      2,
+      18,
+      18
+    ],
+    "k": 3,
+    "stride": 2,
+    "pad": 2,
+    "out": 27,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 75,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      6,
+      8,
+      8
+    ],
+    "k": 2,
+    "stride": 1,
+    "pad": 1,
+    "out": 26,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 76,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      5,
+      17,
+      17
+    ],
+    "k": 3,
+    "stride": 3,
+    "pad": 1,
+    "out": 27,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 77,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      1,
+      16,
+      16
+    ],
+    "k": 5,
+    "stride": 2,
+    "pad": 2,
+    "out": 10,
+    "pool": [
+      3,
+      3
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 78,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      6,
+      11,
+      11
+    ],
+    "k": 2,
+    "stride": 3,
+    "pad": 0,
+    "out": 21,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 79,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      1,
+      18,
+      18
+    ],
+    "k": 11,
+    "stride": 1,
+    "pad": 2,
+    "out": 37,
+    "pool": [
+      2,
+      1
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 80,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      8,
+      16,
+      16
+    ],
+    "k": 1,
+    "stride": 1,
+    "pad": 0,
+    "out": 28,
+    "pool": [
+      2,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 81,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      1,
+      11,
+      11
+    ],
+    "k": 1,
+    "stride": 1,
+    "pad": 0,
+    "out": 26,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 82,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      6,
+      19,
+      19
+    ],
+    "k": 5,
+    "stride": 3,
+    "pad": 2,
+    "out": 9,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 83,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      6,
+      9,
+      9
+    ],
+    "k": 5,
+    "stride": 1,
+    "pad": 0,
+    "out": 25,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 84,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      6,
+      15,
+      15
+    ],
+    "k": 2,
+    "stride": 3,
+    "pad": 1,
+    "out": 30,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 85,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      6,
+      5,
+      5
+    ],
+    "k": 5,
+    "stride": 2,
+    "pad": 1,
+    "out": 19,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 86,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      8,
+      14,
+      14
+    ],
+    "k": 2,
+    "stride": 1,
+    "pad": 0,
+    "out": 25,
+    "pool": [
+      2,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 87,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      5,
+      13,
+      13
+    ],
+    "k": 1,
+    "stride": 3,
+    "pad": 0,
+    "out": 24,
+    "pool": [
+      2,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 88,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      5,
+      8,
+      8
+    ],
+    "k": 8,
+    "stride": 3,
+    "pad": 2,
+    "out": 27,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 89,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      7,
+      13,
+      13
+    ],
+    "k": 2,
+    "stride": 3,
+    "pad": 0,
+    "out": 29,
+    "pool": [
+      2,
+      1
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 90,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      6,
+      10,
+      10
+    ],
+    "k": 1,
+    "stride": 3,
+    "pad": 0,
+    "out": 9,
+    "pool": [
+      2,
+      1
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 91,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      6,
+      9,
+      9
+    ],
+    "k": 3,
+    "stride": 3,
+    "pad": 0,
+    "out": 32,
+    "pool": [
+      2,
+      1
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 92,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      4,
+      14,
+      14
+    ],
+    "k": 11,
+    "stride": 1,
+    "pad": 1,
+    "out": 14,
+    "pool": [
+      2,
+      1
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 93,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      8,
+      19,
+      19
+    ],
+    "k": 5,
+    "stride": 2,
+    "pad": 0,
+    "out": 18,
+    "pool": [
+      3,
+      3
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 94,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      1,
+      8,
+      8
+    ],
+    "k": 8,
+    "stride": 3,
+    "pad": 0,
+    "out": 29,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 95,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      4,
+      13,
+      13
+    ],
+    "k": 1,
+    "stride": 3,
+    "pad": 0,
+    "out": 19,
+    "pool": [
+      2,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 96,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      7,
+      15,
+      15
+    ],
+    "k": 7,
+    "stride": 3,
+    "pad": 0,
+    "out": 22,
+    "pool": [
+      3,
+      3
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 97,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      2,
+      15,
+      15
+    ],
+    "k": 1,
+    "stride": 2,
+    "pad": 0,
+    "out": 23,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 98,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      3,
+      19,
+      19
+    ],
+    "k": 7,
+    "stride": 3,
+    "pad": 1,
+    "out": 3,
+    "pool": [
+      3,
+      3
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 99,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      8,
+      12,
+      12
+    ],
+    "k": 7,
+    "stride": 2,
+    "pad": 0,
+    "out": 20,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 100,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      7,
+      17,
+      17
+    ],
+    "k": 1,
+    "stride": 2,
+    "pad": 0,
+    "out": 4,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 101,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      3,
+      19,
+      19
+    ],
+    "k": 7,
+    "stride": 2,
+    "pad": 0,
+    "out": 31,
+    "pool": [
+      2,
+      1
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 102,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      4,
+      7,
+      7
+    ],
+    "k": 5,
+    "stride": 2,
+    "pad": 0,
+    "out": 33,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 103,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      5,
+      9,
+      9
+    ],
+    "k": 1,
+    "stride": 1,
+    "pad": 0,
+    "out": 29,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 104,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      6,
+      17,
+      17
+    ],
+    "k": 3,
+    "stride": 3,
+    "pad": 0,
+    "out": 9,
+    "pool": [
+      2,
+      1
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 105,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      3,
+      14,
+      14
+    ],
+    "k": 11,
+    "stride": 3,
+    "pad": 2,
+    "out": 4,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 106,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      5,
+      19,
+      19
+    ],
+    "k": 3,
+    "stride": 1,
+    "pad": 0,
+    "out": 5,
+    "pool": [
+      2,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 107,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      1,
+      14,
+      14
+    ],
+    "k": 11,
+    "stride": 2,
+    "pad": 2,
+    "out": 20,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 108,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      1,
+      17,
+      17
+    ],
+    "k": 11,
+    "stride": 2,
+    "pad": 0,
+    "out": 5,
+    "pool": [
+      3,
+      3
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 109,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      5,
+      13,
+      13
+    ],
+    "k": 2,
+    "stride": 3,
+    "pad": 0,
+    "out": 30,
+    "pool": [
+      2,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 110,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      5,
+      18,
+      18
+    ],
+    "k": 5,
+    "stride": 2,
+    "pad": 0,
+    "out": 28,
+    "pool": [
+      2,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 111,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      4,
+      7,
+      7
+    ],
+    "k": 7,
+    "stride": 1,
+    "pad": 2,
+    "out": 20,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 112,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      2,
+      6,
+      6
+    ],
+    "k": 6,
+    "stride": 3,
+    "pad": 1,
+    "out": 32,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 113,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      3,
+      6,
+      6
+    ],
+    "k": 6,
+    "stride": 1,
+    "pad": 2,
+    "out": 6,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 114,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      2,
+      15,
+      15
+    ],
+    "k": 11,
+    "stride": 1,
+    "pad": 0,
+    "out": 17,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 115,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      6,
+      15,
+      15
+    ],
+    "k": 2,
+    "stride": 2,
+    "pad": 0,
+    "out": 22,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 116,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      2,
+      7,
+      7
+    ],
+    "k": 5,
+    "stride": 3,
+    "pad": 0,
+    "out": 38,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 117,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      2,
+      18,
+      18
+    ],
+    "k": 2,
+    "stride": 1,
+    "pad": 0,
+    "out": 24,
+    "pool": [
+      2,
+      1
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 118,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      4,
+      18,
+      18
+    ],
+    "k": 5,
+    "stride": 3,
+    "pad": 1,
+    "out": 11,
+    "pool": [
+      2,
+      1
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 119,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      4,
+      19,
+      19
+    ],
+    "k": 5,
+    "stride": 3,
+    "pad": 1,
+    "out": 32,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 120,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      3,
+      17,
+      17
+    ],
+    "k": 2,
+    "stride": 1,
+    "pad": 1,
+    "out": 10,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 121,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      3,
+      14,
+      14
+    ],
+    "k": 3,
+    "stride": 1,
+    "pad": 0,
+    "out": 33,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 122,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      7,
+      17,
+      17
+    ],
+    "k": 2,
+    "stride": 1,
+    "pad": 1,
+    "out": 15,
+    "pool": [
+      2,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 123,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      1,
+      15,
+      15
+    ],
+    "k": 5,
+    "stride": 1,
+    "pad": 2,
+    "out": 9,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 124,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      8,
+      16,
+      16
+    ],
+    "k": 7,
+    "stride": 3,
+    "pad": 1,
+    "out": 38,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 125,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      4,
+      17,
+      17
+    ],
+    "k": 1,
+    "stride": 2,
+    "pad": 0,
+    "out": 13,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 126,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      3,
+      5,
+      5
+    ],
+    "k": 1,
+    "stride": 3,
+    "pad": 0,
+    "out": 27,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 127,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      5,
+      5,
+      5
+    ],
+    "k": 5,
+    "stride": 1,
+    "pad": 1,
+    "out": 12,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 128,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      6,
+      14,
+      14
+    ],
+    "k": 7,
+    "stride": 2,
+    "pad": 2,
+    "out": 17,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 129,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      5,
+      10,
+      10
+    ],
+    "k": 2,
+    "stride": 1,
+    "pad": 1,
+    "out": 36,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 130,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      6,
+      11,
+      11
+    ],
+    "k": 3,
+    "stride": 1,
+    "pad": 2,
+    "out": 12,
+    "pool": [
+      3,
+      3
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 131,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      4,
+      14,
+      14
+    ],
+    "k": 2,
+    "stride": 2,
+    "pad": 1,
+    "out": 21,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 132,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      7,
+      7,
+      7
+    ],
+    "k": 1,
+    "stride": 3,
+    "pad": 0,
+    "out": 7,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 133,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      5,
+      19,
+      19
+    ],
+    "k": 1,
+    "stride": 2,
+    "pad": 0,
+    "out": 10,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 134,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      7,
+      19,
+      19
+    ],
+    "k": 3,
+    "stride": 2,
+    "pad": 1,
+    "out": 22,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 135,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      4,
+      13,
+      13
+    ],
+    "k": 11,
+    "stride": 1,
+    "pad": 0,
+    "out": 36,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 136,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      8,
+      6,
+      6
+    ],
+    "k": 5,
+    "stride": 1,
+    "pad": 0,
+    "out": 5,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 137,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      4,
+      17,
+      17
+    ],
+    "k": 2,
+    "stride": 1,
+    "pad": 1,
+    "out": 17,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 138,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      6,
+      13,
+      13
+    ],
+    "k": 7,
+    "stride": 3,
+    "pad": 1,
+    "out": 22,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 139,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      4,
+      11,
+      11
+    ],
+    "k": 7,
+    "stride": 2,
+    "pad": 1,
+    "out": 6,
+    "pool": [
+      3,
+      3
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 140,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      6,
+      15,
+      15
+    ],
+    "k": 7,
+    "stride": 2,
+    "pad": 2,
+    "out": 28,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 141,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      4,
+      16,
+      16
+    ],
+    "k": 7,
+    "stride": 3,
+    "pad": 2,
+    "out": 1,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 142,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      1,
+      5,
+      5
+    ],
+    "k": 5,
+    "stride": 1,
+    "pad": 1,
+    "out": 26,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 143,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      8,
+      11,
+      11
+    ],
+    "k": 7,
+    "stride": 3,
+    "pad": 0,
+    "out": 20,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 144,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      3,
+      16,
+      16
+    ],
+    "k": 2,
+    "stride": 1,
+    "pad": 1,
+    "out": 12,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 145,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      5,
+      14,
+      14
+    ],
+    "k": 1,
+    "stride": 1,
+    "pad": 0,
+    "out": 9,
+    "pool": [
+      3,
+      3
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 146,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      8,
+      17,
+      17
+    ],
+    "k": 3,
+    "stride": 2,
+    "pad": 2,
+    "out": 17,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 147,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      1,
+      19,
+      19
+    ],
+    "k": 3,
+    "stride": 3,
+    "pad": 1,
+    "out": 25,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 148,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      1,
+      14,
+      14
+    ],
+    "k": 3,
+    "stride": 2,
+    "pad": 2,
+    "out": 29,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 149,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      3,
+      6,
+      6
+    ],
+    "k": 6,
+    "stride": 1,
+    "pad": 1,
+    "out": 9,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 150,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      5,
+      5,
+      5
+    ],
+    "k": 5,
+    "stride": 3,
+    "pad": 0,
+    "out": 31,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 151,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      6,
+      12,
+      12
+    ],
+    "k": 11,
+    "stride": 2,
+    "pad": 2,
+    "out": 28,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 152,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      6,
+      8,
+      8
+    ],
+    "k": 3,
+    "stride": 1,
+    "pad": 2,
+    "out": 2,
+    "pool": [
+      3,
+      3
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 153,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      6,
+      19,
+      19
+    ],
+    "k": 5,
+    "stride": 2,
+    "pad": 2,
+    "out": 5,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 154,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      3,
+      13,
+      13
+    ],
+    "k": 5,
+    "stride": 2,
+    "pad": 2,
+    "out": 8,
+    "pool": [
+      2,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 155,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      1,
+      9,
+      9
+    ],
+    "k": 9,
+    "stride": 3,
+    "pad": 1,
+    "out": 15,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 156,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      8,
+      7,
+      7
+    ],
+    "k": 1,
+    "stride": 1,
+    "pad": 0,
+    "out": 28,
+    "pool": [
+      2,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 157,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      1,
+      8,
+      8
+    ],
+    "k": 8,
+    "stride": 3,
+    "pad": 1,
+    "out": 16,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 158,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      4,
+      19,
+      19
+    ],
+    "k": 1,
+    "stride": 3,
+    "pad": 0,
+    "out": 15,
+    "pool": [
+      2,
+      1
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 159,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      8,
+      17,
+      17
+    ],
+    "k": 3,
+    "stride": 2,
+    "pad": 0,
+    "out": 15,
+    "pool": [
+      3,
+      3
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 160,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      1,
+      13,
+      13
+    ],
+    "k": 3,
+    "stride": 2,
+    "pad": 0,
+    "out": 14,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 161,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      8,
+      12,
+      12
+    ],
+    "k": 5,
+    "stride": 3,
+    "pad": 1,
+    "out": 10,
+    "pool": [
+      2,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 162,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      5,
+      6,
+      6
+    ],
+    "k": 6,
+    "stride": 1,
+    "pad": 0,
+    "out": 26,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 163,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      4,
+      17,
+      17
+    ],
+    "k": 1,
+    "stride": 1,
+    "pad": 0,
+    "out": 9,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 164,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      5,
+      6,
+      6
+    ],
+    "k": 1,
+    "stride": 2,
+    "pad": 0,
+    "out": 6,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 165,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      5,
+      11,
+      11
+    ],
+    "k": 11,
+    "stride": 2,
+    "pad": 1,
+    "out": 31,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 166,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      8,
+      15,
+      15
+    ],
+    "k": 1,
+    "stride": 1,
+    "pad": 0,
+    "out": 13,
+    "pool": [
+      2,
+      1
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 167,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      7,
+      6,
+      6
+    ],
+    "k": 6,
+    "stride": 2,
+    "pad": 2,
+    "out": 23,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 168,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      4,
+      9,
+      9
+    ],
+    "k": 1,
+    "stride": 1,
+    "pad": 0,
+    "out": 21,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 169,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      8,
+      12,
+      12
+    ],
+    "k": 5,
+    "stride": 3,
+    "pad": 0,
+    "out": 18,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 170,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      7,
+      16,
+      16
+    ],
+    "k": 5,
+    "stride": 3,
+    "pad": 0,
+    "out": 34,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 171,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      7,
+      6,
+      6
+    ],
+    "k": 6,
+    "stride": 3,
+    "pad": 1,
+    "out": 22,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 172,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      3,
+      7,
+      7
+    ],
+    "k": 7,
+    "stride": 3,
+    "pad": 0,
+    "out": 23,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 173,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      7,
+      6,
+      6
+    ],
+    "k": 6,
+    "stride": 2,
+    "pad": 1,
+    "out": 11,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 174,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      3,
+      18,
+      18
+    ],
+    "k": 1,
+    "stride": 3,
+    "pad": 0,
+    "out": 12,
+    "pool": [
+      3,
+      3
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 175,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      6,
+      13,
+      13
+    ],
+    "k": 1,
+    "stride": 2,
+    "pad": 0,
+    "out": 27,
+    "pool": [
+      2,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 176,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      2,
+      18,
+      18
+    ],
+    "k": 5,
+    "stride": 1,
+    "pad": 2,
+    "out": 37,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 177,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      6,
+      12,
+      12
+    ],
+    "k": 3,
+    "stride": 1,
+    "pad": 0,
+    "out": 24,
+    "pool": [
+      2,
+      1
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 178,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      5,
+      16,
+      16
+    ],
+    "k": 1,
+    "stride": 1,
+    "pad": 0,
+    "out": 6,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 179,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      8,
+      18,
+      18
+    ],
+    "k": 1,
+    "stride": 3,
+    "pad": 0,
+    "out": 39,
+    "pool": [
+      3,
+      3
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 180,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      2,
+      13,
+      13
+    ],
+    "k": 5,
+    "stride": 3,
+    "pad": 1,
+    "out": 22,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 181,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      6,
+      16,
+      16
+    ],
+    "k": 11,
+    "stride": 2,
+    "pad": 2,
+    "out": 18,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 182,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      7,
+      7,
+      7
+    ],
+    "k": 1,
+    "stride": 1,
+    "pad": 0,
+    "out": 4,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 183,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      8,
+      19,
+      19
+    ],
+    "k": 11,
+    "stride": 3,
+    "pad": 0,
+    "out": 27,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 184,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      3,
+      5,
+      5
+    ],
+    "k": 2,
+    "stride": 2,
+    "pad": 0,
+    "out": 35,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 185,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      3,
+      8,
+      8
+    ],
+    "k": 8,
+    "stride": 2,
+    "pad": 2,
+    "out": 15,
+    "pool": [
+      2,
+      1
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 186,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      1,
+      13,
+      13
+    ],
+    "k": 1,
+    "stride": 2,
+    "pad": 0,
+    "out": 17,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 187,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      5,
+      8,
+      8
+    ],
+    "k": 5,
+    "stride": 2,
+    "pad": 0,
+    "out": 20,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 188,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      4,
+      6,
+      6
+    ],
+    "k": 6,
+    "stride": 3,
+    "pad": 2,
+    "out": 33,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 189,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      4,
+      12,
+      12
+    ],
+    "k": 11,
+    "stride": 1,
+    "pad": 1,
+    "out": 18,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 190,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      3,
+      12,
+      12
+    ],
+    "k": 1,
+    "stride": 1,
+    "pad": 0,
+    "out": 9,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 191,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      1,
+      19,
+      19
+    ],
+    "k": 1,
+    "stride": 3,
+    "pad": 0,
+    "out": 6,
+    "pool": [
+      2,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 192,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      7,
+      14,
+      14
+    ],
+    "k": 1,
+    "stride": 2,
+    "pad": 0,
+    "out": 19,
+    "pool": [
+      2,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 193,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      6,
+      12,
+      12
+    ],
+    "k": 11,
+    "stride": 1,
+    "pad": 1,
+    "out": 28,
+    "pool": [
+      3,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 194,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      8,
+      17,
+      17
+    ],
+    "k": 2,
+    "stride": 3,
+    "pad": 1,
+    "out": 11,
+    "pool": [
+      2,
+      2
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 195,
+    "config": {
+      "lanes": 1,
+      "par": 1,
+      "fuse": false,
+      "flatten": true,
+      "pool_lanes": 1
+    },
+    "input": [
+      3,
+      5,
+      5
+    ],
+    "k": 1,
+    "stride": 1,
+    "pad": 0,
+    "out": 16,
+    "pool": [
+      3,
+      3
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 196,
+    "config": {
+      "lanes": 16,
+      "par": 5,
+      "fuse": false,
+      "flatten": false,
+      "pool_lanes": 4
+    },
+    "input": [
+      3,
+      18,
+      18
+    ],
+    "k": 3,
+    "stride": 2,
+    "pad": 0,
+    "out": 29,
+    "pool": null,
+    "bit_exact": true
+  },
+  {
+    "seed": 197,
+    "config": {
+      "lanes": 32,
+      "par": 8,
+      "fuse": true,
+      "flatten": false,
+      "pool_lanes": 9
+    },
+    "input": [
+      8,
+      19,
+      19
+    ],
+    "k": 11,
+    "stride": 3,
+    "pad": 2,
+    "out": 32,
+    "pool": [
+      2,
+      1
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 198,
+    "config": {
+      "lanes": 32,
+      "par": 32,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      4,
+      16,
+      16
+    ],
+    "k": 11,
+    "stride": 3,
+    "pad": 2,
+    "out": 4,
+    "pool": [
+      2,
+      1
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 199,
+    "config": {
+      "lanes": 64,
+      "par": 16,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      4,
+      15,
+      15
+    ],
+    "k": 11,
+    "stride": 2,
+    "pad": 0,
+    "out": 3,
+    "pool": [
+      3,
+      3
+    ],
+    "bit_exact": true
+  },
+  {
+    "seed": 200,
+    "config": {
+      "lanes": 7,
+      "par": 3,
+      "fuse": true,
+      "flatten": true,
+      "pool_lanes": 9
+    },
+    "input": [
+      1,
+      14,
+      14
+    ],
+    "k": 2,
+    "stride": 2,
+    "pad": 0,
+    "out": 2,
+    "pool": [
+      3,
+      3
+    ],
+    "bit_exact": true
   }
 ]

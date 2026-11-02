@@ -129,12 +129,12 @@ Array sweep of the final design (AlexNet (CIFAR-10 adaptation)):
 | pool_fuse | P=8 | 1,486 | 0 | 4 | 254 |
 | pool_fuse | P=16 | 2,869 | 0 | 11 | 486 |
 | pool_fuse | P=32 | 5,681 | 0 | 26 | 950 |
-| mac_engine | L=8, P=4 | 5,534 | 1,240 | 48 | 605 |
-| mac_engine | L=16, P=8 | 15,763 | 2,691 | 160 | 1,129 |
-| mac_engine | L=32, P=8 | 26,383 | 3,731 | 288 | 1,401 |
-| mac_engine | L=32, P=16 | 50,106 | 7,130 | 576 | 2,177 |
-| mac_engine | L=32, P=32 | 97,444 | 13,929 | 1,152 | 3,729 |
-| mac_engine | L=64, P=16 | 95,787 | 11,258 | 1,088 | 2,721 |
+| mac_engine | L=8, P=4 | 5,650 | 1,240 | 32 | 701 |
+| mac_engine | L=16, P=8 | 16,418 | 2,691 | 96 | 1,513 |
+| mac_engine | L=32, P=8 | 27,437 | 3,731 | 160 | 2,169 |
+| mac_engine | L=32, P=16 | 52,141 | 7,130 | 320 | 3,713 |
+| mac_engine | L=32, P=32 | 101,831 | 13,929 | 640 | 6,801 |
+| mac_engine | L=64, P=16 | 100,320 | 11,258 | 576 | 5,793 |
 
 ## Full-design estimate on the Alveo U250 (AlexNet memory images)
 
@@ -142,11 +142,11 @@ Logic = mac_engine + pool_fuse (Yosys). ROMs are mapped by width and depth: weig
 
 | L x P | LUT | FF | DSP | URAM (weights) | BRAM36 (taps + coef) | Feature buffers | BRAM36 if replicated per read lane |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 16 x 8 | 17,249 (5.2%) | 2,691 | 164 (5.7%) | 45 (14.1%) | 16 (3.2%) | 2 x 14,400 B | 128 (25.6%) |
-| 32 x 8 | 27,869 (8.4%) | 3,731 | 292 (10.1%) | 58 (18.1%) | 23 (4.6%) | 2 x 14,400 B | 256 (51.2%) |
-| 32 x 16 | 52,975 (16.0%) | 7,130 | 587 (20.4%) | 57 (17.8%) | 31 (6.2%) | 2 x 14,400 B | 256 (51.2%) |
-| 32 x 32 | 103,125 (31.1%) | 13,929 | 1,178 (40.9%) | 114 (35.6%) | 47 (9.4%) | 2 x 14,400 B | 256 (51.2%) |
-| 64 x 16 | 98,656 (29.7%) | 11,258 | 1,099 (38.2%) | 114 (35.6%) | 45 (9.0%) | 2 x 14,400 B | 512 (102.4%) |
+| 16 x 8 | 17,904 (5.4%) | 2,691 | 100 (3.5%) | 45 (14.1%) | 16 (3.2%) | 2 x 14,400 B | 128 (25.6%) |
+| 32 x 8 | 28,923 (8.7%) | 3,731 | 164 (5.7%) | 58 (18.1%) | 23 (4.6%) | 2 x 14,400 B | 256 (51.2%) |
+| 32 x 16 | 55,010 (16.6%) | 7,130 | 331 (11.5%) | 57 (17.8%) | 31 (6.2%) | 2 x 14,400 B | 256 (51.2%) |
+| 32 x 32 | 107,512 (32.4%) | 13,929 | 666 (23.1%) | 114 (35.6%) | 47 (9.4%) | 2 x 14,400 B | 256 (51.2%) |
+| 64 x 16 | 103,189 (31.1%) | 11,258 | 587 (20.4%) | 114 (35.6%) | 45 (9.0%) | 2 x 14,400 B | 512 (102.4%) |
 
 The feature buffers are modelled behaviourally as multi-ported RAM (L reads plus the fused-pool read-modify-writes per cycle). The last column is the cost of the simplest physical mapping, one BRAM copy per read lane per buffer: it grows with L, which is why the default array is 32 x 32 rather than 64 x 16 (same multipliers, half the copies). A channel-last wide-word buffer would remove the replication; see docs/DESIGN.md, 'Limitations'.
 

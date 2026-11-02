@@ -1,10 +1,10 @@
 {
   "model": "mlp",
-  "images": 8,
-  "bit_exact": 8,
-  "class_agreement": 8,
-  "hardware_correct": 8,
-  "hardware_accuracy": 1.0,
+  "images": 200,
+  "bit_exact": 200,
+  "class_agreement": 200,
+  "hardware_correct": 197,
+  "hardware_accuracy": 0.985,
   "cycles": [
     137
   ],
@@ -13,15 +13,7 @@
   "simulator": "auto",
   "results": [
     {
-      "index": 8512,
-      "label": 7,
-      "reference": 7,
-      "hardware": 7,
-      "cycles": 137,
-      "bit_exact": true
-    },
-    {
-      "index": 1788,
+      "index": 1045,
       "label": 9,
       "reference": 9,
       "hardware": 9,
@@ -29,15 +21,7 @@
       "bit_exact": true
     },
     {
-      "index": 3705,
-      "label": 8,
-      "reference": 8,
-      "hardware": 8,
-      "cycles": 137,
-      "bit_exact": true
-    },
-    {
-      "index": 798,
+      "index": 4035,
       "label": 1,
       "reference": 1,
       "hardware": 1,
@@ -45,23 +29,63 @@
       "bit_exact": true
     },
     {
-      "index": 6396,
-      "label": 4,
-      "reference": 4,
-      "hardware": 4,
+      "index": 8983,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
       "cycles": 137,
       "bit_exact": true
     },
     {
-      "index": 3653,
-      "label": 4,
-      "reference": 4,
-      "hardware": 4,
+      "index": 9167,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
       "cycles": 137,
       "bit_exact": true
     },
     {
-      "index": 264,
+      "index": 8427,
+      "label": 1,
+      "reference": 1,
+      "hardware": 1,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9852,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4273,
+      "label": 1,
+      "reference": 1,
+      "hardware": 1,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9849,
+      "label": 2,
+      "reference": 2,
+      "hardware": 2,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4142,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 2585,
       "label": 9,
       "reference": 9,
       "hardware": 9,
@@ -69,10 +93,1522 @@
       "bit_exact": true
     },
     {
-      "index": 4671,
+      "index": 8175,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 858,
+      "label": 2,
+      "reference": 2,
+      "hardware": 2,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 2665,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6383,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 1627,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 3240,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 3481,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6200,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 2805,
+      "label": 5,
+      "reference": 5,
+      "hardware": 5,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4857,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9987,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 1534,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4070,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5999,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 3597,
+      "label": 9,
+      "reference": 3,
+      "hardware": 3,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9412,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 7911,
+      "label": 1,
+      "reference": 1,
+      "hardware": 1,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 3777,
+      "label": 1,
+      "reference": 1,
+      "hardware": 1,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4962,
+      "label": 2,
+      "reference": 2,
+      "hardware": 2,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 2775,
+      "label": 5,
+      "reference": 5,
+      "hardware": 5,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5562,
+      "label": 2,
+      "reference": 2,
+      "hardware": 2,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 8479,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6451,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6965,
+      "label": 5,
+      "reference": 5,
+      "hardware": 5,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5063,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9830,
+      "label": 5,
+      "reference": 5,
+      "hardware": 5,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 2332,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 782,
+      "label": 3,
+      "reference": 3,
+      "hardware": 3,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6590,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 128,
       "label": 8,
       "reference": 8,
       "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 3027,
+      "label": 1,
+      "reference": 1,
+      "hardware": 1,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 2546,
+      "label": 5,
+      "reference": 5,
+      "hardware": 5,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4525,
+      "label": 1,
+      "reference": 1,
+      "hardware": 1,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6529,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 3013,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 2253,
+      "label": 2,
+      "reference": 2,
+      "hardware": 2,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 8402,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6696,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6273,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9628,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 7904,
+      "label": 6,
+      "reference": 6,
+      "hardware": 6,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 1879,
+      "label": 5,
+      "reference": 5,
+      "hardware": 5,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9759,
+      "label": 8,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 7867,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 8120,
+      "label": 3,
+      "reference": 3,
+      "hardware": 3,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 925,
+      "label": 3,
+      "reference": 3,
+      "hardware": 3,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 2929,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 7866,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 336,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6154,
+      "label": 8,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6179,
+      "label": 6,
+      "reference": 6,
+      "hardware": 6,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 7469,
+      "label": 2,
+      "reference": 2,
+      "hardware": 2,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 3633,
+      "label": 8,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9943,
+      "label": 3,
+      "reference": 3,
+      "hardware": 3,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 1753,
+      "label": 1,
+      "reference": 1,
+      "hardware": 1,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9973,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 3685,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 7675,
+      "label": 3,
+      "reference": 3,
+      "hardware": 3,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 3155,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 258,
+      "label": 2,
+      "reference": 2,
+      "hardware": 2,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5457,
+      "label": 1,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5876,
+      "label": 8,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4291,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5153,
+      "label": 6,
+      "reference": 6,
+      "hardware": 6,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 966,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4230,
+      "label": 8,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4409,
+      "label": 1,
+      "reference": 1,
+      "hardware": 1,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6929,
+      "label": 2,
+      "reference": 2,
+      "hardware": 2,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4241,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 7215,
+      "label": 3,
+      "reference": 3,
+      "hardware": 3,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5547,
+      "label": 8,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4706,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9428,
+      "label": 5,
+      "reference": 5,
+      "hardware": 5,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 343,
+      "label": 3,
+      "reference": 3,
+      "hardware": 3,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9990,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4677,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 2039,
+      "label": 6,
+      "reference": 6,
+      "hardware": 6,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9497,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 1721,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 8883,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9513,
+      "label": 5,
+      "reference": 5,
+      "hardware": 5,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 2965,
+      "label": 1,
+      "reference": 1,
+      "hardware": 1,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9308,
+      "label": 3,
+      "reference": 3,
+      "hardware": 3,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 2545,
+      "label": 5,
+      "reference": 5,
+      "hardware": 5,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9168,
+      "label": 2,
+      "reference": 2,
+      "hardware": 2,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4902,
+      "label": 5,
+      "reference": 5,
+      "hardware": 5,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6336,
+      "label": 8,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 3332,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 7255,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 3589,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9408,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 694,
+      "label": 5,
+      "reference": 5,
+      "hardware": 5,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 8153,
+      "label": 2,
+      "reference": 2,
+      "hardware": 2,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9440,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 1437,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6694,
+      "label": 1,
+      "reference": 1,
+      "hardware": 1,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5824,
+      "label": 3,
+      "reference": 3,
+      "hardware": 3,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 3583,
+      "label": 8,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9036,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 3123,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5627,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5175,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 2227,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 8349,
+      "label": 6,
+      "reference": 6,
+      "hardware": 6,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 8839,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 1740,
+      "label": 8,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5637,
+      "label": 1,
+      "reference": 1,
+      "hardware": 1,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 2065,
+      "label": 8,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9347,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 3559,
+      "label": 8,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 1734,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 774,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 7700,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 2444,
+      "label": 1,
+      "reference": 1,
+      "hardware": 1,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4162,
+      "label": 3,
+      "reference": 3,
+      "hardware": 3,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 3505,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 595,
+      "label": 3,
+      "reference": 3,
+      "hardware": 3,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5341,
+      "label": 6,
+      "reference": 6,
+      "hardware": 6,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9755,
+      "label": 8,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4649,
+      "label": 6,
+      "reference": 6,
+      "hardware": 6,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 1159,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6311,
+      "label": 2,
+      "reference": 2,
+      "hardware": 2,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 1891,
+      "label": 2,
+      "reference": 2,
+      "hardware": 2,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9224,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4463,
+      "label": 5,
+      "reference": 5,
+      "hardware": 5,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 7846,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 1869,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 927,
+      "label": 3,
+      "reference": 3,
+      "hardware": 3,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 583,
+      "label": 2,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9894,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 40,
+      "label": 1,
+      "reference": 1,
+      "hardware": 1,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9560,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9534,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 1546,
+      "label": 2,
+      "reference": 2,
+      "hardware": 2,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 386,
+      "label": 6,
+      "reference": 6,
+      "hardware": 6,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 901,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 7237,
+      "label": 2,
+      "reference": 2,
+      "hardware": 2,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5987,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6409,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 7756,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 8481,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4407,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4587,
+      "label": 6,
+      "reference": 6,
+      "hardware": 6,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 7876,
+      "label": 2,
+      "reference": 2,
+      "hardware": 2,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5862,
+      "label": 5,
+      "reference": 5,
+      "hardware": 5,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4127,
+      "label": 2,
+      "reference": 2,
+      "hardware": 2,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 7324,
+      "label": 5,
+      "reference": 5,
+      "hardware": 5,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 2691,
+      "label": 8,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 3553,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 235,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 3101,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 2968,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 2733,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 3406,
+      "label": 8,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4877,
+      "label": 1,
+      "reference": 1,
+      "hardware": 1,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 1595,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 7078,
+      "label": 6,
+      "reference": 6,
+      "hardware": 6,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4571,
+      "label": 6,
+      "reference": 6,
+      "hardware": 6,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 8886,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 3218,
+      "label": 6,
+      "reference": 6,
+      "hardware": 6,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 126,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6877,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 7150,
+      "label": 1,
+      "reference": 1,
+      "hardware": 1,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6028,
+      "label": 5,
+      "reference": 5,
+      "hardware": 5,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5712,
+      "label": 6,
+      "reference": 6,
+      "hardware": 6,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5429,
+      "label": 9,
+      "reference": 9,
+      "hardware": 9,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 2957,
+      "label": 5,
+      "reference": 5,
+      "hardware": 5,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 7370,
+      "label": 8,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 17,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4582,
+      "label": 2,
+      "reference": 2,
+      "hardware": 2,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6539,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6026,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 9295,
+      "label": 1,
+      "reference": 1,
+      "hardware": 1,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5216,
+      "label": 2,
+      "reference": 2,
+      "hardware": 2,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 373,
+      "label": 8,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 4657,
+      "label": 3,
+      "reference": 3,
+      "hardware": 3,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5722,
+      "label": 1,
+      "reference": 1,
+      "hardware": 1,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 1925,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6912,
+      "label": 2,
+      "reference": 2,
+      "hardware": 2,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 8627,
+      "label": 8,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5993,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 7397,
+      "label": 5,
+      "reference": 5,
+      "hardware": 5,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 8894,
+      "label": 8,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 6248,
+      "label": 8,
+      "reference": 8,
+      "hardware": 8,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 8664,
+      "label": 4,
+      "reference": 4,
+      "hardware": 4,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 1047,
+      "label": 0,
+      "reference": 0,
+      "hardware": 0,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5937,
+      "label": 5,
+      "reference": 5,
+      "hardware": 5,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5738,
+      "label": 1,
+      "reference": 1,
+      "hardware": 1,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 1017,
+      "label": 6,
+      "reference": 6,
+      "hardware": 6,
+      "cycles": 137,
+      "bit_exact": true
+    },
+    {
+      "index": 5179,
+      "label": 7,
+      "reference": 7,
+      "hardware": 7,
       "cycles": 137,
       "bit_exact": true
     }

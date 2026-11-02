@@ -186,6 +186,60 @@ During RTL verification, a truncated classifier output index was corrected to
 cover the vocabulary width, and weight-bank address widths were increased to
 avoid wrapping for 1-/2-lane layouts. All six one-token variants then passed.
 
+### 6a. On-chip generation loop (added 2026-11-02)
+
+The host used to run the token loop: one `start` per forward pass, reading the result
+and feeding it back. `rtl/generate_ctrl.sv` (prompt buffer, `prompt_len`,
+`max_new_tokens`, optional EOS stop, output stream and buffer, request validation,
+core restart per request) and `rtl/transformer_generate_top.sv` (wiring to the unchanged
+`transformer_top`) move the loop on chip. `max_new_tokens` generated tokens take
+`prompt_len + max_new_tokens - 1` passes.
+
+Verification: `tb/tb_generate_ctrl.sv` (mock core with variable latency/hold, four buffer
+geometries, directed and random runs; all 24 injected controller faults were caught) and
+`tb/tb_transformer_generate.sv` (real core, one `start` per request; every token, output
+buffer entry and INT8 logit checked; restart without reset, EOS, rejected requests,
+out-of-vocabulary token, `start` and prompt writes while busy). Python:
+`python/transformer_sim.py --on-chip-loop`, `make gpt-test-onchip`,
+`tests/test_generate_flow.py` (the suite is now 70 tests with G12). On stories260K at 64 lanes the
+24-pass request takes 122,498 cycles against 122,376 for the core alone (loop cost
+5 cycles per pass + 2), with logits bit-identical to the host-driven run; the 129-pass
+request (position 128) takes 793,868 against 793,221. The Yosys estimate for the
+controller is 246 LUT / 219 FF (16-token context) to 409 LUT / 203 FF / 1 RAMB18 (512).
+`skip_prompt_logits` (G10) lets the prompt passes before the last skip the final norm,
+classifier and argmax (new `skip_head` input on `transformer_top` and `op_sequencer`): 540 cycles
+saved per skipped pass at 64 lanes, 122,376 -> 120,216 cycles for a 5-token prompt over 24 passes
+and 327,540 -> 306,480 for a 40-token prompt over 60, with identical tokens and identical logits
+for the remaining passes. It is off unless the host sets it, so all earlier numbers are unchanged.
+
+Row-parallel matvec (G11, `ROWS` = 2 or 4): `matvec_stream` computes `ROWS` output rows per group
+from weight banks re-laid out by `pack_transformer.py --rows` (bank `slot * lanes + lane`; the same
+weights, not copies), with `ROWS` accumulators and requantisers, whole-group RoPE in `transformer_top`
+and a `WIDTH`-wide `argmax_unit`; `ROWS` must be 1 or even and divide 64, 32, 172 and 512. At 64
+lanes the 24-pass request takes 122,376 / 72,552 / 47,640 core cycles at 1 / 2 / 4 rows (5,099 ->
+1,985 cycles/token), bit-exact at every lanes (4-64) x rows (1-4) point and in the 129-pass run
+(793,221 -> 391,515). Yosys: matvec 4,318 -> 16,787 LUT and 72 -> 285 DSP at 4 rows (about 90K LUT and
+844 DSP for the whole design, estimate). `ROWS` = 1 is the default and unchanged. New: `tb_matvec_rows`
+(differential against the single-row engine), `tb_argmax_vec`, `tests/test_rows_flow.py`,
+`make gpt-test-rows`, `--rows` on `transformer_sim.py` / `gpt_demo.py`.
+
+Prompt batching (G12): `transformer_top` takes up to `BATCH` consecutive prompt tokens per start (`token_id`
+widened, new `batch_n`), `matvec_stream` applies each weight to `TOKENS` operand vectors at once, and
+`generate_ctrl` feeds the prompt in chunks when `skip_prompt_logits` is set (core starts, not tokens, now
+cost the 5-cycle loop overhead). Attention, the norms and SiLU stay per token and in order, so the result is
+exactly causal. At 64 lanes x 4 rows the 5-token request takes 47,016 -> 42,200 core cycles and the 40-token
+request 134,616 -> 90,068, bit-exact (24 and 129 passes, partial and multi-chunk prompts). Yosys: matvec 16,787
+-> 66,109 LUT and 285 -> 1,137 DSP at 4 tokens (130,905 / 2,273 at 8). `BATCH` = 1 is cycle-exact with the
+previous design. New: `tb_matvec_rows` TOKENS mode, batched mock core in `tb_generate_ctrl`,
+`tests/test_batch_flow.py`, `--batch` on `transformer_sim.py`, `make gpt-test-batch`; thirty injected faults
+were all caught.
+
+Not done: a host interface for the wrapper, a Vivado run of it
+(`scripts/vivado_transformer_synth.tcl` accepts it as a top module but has not been
+run), a measurement of the host time saved, and a watchdog. Sections 6 and 9 above
+describe the earlier four-lane position-zero state of the Transformer work; the later
+64-lane multi-token results are in [`docs/EFFICIENCY_GAINS.md`](../docs/EFFICIENCY_GAINS.md).
+
 ## 7. Constraints, tools, and interpretation
 
 Vivado reports target the correct U250 part but use a virtual clock/IO XDC.
@@ -213,7 +267,11 @@ recorded.
   `python/transformer_one_token_report.py`, `python/transformer_sim.py`,
   `python/transformer_sweep.py`, `rtl/transformer_top.sv`,
   `rtl/matvec_stream.sv`, `rtl/attention_unit.sv`, and
-  `scripts/vivado_transformer_synth.tcl`.
+  `scripts/vivado_transformer_synth.tcl`. On-chip generation loop:
+  `rtl/generate_ctrl.sv`, `rtl/transformer_generate_top.sv`,
+  `tb/tb_generate_ctrl.sv`, `tb/tb_transformer_generate.sv`,
+  `tests/test_generate_flow.py`. Row-parallel matvec: `rtl/matvec_stream.sv`, `rtl/argmax_unit.sv`,
+  `python/pack_transformer.py`, `tb/tb_matvec_rows.sv`, `tb/tb_argmax_vec.sv`, `tests/test_rows_flow.py`.
 - **Documentation and profiles:** `README.md`, `docs/RESULTS.md`,
   `results/sweep_mlp.json`, `results/synth_profiles_yosys.json`, and the
   `reports/` directory.

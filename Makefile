@@ -8,6 +8,8 @@ LANES ?= 32
 PAR ?= 32
 TF_MODEL := $(BUILD)/demo/model.json
 GPT_LANES ?= 64
+GPT_ROWS ?= 1
+GPT_BATCH ?= 1
 PROMPT ?= Once upon a time
 NEW_TOKENS ?= 24
 HF := https://huggingface.co/karpathy/tinyllamas/resolve/main
@@ -15,7 +17,7 @@ HF := https://huggingface.co/karpathy/tinyllamas/resolve/main
 .PHONY: all setup data train demo demo-xsim sim test test-py test-accel test-units \
         regress regress-random sweep synth results vivado vivado-synth \
         transformer test-transformer transformer-synth check clean vivado-post-synth vivado-power \
-        gpt-data gpt-export gpt-demo gpt-test gpt-synth
+        gpt-data gpt-export gpt-demo gpt-test gpt-test-onchip gpt-test-rows gpt-test-batch gpt-synth
 
 all: test
 
@@ -111,7 +113,7 @@ transformer:
 	$(PYTHON) python/pack_transformer.py --model $(TF_MODEL) --tokens 1,7,3 --forwards 6 --golden $(BUILD)/demo/golden_tokens.txt
 
 transformer-synth:
-	vivado -mode batch -source scripts/vivado_transformer_synth.tcl -tclargs $(or $(TF_MEM),build/transformer/tiny_stories/context16_one_token) $(or $(TF_SYNTH_OUT),build/vivado_transformer) $(or $(TF_PERIOD),10.0) $(or $(TF_LANES),4) $(or $(TF_CACHE_BITS),8)
+	vivado -mode batch -source scripts/vivado_transformer_synth.tcl -tclargs $(or $(TF_MEM),build/transformer/tiny_stories/context16_one_token) $(or $(TF_SYNTH_OUT),build/vivado_transformer) $(or $(TF_PERIOD),10.0) $(or $(TF_LANES),4) $(or $(TF_CACHE_BITS),8) $(or $(TF_TOP),transformer_top) $(or $(TF_BATCH),1)
 
 test-transformer: transformer | $(BUILD)/sim
 	$(IVERILOG) -g2012 -o $(BUILD)/sim/matvec.vvp rtl/matvec_engine.sv tb/tb_matvec_engine.sv
@@ -128,6 +130,15 @@ test-transformer: transformer | $(BUILD)/sim
 	$(VVP) -n $(BUILD)/sim/argmax.vvp
 	$(IVERILOG) -g2012 -o $(BUILD)/sim/argmax_restart.vvp rtl/argmax_unit.sv tb/tb_argmax_restart.sv
 	$(VVP) -n $(BUILD)/sim/argmax_restart.vvp
+	@for w in 2 4 8; do \
+	  $(IVERILOG) -g2012 -Ptb_argmax_vec.WIDTH=$$w -o $(BUILD)/sim/argmax_vec$$w.vvp rtl/argmax_unit.sv tb/tb_argmax_vec.sv && \
+	  $(VVP) -n $(BUILD)/sim/argmax_vec$$w.vvp || exit 1; \
+	done
+	@for cfg in "4 2 13 12 1" "4 4 13 12 3" "3 2 8 6 2" "8 4 20 8 5" "64 4 172 32 4" "1 2 5 6 8"; do \
+	  set -- $$cfg; \
+	  $(IVERILOG) -g2012 -Ptb_matvec_rows.LANES=$$1 -Ptb_matvec_rows.ROWS=$$2 -Ptb_matvec_rows.IN_DIM=$$3 -Ptb_matvec_rows.OUT_DIM=$$4 -Ptb_matvec_rows.TOKENS=$$5 -o $(BUILD)/sim/matvec_rows.vvp rtl/matvec_stream.sv tb/tb_matvec_rows.sv && \
+	  $(VVP) -n $(BUILD)/sim/matvec_rows.vvp || exit 1; \
+	done
 	$(IVERILOG) -g2012 -o $(BUILD)/sim/attention.vvp rtl/attention_unit.sv tb/tb_attention_unit.sv
 	$(VVP) -n $(BUILD)/sim/attention.vvp
 	$(IVERILOG) -g2012 -o $(BUILD)/sim/sequencer.vvp rtl/op_sequencer.sv tb/tb_op_sequencer.sv
@@ -140,6 +151,29 @@ test-transformer: transformer | $(BUILD)/sim
 	done
 	$(IVERILOG) -g2012 -o $(BUILD)/sim/transformer.vvp rtl/matvec_stream.sv rtl/rmsnorm_unit.sv rtl/attention_unit.sv rtl/argmax_unit.sv rtl/op_sequencer.sv rtl/transformer_top.sv tb/tb_transformer_top.sv
 	$(VVP) -n $(BUILD)/sim/transformer.vvp
+	$(IVERILOG) -g2012 -o $(BUILD)/sim/generate_ctrl.vvp rtl/generate_ctrl.sv tb/tb_generate_ctrl.sv
+	$(VVP) -n $(BUILD)/sim/generate_ctrl.vvp
+	@for cfg in "12 32 10 1" "5 7 5 8" "1 32 1 4" "16 32 16 4" "16 512 16 5" "12 32 10 3"; do \
+	  set -- $$cfg; \
+	  $(IVERILOG) -g2012 -Ptb_generate_ctrl.SEQ=$$1 -Ptb_generate_ctrl.VOCAB=$$2 -Ptb_generate_ctrl.PROMPT_DEPTH=$$3 -Ptb_generate_ctrl.BATCH=$$4 -o $(BUILD)/sim/generate_ctrl_$$1.vvp rtl/generate_ctrl.sv tb/tb_generate_ctrl.sv && \
+	  $(VVP) -n $(BUILD)/sim/generate_ctrl_$$1.vvp || exit 1; \
+	done
+	$(IVERILOG) -g2012 -o $(BUILD)/sim/transformer_generate.vvp rtl/matvec_stream.sv rtl/rmsnorm_unit.sv rtl/attention_unit.sv rtl/argmax_unit.sv rtl/op_sequencer.sv rtl/transformer_top.sv rtl/generate_ctrl.sv rtl/transformer_generate_top.sv tb/tb_transformer_generate.sv
+	$(VVP) -n $(BUILD)/sim/transformer_generate.vvp
+	@for r in 2 4; do \
+	  $(PYTHON) python/transformer_sim.py --model $(TF_MODEL) --prompt 1,7,3 --forwards 6 --context 16 \
+	    --check-all-logits --rows $$r --simulator icarus --output $(BUILD)/demo/rows$$r || exit 1; \
+	  $(PYTHON) python/transformer_sim.py --model $(TF_MODEL) --prompt 1,7,3 --forwards 6 --context 16 \
+	    --check-all-logits --rows $$r --on-chip-loop --simulator icarus --output $(BUILD)/demo/rows_onchip$$r || exit 1; \
+	done
+	@for b in 2 3 4; do \
+	  $(PYTHON) python/transformer_sim.py --model $(TF_MODEL) --prompt 1,7,3 --forwards 6 --context 16 \
+	    --check-all-logits --rows 4 --batch $$b --on-chip-loop --simulator icarus --output $(BUILD)/demo/batch$$b || exit 1; \
+	done
+	@for b in 4 5; do \
+	  $(PYTHON) python/transformer_sim.py --model $(TF_MODEL) --prompt 1,7,3,5,2,9,4,6,8 --forwards 11 --context 16 \
+	    --check-all-logits --rows 4 --batch $$b --on-chip-loop --simulator icarus --output $(BUILD)/demo/batch9_$$b || exit 1; \
+	done
 
 # ---------------------------------------------------------------- Tiny GPT (TinyStories-260K)
 # checkpoint + tokenizer + calibration/evaluation text (needs internet once)
@@ -163,6 +197,28 @@ gpt-demo:
 gpt-test:
 	$(PYTHON) python/transformer_sim.py --model $(BUILD)/gpt/stories260k/model.json --prompt 1,403,407,261,378 \
 	  --forwards 24 --context 32 --check-all-logits --output $(BUILD)/gpt/test_run
+
+# 4 output rows per matvec cycle (banks packed for it), host loop and on-chip loop, every logit checked.
+# GPT_ROWS must be 1 or even and divide 64, 32, 172 and 512 (so 1, 2 or 4); the 64-lane export gives the
+# cycle counts in docs/EFFICIENCY_GAINS.md (G11): make gpt-export GPT_LANES=64 first.
+gpt-test-rows:
+	$(PYTHON) python/transformer_sim.py --model $(BUILD)/gpt/stories260k/model.json --prompt 1,403,407,261,378 \
+	  --forwards 24 --context 32 --check-all-logits --rows $(or $(filter-out 1,$(GPT_ROWS)),4) --output $(BUILD)/gpt/test_run_rows
+	$(PYTHON) python/transformer_sim.py --model $(BUILD)/gpt/stories260k/model.json --prompt 1,403,407,261,378 \
+	  --forwards 24 --context 32 --check-all-logits --rows $(or $(filter-out 1,$(GPT_ROWS)),4) --on-chip-loop --output $(BUILD)/gpt/test_run_rows_onchip
+
+# same request with the token loop on chip (rtl/transformer_generate_top.sv): one start per
+# request; every token and every logit checked, plus restart / EOS / rejected-request cases
+gpt-test-onchip:
+	$(PYTHON) python/transformer_sim.py --model $(BUILD)/gpt/stories260k/model.json --prompt 1,403,407,261,378 \
+	  --forwards 24 --context 32 --check-all-logits --on-chip-loop --output $(BUILD)/gpt/test_run_onchip
+
+# Prompt batching on top of 4 output rows: the 5-token prompt goes through the core as one batch
+# (GPT_BATCH tokens per start, default 5); every remaining logit is checked. Needs --on-chip-loop.
+gpt-test-batch:
+	$(PYTHON) python/transformer_sim.py --model $(BUILD)/gpt/stories260k/model.json --prompt 1,403,407,261,378 \
+	  --forwards 24 --context 32 --check-all-logits --rows 4 --batch $(or $(filter-out 1,$(GPT_BATCH)),5) \
+	  --on-chip-loop --output $(BUILD)/gpt/test_run_batch
 
 gpt-synth:
 	$(PYTHON) python/synth.py --gpt

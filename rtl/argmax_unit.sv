@@ -1,15 +1,20 @@
 `timescale 1ns/1ps
 
 // Streaming signed-logit argmax. Equal values retain the lower/first index.
+// WIDTH values arrive per valid cycle: in_data[k*8 +: 8] has index in_index + k
+// (in_index is the first one). The best of the group is picked with the same
+// first-wins rule, then compared with the running best. WIDTH = 1 is the
+// original single-value interface.
 module argmax_unit #(
-    parameter integer INDEX_WIDTH = 16
+    parameter integer INDEX_WIDTH = 16,
+    parameter integer WIDTH = 1
 ) (
     input  wire                         clk,
     input  wire                         rst_n,
     input  wire                         start,
     input  wire                         in_valid,
     input  wire [INDEX_WIDTH-1:0]       in_index,
-    input  wire signed [7:0]            in_data,
+    input  wire [WIDTH*8-1:0]           in_data,
     input  wire                         in_last,
     output reg                          result_valid,
     output reg [INDEX_WIDTH-1:0]        result_index,
@@ -19,13 +24,25 @@ module argmax_unit #(
     reg have_value;
     reg signed [7:0] best_value;
     reg [INDEX_WIDTH-1:0] best_index;
+    reg signed [7:0] group_value;
+    reg [INDEX_WIDTH-1:0] group_index;
     reg signed [7:0] selected_value;
     reg [INDEX_WIDTH-1:0] selected_index;
+    integer k;
 
     always @(*) begin
-        if (start || !have_value || in_data > best_value) begin
-            selected_value = in_data;
-            selected_index = in_index;
+        // best of this cycle's group: strictly greater wins, so the first of equals stays
+        group_value = $signed(in_data[7:0]);
+        group_index = in_index;
+        for (k = 1; k < WIDTH; k = k + 1) begin
+            if ($signed(in_data[k*8 +: 8]) > group_value) begin
+                group_value = $signed(in_data[k*8 +: 8]);
+                group_index = in_index + k;
+            end
+        end
+        if (start || !have_value || group_value > best_value) begin
+            selected_value = group_value;
+            selected_index = group_index;
         end else begin
             selected_value = best_value;
             selected_index = best_index;

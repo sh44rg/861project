@@ -154,10 +154,17 @@ Decisions: one shared matvec engine plus an op-list sequencer for every layer
 (control logic traded for reuse); per-row requantisation multipliers so every
 activation tensor gets its own calibrated scale at no hardware cost; gain-free
 RMSNorm with the gain folded into the next matrix; integer lookup tables for
-SiLU and exp; INT8 KV cache (INT4 optional).
+SiLU and exp; INT8 KV cache (INT4 optional); the token loop (prompt then
+generate) runs in a separate controller around an unchanged `transformer_top`, so
+the verified core and its results stay as they were.
 Optimisations, each measured with before/after numbers in
 [EFFICIENCY_GAINS.md](EFFICIENCY_GAINS.md): G1 per-tensor calibration (perplexity
 112 -> 3.66), G2 wider lanes with zero-padded rows (4 -> 64 lanes), G3 zero-copy
 operands, G4 parallel attention across KV heads, G5 RoPE folded into the QKV
-output stream, G8 RMSNorm 8 elements per cycle (72,602 -> 5,099 cycles/token overall), C1 INT8 DSP packing in the
+output stream, G8 RMSNorm 8 elements per cycle (72,602 -> 5,099 cycles/token overall), G9 on-chip
+generation loop (host starts a request once instead of once per token, +5 cycles per token +2),
+G10 classifier skipped on prompt passes (540 cycles per skipped pass at 64 lanes, optional),
+G11 row-parallel matvec (`ROWS` output rows per cycle from re-banked weights: 5,099 -> 1,985 cycles/token at 4 rows,
++12.5K LUT and +213 DSP), G12 prompt batching (`BATCH` prompt tokens through the matvec at once; 33% fewer cycles
+for a 40-token prompt request at 4x the matvec area), C1 INT8 DSP packing in the
 CNN array (-44% DSP).

@@ -175,6 +175,65 @@ still predicts token 1 rather than the FP32 token 403. These are functional
 and cycle results, not cache-format synthesis/resource comparisons; mapped
 memory use and multi-token accuracy/perplexity remain unmeasured.
 
+### On-chip generation loop
+
+`transformer_top` computes one forward pass per `start`, so a host had to run the
+token loop itself (write the token, start, wait, read the result, feed it back).
+`rtl/generate_ctrl.sv` moves that loop on chip and `rtl/transformer_generate_top.sv`
+wires it to the unchanged core: the host writes the prompt buffer, programs
+`prompt_len`, `max_new_tokens` and an optional EOS token, pulses `start` once, and reads
+the generated token ids from an output stream or buffer. `max_new_tokens` generated
+tokens take `prompt_len + max_new_tokens - 1` passes, every `start` is a fresh sequence
+(the core is reset), and invalid requests are rejected without touching the core.
+
+Simulation (Verilator) of the on-chip loop gives the same tokens and bit-identical
+logits as the host-driven run (logits md5 unchanged), with a loop cost of exactly
+5 cycles per pass + 2:
+
+| Run (stories260K, every INT8 logit of every pass checked) | Passes | Core cycles | On-chip total | Loop cost |
+|---|---:|---:|---:|---:|
+| 64 lanes, RMSNorm 8/cycle | 24 | 122,376 | 122,498 | 122 (0.10%) |
+| 64 lanes, RMSNorm 8/cycle | 129 | 793,221 | 793,868 | 647 (0.08%) |
+| 4 lanes, RMSNorm 8/cycle | 24 | 1,578,696 | 1,578,818 | 122 (0.01%) |
+| demo model (dim 16) | 6 | 9,636 | 9,668 | 32 (0.33%) |
+
+Yosys estimate of the controller alone: 246 LUT / 219 FF at a 16-token context, 409 LUT /
+203 FF / 1 RAMB18 at 512 tokens, no DSPs (about 0.3-0.5% of the roughly 78K-LUT design
+estimate). The controller testbench (mock core, four buffer geometries, 24 injected
+faults all caught) and the integrated testbench (real core, one `start` per request,
+EOS, rejected requests, restart without reset) pass.
+
+With `skip_prompt_logits` the prompt passes before the last also skip the final norm,
+classifier and argmax (their output is discarded): 540 cycles saved per skipped pass at 64
+lanes, 122,376 -> 120,216 core cycles for a 5-token prompt over 24 passes (1.77%) and
+327,540 -> 306,480 for a 40-token prompt over 60 passes (6.43%), with identical tokens and
+identical logits for the remaining passes. It is a host setting, off by default, so the
+numbers above are unchanged; prompt-position logits are not available when it is on
+(`docs/EFFICIENCY_GAINS.md` G10).
+
+Row-parallel matvec (G11): `ROWS` output rows per matvec cycle (2 or 4, from weight banks
+re-laid out by the packer; the same weights, not copies) cut the 64-lane core from 122,376 to
+72,552 to 47,640 cycles for 24 passes (5,099 -> 3,023 -> 1,985 cycles/token), with every INT8
+logit exact at 4 / 16 / 32 / 64 lanes and 1 / 2 / 4 rows and in the 129-pass run (793,221 ->
+391,515). Cost (Yosys, matvec only): 4,318 -> 16,787 LUT and 72 -> 285 DSP at 4 rows, so about
+90K LUT and 844 DSP for the whole design (estimate, 5% / 7% of the U250). The default is 1 row, so
+all earlier numbers stand; the on-chip loop and the classifier skip work unchanged on top of it
+(`docs/EFFICIENCY_GAINS.md` G11).
+
+Prompt batching (G12): `BATCH` consecutive prompt tokens go through the matvec together (the weights are read
+once and applied to all of them; attention, the norms and SiLU still run once per token, in order), and the
+controller chunks the prompt when the classifier skip is on. At 64 lanes x 4 rows the 5-token request takes
+42,200 core cycles instead of 47,016 (-10%), the 40-token request 90,068 instead of 134,616 (-33%), and
+prompt processing alone is 2.3x to 2.4x faster; at 4 lanes a 5-token request saves 16%. Tokens and the
+remaining logits are bit-exact (24 and 129 passes). Cost: linear in the batch, 66,109 LUT and 1,137 DSP for
+the matvec at 4 tokens (130,905 / 2,273 at 8), against 16,787 / 285 for one token; the extra multipliers
+idle during generation. `BATCH` = 1 is cycle-exact with the previous design (`docs/EFFICIENCY_GAINS.md` G12).
+
+Not established: the host-side time saved (no host interface or board exists here), a
+Vivado synthesis or timing result for the wrapper, and any clock. The controller has no
+watchdog, and a request cannot continue an earlier sequence's KV cache. Details:
+[`docs/EFFICIENCY_GAINS.md`](../docs/EFFICIENCY_GAINS.md) G9.
+
 ## Remaining efficiency work
 
 1. Confirm the block-RAM hint maps feature banks to BRAM and preserves wrapper
@@ -192,6 +251,9 @@ memory use and multi-token accuracy/perplexity remain unmeasured.
    reporting hardware savings from those screens.
 6. Run place-and-route if the project needs a timing estimate beyond synthesis;
    a physical U250 is still needed for measured board power and sustained clock.
+7. Put `transformer_generate_top` behind a real host interface (register window for
+   the prompt buffer, request registers and output buffer), measure the per-token
+   host cost it removes, and run it through Vivado synthesis.
 
 ## Result files
 

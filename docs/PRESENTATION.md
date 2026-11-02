@@ -17,7 +17,7 @@ able to answer any question below; marks are per student.
 | 8 | Design space | C | Sweep chart (docs/figures/sweep.png); utilisation stays above 93% on AlexNet up to 4,096 multipliers |
 | 9 | Verification | C | Every layer checked; 600/600 images, 200/200 random layers, second simulator, cycle model exact |
 | 10 | Resources | C | Per-module synthesis table and full-design extrapolation as % of one SLR (Vivado numbers) |
-| 11 | Limitations / next | A | Feature-buffer layout (HWC wide words), Tiny GPT (second workload: calibration, 72,602 -> 5,099 cycles/token), INT8 DSP packing (-44% DSP) |
+| 11 | Limitations / next | A | Feature-buffer layout (HWC wide words), Tiny GPT (second workload: calibration, 72,602 -> 5,099 cycles/token, on-chip token loop for +5 cycles/token, 4-row matvec: 1,985 cycles/token, prompt batching), INT8 DSP packing (-44% DSP) |
 | 12 | Live demo | all | `python3 python/demo.py --model alexnet --index <instructor's choice>` |
 
 ## Likely questions, and short answers

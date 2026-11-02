@@ -107,3 +107,18 @@ side by side with decoded text. INT8 text may differ from FP32 after ~16 tokens;
 the hardware must equal the INT8 golden model exactly. For Vivado, add
 `rtl/*.sv` (not the CNN files) and `tb/tb_transformer_top.sv` with the
 parameters printed in `build/gpt/demo_run/top_params.json` and `python/transformer_sim.py`.
+
+For the row-parallel engine (G11) pass `--rows 2` or `--rows 4` to `python/gpt_demo.py` or
+`python/transformer_sim.py` (or run `make gpt-test-rows`); the packer then writes `lanes x rows`
+weight bank files and `top_params.json` carries the matching `ROWS` generic, which the testbench
+and `scripts/vivado_transformer_synth.tcl` pick up.
+
+Prompt batching (G12): add `--batch N` (with `--rows` 2 or 4 and `--on-chip-loop`) to `python/transformer_sim.py`,
+or run `make gpt-test-batch`; `scripts/vivado_transformer_synth.tcl` takes the batch size as its seventh argument.
+
+To show the token loop running on chip (one `start` per request; the testbench writes
+the prompt buffer, checks every generated token and every INT8 logit, and covers
+restart, EOS and rejected requests), run `make gpt-test-onchip`, or in Vivado use
+`tb/tb_transformer_generate.sv` as the top (it needs `rtl/generate_ctrl.sv` and
+`rtl/transformer_generate_top.sv` as well; the `PASS transformer_generate` line prints
+the loop cost, 5 cycles per pass + 2).

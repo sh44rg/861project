@@ -138,6 +138,16 @@ passes; INT8 vs FP32: 90.0% top-1 agreement, perplexity 3.66 vs 3.45 (held-out
 stories). 72,602 -> 5,099 cycles/token (4 -> 64 lanes plus zero-copy operands,
 parallel attention, folded RoPE, 8-wide RMSNorm). Per-module resources and the extrapolation
 (about 78K LUT, 631 DSP at context 16) are in docs/EFFICIENCY_GAINS.md, G1-G7.
+An on-chip generation loop (G9: prompt buffer, `max_new_tokens`, optional EOS; the
+host issues one `start` per request instead of one per token) adds 5 cycles per token
++ 2 (122,498 vs 122,376 cycles for 24 passes) with bit-identical logits and about 0.3-0.5%
+of the design's LUTs; the host-side time it saves is not measured. Prompt passes before the last can skip the
+classifier (G10, optional): 540 cycles each at 64 lanes, 6.4% of a request with a 40-token prompt.
+Computing 4 output rows per matvec cycle from re-banked (not duplicated) weights (G11, `ROWS` = 4) takes
+the core from 5,099 to 1,985 cycles/token, bit-exact, for +12.5K LUT and +213 DSP in the matvec
+(Yosys estimates); the largest remaining op is attention. Carrying the prompt through the matvec in batches
+(G12) takes a further 10% (5-token prompt) to 33% (40-token prompt) off a request, but costs linear area
+(66K LUT and 1,137 DSP for the matvec at 4 tokens): it only pays for prompt-heavy use.
 
 ## 6. Limitations and next steps
 

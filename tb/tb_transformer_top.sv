@@ -21,6 +21,10 @@ module tb_transformer_top #(
     parameter integer SCORE_DIV = 8,
     parameter integer SILU_SHIFT = 5,
     parameter integer RMS_OPC = 1,
+    parameter integer ROWS = 1,
+    // BATCH > 1 builds the batched datapath; this bench still feeds one token per start
+    // (batch_n = 1), which checks that the unused token slots never disturb the result
+    parameter integer BATCH = 1,
     parameter integer CHECK_ALL_LOGITS = 0,
     parameter integer DUMP_LAYERS = 0,
     parameter integer PROFILE = 0,
@@ -33,12 +37,14 @@ module tb_transformer_top #(
     reg clk = 0;
     reg rst_n = 0;
     reg start = 0;
-    reg [15:0] token_id = 0;
+    reg [BATCH*16-1:0] token_id = 0;
     wire busy, done, logit_valid, token_valid;
     wire [31:0] cycle_count;
     wire [((SEQ <= 256) ? 7 : $clog2(SEQ)-1):0] position;
     wire [15:0] logit_index, next_token;
     wire signed [7:0] logit_data;
+    wire [ROWS*8-1:0] logit_vec;
+    integer lk;
     reg [15:0] prompt [0:N_PROMPT-1];
     reg [15:0] outputs [0:N_FORWARD-1];
     reg signed [7:0] expect_logits [0:VOCAB-1];
@@ -80,15 +86,17 @@ module tb_transformer_top #(
         .N_KV_HEADS(N_KV_HEADS), .VOCAB(VOCAB), .SEQ(SEQ),
         .LANES(LANES), .CACHE_BITS(CACHE_BITS),
         .NORM_SCALE(NORM_SCALE), .SCORE_DIV(SCORE_DIV), .SILU_SHIFT(SILU_SHIFT), .RMS_OPC(RMS_OPC),
+        .ROWS(ROWS), .BATCH(BATCH),
         .W_PREFIX({MEM_DIR, "w.lane"}),
         .MULT_FILE({MEM_DIR, "multiplier.mem"}), .SHIFT_FILE({MEM_DIR, "shift.mem"}),
         .EMBED_FILE({MEM_DIR, "embedding.mem"}), .ROPE_COS_FILE({MEM_DIR, "rope_cos.mem"}),
         .ROPE_SIN_FILE({MEM_DIR, "rope_sin.mem"}), .SILU_FILE({MEM_DIR, "silu.mem"}),
         .EXP_FILE(EXP_FILE)
     ) dut (
-        .clk(clk), .rst_n(rst_n), .start(start), .token_id(token_id),
+        .clk(clk), .rst_n(rst_n), .start(start), .token_id(token_id), .batch_n(8'd1), .skip_head(1'b0),
         .busy(busy), .done(done), .cycle_count(cycle_count), .position(position),
         .logit_valid(logit_valid), .logit_index(logit_index), .logit_data(logit_data),
+        .logit_vec(logit_vec),
         .token_valid(token_valid), .next_token(next_token)
     );
 
@@ -114,8 +122,9 @@ module tb_transformer_top #(
 
     always @(posedge clk) begin
         if (logit_valid) begin
-            got_logits[logit_index] = logit_data;
-            got_count = got_count + 1;
+            for (lk = 0; lk < ROWS; lk = lk + 1)
+                got_logits[logit_index + lk] = logit_vec[lk*8 +: 8];
+            got_count = got_count + ROWS;
         end
     end
 

@@ -45,6 +45,37 @@ card design still needs an XDMA/PCIe shell, stream-width adaptation, host-side
 runtime/application, and the card's shell clocks/resets. These components are
 not in the current project.
 
+## Tiny GPT host boundary
+
+`rtl/transformer_generate_top.sv` is the user-logic boundary for the Tiny GPT. It wraps
+`transformer_top` with `rtl/generate_ctrl.sv`, which runs the token loop on chip, so a
+host (or an AXI-Lite register file in the shell) does this per request:
+
+1. write the prompt token ids to `prompt_we` / `prompt_addr` / `prompt_data` (ignored while busy);
+2. present `prompt_len`, `max_new_tokens`, and optionally `eos_enable` / `eos_token` and
+   `skip_prompt_logits` (prompt passes before the last skip the final norm / classifier /
+   argmax: 540 cycles saved per skipped pass at 64 lanes, but no prompt-position logits);
+3. pulse `start` once (a start while busy is ignored; every start is a fresh sequence);
+4. wait for `done` (one-cycle pulse; `error` is set with it for a rejected request);
+5. read `gen_count` and the tokens from the output buffer (`out_rd_addr` / `out_rd_data`,
+   one-cycle read latency), or capture them from the `gen_valid` / `gen_index` / `gen_token` stream.
+
+`transformer_generate_top` has a `ROWS` parameter (output rows per matvec cycle; the weight
+banks must be packed with the same value, `pack_transformer.py --rows`). With `ROWS` > 1 the
+`logit_valid` debug port carries `ROWS` logits per cycle in `logit_vec`; the host-visible request
+interface above does not change. `BATCH` > 1 (prompt batching, needs `ROWS` >= 2) also leaves the
+interface unchanged: with `skip_prompt_logits` set the controller feeds the prompt to the core in chunks, and
+the debug logit port then only carries the last prompt token's and the generated tokens' logits.
+
+Tokenising and detokenising stay on the host. The loop costs 5 cycles per forward pass
++ 2 on top of the core's own cycles (simulated, see `docs/EFFICIENCY_GAINS.md` G9).
+This is a user-logic interface, not a PCIe endpoint: the XDMA shell, the register
+window that drives these ports, the host runtime, pins and clocks are still not in
+the project, and `scripts/vivado_transformer_synth.tcl` (which can now take
+`transformer_generate_top` as its top module) has not been run because Vivado is
+not available here. The controller has no watchdog: if the core never answers,
+`busy` stays high until `rst_n`.
+
 ## Constraints and board files
 
 `constraints/u250/core_virtual_io.xdc` specifies a virtual clock and 0.5 ns

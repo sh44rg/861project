@@ -68,6 +68,8 @@ def main():
     parser.add_argument("--checkpoint", type=Path, default=ROOT / "checkpoints/stories260K.bin")
     parser.add_argument("--tokenizer", type=Path, default=ROOT / "checkpoints/tok512.bin")
     parser.add_argument("--sim", choices=("auto", "verilator", "icarus"), default="auto")
+    parser.add_argument("--rows", type=int, default=1,
+                        help="output rows computed per matvec cycle in the RTL (1, 2 or 4 for stories260K)")
     parser.add_argument("--output", type=Path, default=ROOT / "build/gpt/demo_run")
     args = parser.parse_args()
     if args.new_tokens < 1:
@@ -121,7 +123,7 @@ def main():
     command = [sys.executable, str(ROOT / "python/transformer_sim.py"), "--model", str(model_json),
                "--prompt", ",".join(map(str, ids)), "--forwards", str(forwards),
                "--check-all-logits", "--dump-layers", "--simulator", args.sim,
-               "--output", str(args.output)]
+               "--rows", str(args.rows), "--output", str(args.output)]
     process = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
     if process.returncode != 0:
         sys.stdout.write(process.stdout[-3000:])

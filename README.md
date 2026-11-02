@@ -17,7 +17,14 @@ A Llama-style integer transformer (`rtl/transformer_top.sv`) runs the real
 TinyStories-260K model (5 layers, dim 64, 512-token vocabulary), bit-exact against
 an integer PyTorch/NumPy reference over multi-token generation, with calibrated
 INT8 scales (90% top-1 agreement with FP32, perplexity 3.66 vs 3.45 on held-out
-stories) and 5,099 cycles/token at 64 lanes. See [docs/EFFICIENCY_GAINS.md](docs/EFFICIENCY_GAINS.md).
+stories) and 5,099 cycles/token at 64 lanes (1,985 with 4 output rows per matvec cycle, `ROWS` = 4,
+G11). `rtl/transformer_generate_top.sv` adds an on-chip
+token loop (prompt buffer, `max_new_tokens`, optional EOS stop): the host starts a
+request once instead of once per token, at a cost of 5 cycles per token + 2, and can skip the
+classifier on prompt passes (`skip_prompt_logits`, 540 cycles per skipped pass at 64 lanes) and carry the
+prompt through the core in batches (`BATCH`, G12: a 40-token prompt request takes 33% fewer cycles, for far more
+multipliers). See
+[docs/EFFICIENCY_GAINS.md](docs/EFFICIENCY_GAINS.md) (G9).
 
 * Measured results (accuracy, bit-exact counts, ablation, sweep, resources): [docs/RESULTS.md](docs/RESULTS.md)
 * Decisions vs optimisations, and limitations: [docs/DESIGN.md](docs/DESIGN.md)
@@ -34,6 +41,9 @@ make gpt-data      # TinyStories-260K checkpoint, tokenizer, validation text (in
 make gpt-export    # calibrate scales on TinyStories, export INT8 banks, quality vs FP32
 make gpt-demo PROMPT="Once upon a time" NEW_TOKENS=24   # PyTorch FP32 vs INT8 golden vs RTL
 make gpt-test      # 24 forward passes, every INT8 logit of every step checked
+make gpt-test-onchip # same request with the token loop on chip: one start, tokens read back
+make gpt-test-rows   # 4 output rows per matvec cycle (weight banks packed for it), both loops
+make gpt-test-batch  # 4 rows + the 5-token prompt as one batch (prompt batching), every logit checked
 make gpt-synth     # per-module Yosys resource estimates
 ```
 
@@ -109,7 +119,8 @@ for the host-stream boundary, board-shell limits, and report interpretation.
 ## Layout
 
 * `rtl/` accelerator (`cnn_accel`, `mac_engine`, `pool_fuse`, `pool_engine`,
-  `requant_relu`) and the transformer extension
+  `requant_relu`) and the transformer extension (`transformer_top`; `generate_ctrl`
+  and `transformer_generate_top` add the on-chip token loop)
 * `tb/` self-checking benches (`tb_cnn_accel` checks every layer)
 * `python/` training (`train.py`, `nets.py`), quantisation and the PyTorch
   golden model (`qnet.py`), compiler (`compile.py`), simulation and demo

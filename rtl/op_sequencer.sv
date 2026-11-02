@@ -2,12 +2,16 @@
 
 // Reusable decoder-layer operation sequencer. A shared datapath accepts one
 // operation, raises engine_done, and receives the next operation.
+// skip_head (sampled on start): finish the pass after the last layer, without
+// the final norm, classifier and argmax. For prompt tokens whose output is
+// discarded; the layers (and so the KV cache) are unchanged.
 module op_sequencer #(
     parameter integer N_LAYERS = 2
 ) (
     input  wire                              clk,
     input  wire                              rst_n,
     input  wire                              start,
+    input  wire                              skip_head,
     input  wire                              op_ready,
     input  wire                              engine_done,
     output reg                               busy,
@@ -29,6 +33,7 @@ module op_sequencer #(
 
     reg waiting;
     reg in_final;
+    reg skip_q;
     reg [2:0] phase;
 
     always @(posedge clk) begin
@@ -40,10 +45,12 @@ module op_sequencer #(
             layer_index <= 0;
             waiting <= 1'b0;
             in_final <= 1'b0;
+            skip_q <= 1'b0;
             phase <= 0;
         end else begin
             done <= 1'b0;
             if (start && !busy) begin
+                skip_q <= skip_head;
                 busy <= 1'b1;
                 op_valid <= 1'b1;
                 op_code <= OP_ATTN_NORM;
@@ -68,6 +75,9 @@ module op_sequencer #(
                             layer_index <= layer_index + 1'b1;
                             op_code <= OP_ATTN_NORM;
                             op_valid <= 1'b1;
+                        end else if (skip_q) begin
+                            busy <= 1'b0;
+                            done <= 1'b1;
                         end else begin
                             in_final <= 1'b1;
                             phase <= 0;

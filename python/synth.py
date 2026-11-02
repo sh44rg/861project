@@ -89,12 +89,29 @@ def main():
         for lanes in (1, 4, 8, 16, 32, 64):
             jobs.append(("matvec_stream", ["rtl/matvec_stream.sv"],
                          {"MAX_IN": 172, "MAX_OUT": 512, "LANES": lanes, "WEIGHT_AW": 20, "EXTERNAL_X": 1}))
+        # output rows per matvec cycle (G11): 64 lanes with 2 and 4 row slots
+        for rows in (2, 4):
+            jobs.append(("matvec_stream", ["rtl/matvec_stream.sv"],
+                         {"MAX_IN": 172, "MAX_OUT": 512, "LANES": 64, "WEIGHT_AW": 20, "EXTERNAL_X": 1,
+                          "ROWS": rows}))
+        # prompt batching (G12): 4 rows, TOKENS prompt tokens through the same weights
+        for tokens in (4, 8):
+            jobs.append(("matvec_stream", ["rtl/matvec_stream.sv"],
+                         {"MAX_IN": 172, "MAX_OUT": 512, "LANES": 64, "WEIGHT_AW": 20, "EXTERNAL_X": 1,
+                          "ROWS": 4, "TOKENS": tokens}))
         jobs.append(("rmsnorm_unit", ["rtl/rmsnorm_unit.sv"], {"DIM": 64, "EXTERNAL_X": 1}))
         for context in (16, 32, 64):
             jobs.append(("attention_unit", ["rtl/attention_unit.sv"],
                          {"HEAD_DIM": 8, "MAX_CONTEXT": context, "SCORE_DIVISOR": 32}))
         jobs.append(("argmax_unit", ["rtl/argmax_unit.sv"], {"INDEX_WIDTH": 16}))
+        jobs.append(("argmax_unit", ["rtl/argmax_unit.sv"], {"INDEX_WIDTH": 16, "WIDTH": 4}))
         jobs.append(("op_sequencer", ["rtl/op_sequencer.sv"], {"N_LAYERS": 5}))
+        # on-chip generation loop: the context-16 build used above, and the full 512-token context
+        for seq in (16, 512):
+            jobs.append(("generate_ctrl", ["rtl/generate_ctrl.sv"],
+                         {"SEQ": seq, "VOCAB": 512, "PROMPT_DEPTH": seq}))
+        jobs.append(("generate_ctrl", ["rtl/generate_ctrl.sv"],
+                     {"SEQ": 16, "VOCAB": 512, "PROMPT_DEPTH": 16, "BATCH": 8}))
         args.mac = []
     for config in args.mac:
         lanes, par = (int(v) for v in config.split("x"))

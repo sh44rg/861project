@@ -1,6 +1,7 @@
 `timescale 1ns/1ps
 
-// One-token Llama-style top level, sized for the fixed demo geometry.
+// Llama-style top level, sized for the fixed demo geometry. One forward pass per start
+// (BATCH > 1: up to BATCH consecutive tokens per start, see below).
 // One matvec_stream and one rmsnorm_unit are reused; RoPE is applied to Q/K as the matvec streams them out.
 // One attention_unit is instantiated per layer and KV head so each cache stays private.
 // op_sequencer supplies the layer operation list. The host presents one token
@@ -22,7 +23,19 @@ module transformer_top #(
     parameter integer SILU_SHIFT = 5,
     // RMSNorm elements normalised per cycle (must divide DIM; 1 = original)
     parameter integer RMS_OPC = 1,
-    // Weight bank for lane n is the file W_PREFIX + n + ".mem" (w.lane0.mem, ...).
+    // Output rows computed per matvec cycle. 1 = original. ROWS > 1 must be even and
+    // divide every output dimension (DIM, KV_DIM, HIDDEN, VOCAB); it needs the weight
+    // banks packed with the same ROWS (pack_transformer.py --rows).
+    parameter integer ROWS = 1,
+    // Prompt batching. BATCH > 1 lets one start carry up to BATCH consecutive tokens
+    // (batch_n of them) through every layer together: the matvec applies each weight
+    // to all BATCH operand vectors at once (BATCH x the multipliers and requantisers,
+    // no extra weight banks), while norm, attention and SiLU run once per token on the
+    // existing units, in order, so every token sees exactly the K/V of the tokens
+    // before it. Results are identical to feeding the tokens one by one. Needs ROWS > 1.
+    parameter integer BATCH = 1,
+    // Weight bank b is the file W_PREFIX + b + ".mem" (w.lane0.mem, ...). b = s * LANES + lane
+    // for row slot s; with ROWS = 1 that is just the lane.
     parameter W_PREFIX = "build/demo/top/w.lane",
     parameter MULT_FILE = "build/demo/top/multiplier.mem",
     parameter SHIFT_FILE = "build/demo/top/shift.mem",
@@ -35,7 +48,18 @@ module transformer_top #(
     input  wire               clk,
     input  wire               rst_n,
     input  wire               start,
-    input  wire [15:0]        token_id,
+    // token_id[t*16 +: 16] is the id of token t of the batch, at position `position` + t.
+    // batch_n (1..BATCH, sampled on start) is how many tokens this start carries. The
+    // head (final norm, classifier, argmax) works on the LAST token of the batch only:
+    // logit_* and next_token are its logits and argmax. A batch of several tokens is
+    // meant for prompt tokens, normally with skip_head = 1 except for the last chunk.
+    input  wire [BATCH*16-1:0] token_id,
+    input  wire [7:0]         batch_n,
+    // 1 (sampled on start): run the layers only. No final norm, classifier or
+    // argmax: no logits are streamed, next_token is left unchanged and
+    // token_valid stays low. The KV cache and position advance as usual. Use it
+    // for prompt tokens whose output is discarded.
+    input  wire               skip_head,
     output wire               busy,
     output reg                done,
     output reg [31:0]         cycle_count,
@@ -43,6 +67,8 @@ module transformer_top #(
     output reg                logit_valid,
     output reg [15:0]         logit_index,
     output reg signed [7:0]   logit_data,
+    // all ROWS logits of this cycle: logit_index + k is in bits [k*8 +: 8]; logit_data is [7:0]
+    output reg [ROWS*8-1:0]   logit_vec,
     output reg                token_valid,
     output reg [15:0]         next_token
 );
@@ -63,8 +89,13 @@ module transformer_top #(
     localparam integer BW_2 = DIM * CH_H;
     localparam integer BW_3 = HIDDEN * CH_D;
     localparam integer LAYER_BANK = BW_Q + BW_K + BW_V + BW_O + BW_1 + BW_2 + BW_3;
-    localparam integer BANK_DEPTH = N_LAYERS * LAYER_BANK + VOCAB * CH_D;
-    localparam integer WEIGHT_AW = (BANK_DEPTH <= 1) ? 1 : $clog2(BANK_DEPTH);
+    localparam integer BANK_DEPTH = N_LAYERS * LAYER_BANK + VOCAB * CH_D;   // rows * chunks words in all
+    // ROWS row slots read different rows in the same cycle, so each of the LANES * ROWS banks
+    // holds BANK_DEPTH / ROWS words and every bank uses the same word address.
+    localparam integer NB = LANES * ROWS;
+    localparam integer LAYER_BANK_R = LAYER_BANK / ROWS;
+    localparam integer BANK_DEPTH_R = BANK_DEPTH / ROWS;
+    localparam integer WEIGHT_AW = (BANK_DEPTH_R <= 1) ? 1 : $clog2(BANK_DEPTH_R);
 
     localparam integer LAYER_COEFF = DIM + KV_DIM + KV_DIM + DIM + HIDDEN + DIM + HIDDEN;
     localparam integer COEFF_DEPTH = N_LAYERS * LAYER_COEFF + VOCAB;
@@ -92,21 +123,24 @@ module transformer_top #(
     reg signed [15:0] rope_sin [0:SEQ*PAIRS-1];
     reg signed [15:0] silu_lut [0:255];
 
-    reg signed [7:0] x_buf [0:DIM-1];
-    reg signed [7:0] norm_buf [0:DIM-1];
-    reg signed [7:0] q_buf [0:DIM-1];
-    reg signed [7:0] k_buf [0:KV_DIM-1];
-    reg signed [7:0] v_buf [0:KV_DIM-1];
-    reg signed [7:0] attn_buf [0:DIM-1];
-    reg signed [7:0] proj_buf [0:DIM-1];
-    reg signed [7:0] gate_buf [0:HIDDEN-1];
-    reg signed [7:0] up_buf [0:HIDDEN-1];
-    reg signed [7:0] hidden_buf [0:HIDDEN-1];
+    // Activation buffers, token t at offset t * length (token 0 first, as with BATCH = 1).
+    reg signed [7:0] x_buf [0:BATCH*DIM-1];
+    reg signed [7:0] norm_buf [0:BATCH*DIM-1];
+    reg signed [7:0] q_buf [0:BATCH*DIM-1];
+    reg signed [7:0] k_buf [0:BATCH*KV_DIM-1];
+    reg signed [7:0] v_buf [0:BATCH*KV_DIM-1];
+    reg signed [7:0] attn_buf [0:BATCH*DIM-1];
+    reg signed [7:0] proj_buf [0:BATCH*DIM-1];
+    reg signed [7:0] gate_buf [0:BATCH*HIDDEN-1];
+    reg signed [7:0] up_buf [0:BATCH*HIDDEN-1];
+    reg signed [7:0] hidden_buf [0:BATCH*HIDDEN-1];
 
     reg [4:0] state;
     reg [2:0] work;
     reg [2:0] phase;
-    reg [15:0] token_q;
+    reg [15:0] tok_q [0:BATCH-1];
+    reg [7:0] bn_q;                  // tokens in this batch
+    reg skip_q;
     reg [WEIGHT_AW-1:0] base_w;
     reg [15:0] base_c, cfg_in, cfg_out;
     reg is_class, do_argmax;
@@ -115,6 +149,9 @@ module transformer_top #(
     reg [7:0] latched_layer;
     integer elem;
     integer kv_i, q_local, attn_phase;
+    integer tok_i;                   // token being handled by the per-token ops (norm, attention, SiLU)
+    // tok_i as an index: a constant 0 when there is a single token, so BATCH = 1 adds no logic
+    wire [15:0] tsel = (BATCH > 1) ? tok_i[15:0] : 16'd0;
 
     reg seq_start, op_ready, engine_done;
     wire seq_busy, seq_done, op_valid;
@@ -133,27 +170,38 @@ module transformer_top #(
     reg [$clog2(HIDDEN)-1:0] mv_x_addr;
     reg signed [7:0] mv_x_data;
     wire [LANES*16-1:0] mv_x_rd_idx;
-    wire [LANES*8-1:0] mv_x_rd_data;
-    wire [LANES*WEIGHT_AW-1:0] w_addr;
-    wire [LANES*8-1:0] w_data;
-    wire [DIM*8-1:0] x_buf_packed;
+    wire [BATCH*LANES*8-1:0] mv_x_rd_data;
+    wire [NB*WEIGHT_AW-1:0] w_addr;
+    wire [NB*8-1:0] w_data;
+    // RMSNorm input: the residual of token tok_i (the last token of the batch for the final norm)
+    wire [BATCH*DIM*8-1:0] x_all_packed;
     genvar xp;
     generate
-        for (xp = 0; xp < DIM; xp = xp + 1) begin : pack_x
-            assign x_buf_packed[xp*8 +: 8] = x_buf[xp];
+        for (xp = 0; xp < BATCH * DIM; xp = xp + 1) begin : pack_x
+            assign x_all_packed[xp*8 +: 8] = x_buf[xp];
         end
     endgenerate
-    wire [15:0] coeff_addr;
+    wire [15:0] rms_in_tok = (BATCH == 1) ? 16'd0 : (latched_op == OP_FINAL) ? (bn_q - 8'd1) : tsel;
+    wire [15:0] rms_out_tok = (latched_op == OP_FINAL) ? 16'd0 : tsel;   // final norm lands in slot 0
+    wire [DIM*8-1:0] x_buf_packed = x_all_packed[rms_in_tok*DIM*8 +: DIM*8];
+    wire [ROWS*16-1:0] coeff_addr;
+    wire [ROWS*32-1:0] coeff_mult_bus;
+    wire [ROWS*8-1:0] coeff_shift_bus;
     wire mv_busy, mv_done, mv_out_valid;
-    wire [$clog2(MAX_MV_OUT)-1:0] mv_out_index;
+    wire [$clog2(MAX_MV_OUT)-1:0] mv_out_index;     // first row of the group
     wire signed [7:0] mv_out_data;
+    wire [BATCH*ROWS*8-1:0] mv_out_vec;             // token t, row mv_out_index + k in bits [(t*ROWS + k)*8 +: 8]
+    wire [ROWS*8-1:0] mv_out_vec0 = mv_out_vec[ROWS*8-1:0];     // token 0: the head and logits use it
+    integer tk;
+    integer rj;
 
 
     reg attn_q_we, attn_kv_we, attn_start;
     reg [$clog2(HEAD_DIM)-1:0] attn_index;
     reg [N_KV_HEADS-1:0] attn_done_seen;
     integer aj;
-    wire [$clog2(SEQ+1)-1:0] context_len = position + 1'b1;
+    wire [$clog2(SEQ+1)-1:0] context_len = position + tsel + 1'b1;
+    wire [$clog2(SEQ)-1:0] kv_pos = position + tsel;
     localparam integer N_ATTN = N_LAYERS * N_KV_HEADS;
     wire [N_ATTN-1:0] a_done, a_out_valid;
     wire [$clog2(HEAD_DIM)-1:0] a_out_index [0:N_ATTN-1];
@@ -272,6 +320,26 @@ module transformer_top #(
     wire signed [7:0] rot_even = rope_sat(r_even * rc - r_odd * rs);
     wire signed [7:0] rot_odd  = rope_sat(r_even * rs + r_odd * rc);
 
+    // ROWS >= 2 (even): a group holds whole (even, odd) pairs, so they are rotated together,
+    // with the same formula as above. rot_vec[k*8 +: 8] is the rotated element of group row k.
+    // With BATCH > 1 token t sits at position `position` + t, so it has its own cos / sin.
+    wire [BATCH*ROWS*8-1:0] rot_vec;
+    genvar rp;
+    generate
+        for (rp = 0; rp < BATCH * (ROWS / 2); rp = rp + 1) begin : rope_pairs
+            localparam integer RT = rp / (ROWS / 2);           // token
+            localparam integer RK = rp % (ROWS / 2);           // pair within the group
+            wire [15:0] row_even = mv_out_index + 2 * RK;
+            wire [$clog2(PAIRS)-1:0] pair_idx = (row_even % HEAD_DIM) >> 1;
+            wire signed [31:0] cj = rope_cos[(position + RT) * PAIRS + pair_idx];
+            wire signed [31:0] sj = rope_sin[(position + RT) * PAIRS + pair_idx];
+            wire signed [31:0] ev = $signed(mv_out_vec[(RT*ROWS + 2*RK)*8 +: 8]);
+            wire signed [31:0] od = $signed(mv_out_vec[(RT*ROWS + 2*RK + 1)*8 +: 8]);
+            assign rot_vec[(RT*ROWS + 2*RK)*8 +: 8]   = rope_sat(ev * cj - od * sj);
+            assign rot_vec[(RT*ROWS + 2*RK + 1)*8 +: 8] = rope_sat(ev * sj + od * cj);
+        end
+    endgenerate
+
     function automatic signed [7:0] clip_add;
         input signed [7:0] a;
         input signed [7:0] b;
@@ -292,6 +360,9 @@ module transformer_top #(
             DIM % N_HEADS != 0 || N_HEADS % N_KV_HEADS != 0 ||
             HEAD_DIM < 2 || HEAD_DIM % 2 != 0 ||
             RMS_OPC < 1 || DIM % RMS_OPC != 0 ||
+            BATCH < 1 || BATCH > 255 || (BATCH > 1 && ROWS < 2) ||
+            ROWS < 1 || (ROWS > 1 && ROWS % 2 != 0) || DIM % ROWS != 0 || KV_DIM % ROWS != 0 ||
+            HIDDEN % ROWS != 0 || VOCAB % ROWS != 0 ||
             NORM_SCALE < 1 || SCORE_DIV < 1 || SILU_SHIFT < 1 || SILU_SHIFT > 20)
             $fatal(1, "transformer_top geometry is not supported");
         $readmemh(MULT_FILE, mult_mem);
@@ -306,25 +377,34 @@ module transformer_top #(
     // directly (the buffers are not written while the matvec runs).
     genvar xi;
     generate
-        for (xi = 0; xi < LANES; xi = xi + 1) begin : x_read
-            wire [15:0] idx = mv_x_rd_idx[xi*16 +: 16];
-            assign mv_x_rd_data[xi*8 +: 8] = (src == SRC_ATTN) ? attn_buf[idx] :
-                                             (src == SRC_HID)  ? hidden_buf[idx] :
-                                                                 norm_buf[idx];
+        for (xi = 0; xi < BATCH * LANES; xi = xi + 1) begin : x_read
+            wire [15:0] idx = mv_x_rd_idx[(xi % LANES)*16 +: 16];
+            localparam integer XT = xi / LANES;
+            assign mv_x_rd_data[xi*8 +: 8] = (src == SRC_ATTN) ? attn_buf[XT*DIM + idx] :
+                                             (src == SRC_HID)  ? hidden_buf[XT*HIDDEN + idx] :
+                                                                 norm_buf[XT*DIM + idx];
         end
     endgenerate
 
     genvar wi;
     generate
-        for (wi = 0; wi < LANES; wi = wi + 1) begin : weight_lane
-            reg signed [7:0] bank [0:BANK_DEPTH-1];
+        for (wi = 0; wi < NB; wi = wi + 1) begin : weight_lane
+            reg signed [7:0] bank [0:BANK_DEPTH_R-1];
             initial $readmemh($sformatf("%s%0d.mem", W_PREFIX, wi), bank);
             assign w_data[wi*8 +: 8] = bank[w_addr[wi*WEIGHT_AW +: WEIGHT_AW]];
         end
     endgenerate
 
+    genvar ci;
+    generate
+        for (ci = 0; ci < ROWS; ci = ci + 1) begin : coeff_rd
+            assign coeff_mult_bus[ci*32 +: 32] = mult_mem[coeff_addr[ci*16 +: 16]];
+            assign coeff_shift_bus[ci*8 +: 8] = shift_mem[coeff_addr[ci*16 +: 16]];
+        end
+    endgenerate
+
     op_sequencer #(.N_LAYERS(N_LAYERS)) sequencer (
-        .clk(clk), .rst_n(rst_n), .start(seq_start),
+        .clk(clk), .rst_n(rst_n), .start(seq_start), .skip_head(skip_q),
         .op_ready(op_ready), .engine_done(engine_done),
         .busy(seq_busy), .done(seq_done), .op_valid(op_valid),
         .op_code(op_code), .layer_index(layer_index)
@@ -338,7 +418,7 @@ module transformer_top #(
     );
 
     matvec_stream #(.MAX_IN(HIDDEN), .MAX_OUT(MAX_MV_OUT),
-                    .LANES(LANES), .WEIGHT_AW(WEIGHT_AW), .EXTERNAL_X(1)) matvec (
+                    .LANES(LANES), .WEIGHT_AW(WEIGHT_AW), .EXTERNAL_X(1), .ROWS(ROWS), .TOKENS(BATCH)) matvec (
         .clk(clk), .rst_n(rst_n), .start(mv_start),
         .cfg_in_dim(cfg_in), .cfg_out_dim(cfg_out),
         .base_w(base_w), .base_coeff(base_c),
@@ -346,10 +426,11 @@ module transformer_top #(
         .x_rd_idx(mv_x_rd_idx), .x_rd_data(mv_x_rd_data),
         .w_addr(w_addr), .w_data(w_data),
         .coeff_addr(coeff_addr),
-        .coeff_mult(mult_mem[coeff_addr]),
-        .coeff_shift(shift_mem[coeff_addr]),
+        .coeff_mult(coeff_mult_bus),
+        .coeff_shift(coeff_shift_bus),
         .busy(mv_busy), .done(mv_done),
-        .out_valid(mv_out_valid), .out_index(mv_out_index), .out_data(mv_out_data)
+        .out_valid(mv_out_valid), .out_index(mv_out_index), .out_data(mv_out_data),
+        .out_vec(mv_out_vec)
     );
 
 
@@ -362,11 +443,11 @@ module transformer_top #(
             ) u (
                 .clk(clk), .rst_n(rst_n),
                 .q_we(attn_q_we && layer_index == ai / N_KV_HEADS), .q_index(attn_index),
-                .q_data(q_buf[((ai % N_KV_HEADS) * Q_PER_KV + q_local) * HEAD_DIM + attn_index]),
+                .q_data(q_buf[tsel * DIM + ((ai % N_KV_HEADS) * Q_PER_KV + q_local) * HEAD_DIM + attn_index]),
                 .kv_we(attn_kv_we && layer_index == ai / N_KV_HEADS),
-                .kv_position(position[$clog2(SEQ)-1:0]), .kv_index(attn_index),
-                .k_data(k_buf[(ai % N_KV_HEADS) * HEAD_DIM + attn_index]),
-                .v_data(v_buf[(ai % N_KV_HEADS) * HEAD_DIM + attn_index]),
+                .kv_position(kv_pos), .kv_index(attn_index),
+                .k_data(k_buf[tsel * KV_DIM + (ai % N_KV_HEADS) * HEAD_DIM + attn_index]),
+                .v_data(v_buf[tsel * KV_DIM + (ai % N_KV_HEADS) * HEAD_DIM + attn_index]),
                 .start(attn_start && layer_index == ai / N_KV_HEADS), .context_len(context_len),
                 .busy(), .done(a_done[ai]),
                 .out_valid(a_out_valid[ai]), .out_index(a_out_index[ai]), .out_data(a_out_data[ai])
@@ -374,10 +455,10 @@ module transformer_top #(
         end
     endgenerate
 
-    argmax_unit #(.INDEX_WIDTH(16)) argmax (
+    argmax_unit #(.INDEX_WIDTH(16), .WIDTH(ROWS)) argmax (
         .clk(clk), .rst_n(rst_n), .start(arg_start),
-        .in_valid(arg_feed), .in_index(arg_index), .in_data(mv_out_data),
-        .in_last(arg_feed && arg_index == VOCAB - 1),
+        .in_valid(arg_feed), .in_index(arg_index), .in_data(mv_out_vec0),
+        .in_last(arg_feed && arg_index == VOCAB - ROWS),
         .result_valid(arg_result_valid), .result_index(arg_result_index),
         .result_value(arg_unused)
     );
@@ -391,8 +472,12 @@ module transformer_top #(
             logit_valid <= 1'b0;
             logit_index <= 0;
             logit_data <= 0;
+            logit_vec <= 0;
             cycle_count <= 0;
             position <= 0;
+            skip_q <= 1'b0;
+            bn_q <= 8'd1;
+            tok_i <= 0;
             seq_start <= 1'b0;
             op_ready <= 1'b0;
             engine_done <= 1'b0;
@@ -428,27 +513,45 @@ module transformer_top #(
 
             if (rms_out_valid)
                 for (aj = 0; aj < RMS_OPC; aj = aj + 1)
-                    norm_buf[rms_out_index + aj] <= rms_out_vec[aj*8 +: 8];
+                    norm_buf[rms_out_tok * DIM + rms_out_index + aj] <= rms_out_vec[aj*8 +: 8];
             if (mv_out_valid) begin
                 case (dst)
                     // Q and K are rotated as they stream out: the even element is
                     // stored raw, and the odd element completes the pair.
-                    DST_Q: if (mv_out_index[0]) begin
+                    // ROWS > 1: the whole group arrives at once, pairs already complete
+                    DST_Q: if (ROWS > 1) begin
+                        for (tk = 0; tk < BATCH; tk = tk + 1)
+                            for (rj = 0; rj < ROWS; rj = rj + 1)
+                                q_buf[tk * DIM + mv_out_index + rj] <= rot_vec[(tk*ROWS + rj)*8 +: 8];
+                    end else if (mv_out_index[0]) begin
                         q_buf[mv_out_index - 1] <= rot_even;
                         q_buf[mv_out_index] <= rot_odd;
                     end else q_buf[mv_out_index] <= mv_out_data;
-                    DST_K: if (mv_out_index[0]) begin
+                    DST_K: if (ROWS > 1) begin
+                        for (tk = 0; tk < BATCH; tk = tk + 1)
+                            for (rj = 0; rj < ROWS; rj = rj + 1)
+                                k_buf[tk * KV_DIM + mv_out_index + rj] <= rot_vec[(tk*ROWS + rj)*8 +: 8];
+                    end else if (mv_out_index[0]) begin
                         k_buf[mv_out_index - 1] <= rot_even;
                         k_buf[mv_out_index] <= rot_odd;
                     end else k_buf[mv_out_index] <= mv_out_data;
-                    DST_V: v_buf[mv_out_index] <= mv_out_data;
-                    DST_PROJ: proj_buf[mv_out_index] <= mv_out_data;
-                    DST_GATE: gate_buf[mv_out_index] <= mv_out_data;
-                    DST_UP: up_buf[mv_out_index] <= mv_out_data;
+                    DST_V: for (tk = 0; tk < BATCH; tk = tk + 1)
+                        for (rj = 0; rj < ROWS; rj = rj + 1)
+                            v_buf[tk * KV_DIM + mv_out_index + rj] <= mv_out_vec[(tk*ROWS + rj)*8 +: 8];
+                    DST_PROJ: for (tk = 0; tk < BATCH; tk = tk + 1)
+                        for (rj = 0; rj < ROWS; rj = rj + 1)
+                            proj_buf[tk * DIM + mv_out_index + rj] <= mv_out_vec[(tk*ROWS + rj)*8 +: 8];
+                    DST_GATE: for (tk = 0; tk < BATCH; tk = tk + 1)
+                        for (rj = 0; rj < ROWS; rj = rj + 1)
+                            gate_buf[tk * HIDDEN + mv_out_index + rj] <= mv_out_vec[(tk*ROWS + rj)*8 +: 8];
+                    DST_UP: for (tk = 0; tk < BATCH; tk = tk + 1)
+                        for (rj = 0; rj < ROWS; rj = rj + 1)
+                            up_buf[tk * HIDDEN + mv_out_index + rj] <= mv_out_vec[(tk*ROWS + rj)*8 +: 8];
                     DST_LOGIT: begin
                         logit_valid <= 1'b1;
                         logit_index <= arg_index;
                         logit_data <= mv_out_data;
+                        logit_vec <= mv_out_vec0;
                     end
                     default: begin
                     end
@@ -456,18 +559,27 @@ module transformer_top #(
             end
             for (aj = 0; aj < N_KV_HEADS; aj = aj + 1)
                 if (a_out_valid[layer_index * N_KV_HEADS + aj])
-                    attn_buf[(aj * Q_PER_KV + q_local) * HEAD_DIM + a_out_index[layer_index * N_KV_HEADS + aj]]
+                    attn_buf[tsel * DIM + (aj * Q_PER_KV + q_local) * HEAD_DIM + a_out_index[layer_index * N_KV_HEADS + aj]]
                         <= a_out_data[layer_index * N_KV_HEADS + aj];
 
             case (state)
                 S_IDLE: if (start) begin
-                    token_q <= token_id;
+`ifndef SYNTHESIS
+                    if (batch_n == 0 || batch_n > BATCH)
+                        $fatal(1, "batch_n %0d outside 1..%0d", batch_n, BATCH);
+`endif
+                    for (tk = 0; tk < BATCH; tk = tk + 1)
+                        tok_q[tk] <= token_id[tk*16 +: 16];
+                    bn_q <= batch_n;
+                    skip_q <= skip_head;
                     cycle_count <= 0;
                     state <= S_EMBED;
                 end
                 S_EMBED: begin
-                    for (i = 0; i < DIM; i = i + 1)
-                        x_buf[i] <= embedding[token_q * DIM + i];
+                    for (tk = 0; tk < BATCH; tk = tk + 1)
+                        if (tk < bn_q)
+                            for (i = 0; i < DIM; i = i + 1)
+                                x_buf[tk * DIM + i] <= embedding[tok_q[tk] * DIM + i];
                     state <= S_SEQ;
                 end
                 S_SEQ: begin
@@ -476,9 +588,9 @@ module transformer_top #(
                 end
                 S_WAIT: begin
                     if (seq_done) begin
-                        token_valid <= 1'b1;
+                        token_valid <= ~skip_q;
                         done <= 1'b1;
-                        position <= position + 8'd1;
+                        position <= position + bn_q;
                         state <= S_HOLD;
                     end else if (op_valid) begin
                         op_ready <= 1'b1;
@@ -490,6 +602,7 @@ module transformer_top #(
                 S_ARM: begin
                     phase <= 0;
                     elem <= 0;
+                    tok_i <= 0;
                     kv_i <= 0;
                     q_local <= 0;
                     attn_phase <= 0;
@@ -549,17 +662,24 @@ module transformer_top #(
                     rms_start <= 1'b1;
                     state <= S_RMS_RUN;
                 end
-                S_RMS_RUN: if (rms_done)
-                    state <= S_PULSE;
+                // one run per token of the batch (the final norm only for its last token)
+                S_RMS_RUN: if (rms_done) begin
+                    if (latched_op == OP_FINAL || tok_i + 1 >= bn_q)
+                        state <= S_PULSE;
+                    else begin
+                        tok_i <= tok_i + 1;
+                        state <= S_RMS_LOAD;
+                    end
+                end
                 S_MV_LOAD: begin
                     if (elem == 0) begin
                         if (is_class) begin
-                            base_w <= N_LAYERS * LAYER_BANK;
+                            base_w <= N_LAYERS * LAYER_BANK_R;
                             base_c <= N_LAYERS * LAYER_COEFF;
                             cfg_in <= DIM;
                             cfg_out <= VOCAB;
                         end else begin
-                            base_w <= latched_layer * LAYER_BANK + bank_off(mat_id);
+                            base_w <= latched_layer * LAYER_BANK_R + bank_off(mat_id) / ROWS;
                             base_c <= latched_layer * LAYER_COEFF + coeff_off(mat_id);
                             cfg_in <= mat_in_dim(mat_id);
                             cfg_out <= mat_out_dim(mat_id);
@@ -638,6 +758,12 @@ module transformer_top #(
                                     q_local <= q_local + 1;
                                     elem <= 0;
                                     attn_phase <= 2;
+                                end else if (tok_i + 1 < bn_q) begin
+                                    // next token of the batch: its K/V, then its queries
+                                    tok_i <= tok_i + 1;
+                                    q_local <= 0;
+                                    elem <= 0;
+                                    attn_phase <= 0;
                                 end else begin
                                     state <= S_PULSE;
                                 end
@@ -647,11 +773,14 @@ module transformer_top #(
                 end
                 S_SILU: begin
                     for (i = 0; i < HIDDEN; i = i + 1)
-                        hidden_buf[i] <= silu_apply(up_buf[i], gate_buf[i]);
-                    state <= S_PULSE;
+                        hidden_buf[tsel * HIDDEN + i] <= silu_apply(up_buf[tsel * HIDDEN + i], gate_buf[tsel * HIDDEN + i]);
+                    if (tok_i + 1 < bn_q)
+                        tok_i <= tok_i + 1;
+                    else
+                        state <= S_PULSE;
                 end
                 S_ADD: begin
-                    for (i = 0; i < DIM; i = i + 1)
+                    for (i = 0; i < BATCH * DIM; i = i + 1)
                         x_buf[i] <= clip_add(x_buf[i], proj_buf[i]);
                     state <= S_PULSE;
                 end

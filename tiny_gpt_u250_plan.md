@@ -148,6 +148,8 @@ Verify bottom-up: each module against Python vectors, then one layer, then the w
 
 **Input path:** Python tokenizes the prompt into `prompt_tokens.mem`; the testbench streams it into the design's AXI-Stream-style token port (valid/ready), then pulses `start` with `prompt_len` and `max_new_tokens` set.
 
+> **Status (implemented as `rtl/generate_ctrl.sv` + `rtl/transformer_generate_top.sv`):** the prompt buffer is loaded through a plain write port (`prompt_we` / `prompt_addr` / `prompt_data`, which maps onto an AXI-Lite register window) rather than a valid/ready stream. `prompt_len`, `max_new_tokens`, `eos_enable` and `eos_token` are sampled on the single `start` pulse; the controller runs the whole prompt-then-generate loop on chip, restarts the core for every request, and returns the generated token ids as a stream and from an output buffer. `transformer_top` itself is unchanged and still takes one token per `start`. See `docs/EFFICIENCY_GAINS.md` (G9). `skip_prompt_logits` (G10) additionally lets prompt passes skip the final norm / classifier / argmax. G11 computes `ROWS` (2 or 4) output rows per matvec cycle from re-banked weights (output-channel parallelism): 1,985 cycles/token at 64 lanes x 4 rows. G12 adds prompt batching (plan item 10, "prefill as matmul"): up to `BATCH` prompt tokens share each weight read, for 33% fewer cycles on a 40-token prompt request.
+
 ---
 
 ## Phase 5: Integration and SLR mapping

@@ -16,7 +16,7 @@ able to answer any question below; marks are per student.
 | 7 | Optimisations | C | Ablation chart (docs/figures/ablation.png): 1x → 14x → 411x → 810x → 1,014x on AlexNet |
 | 8 | Design space | C | Sweep chart (docs/figures/sweep.png); utilisation stays above 93% on AlexNet up to 4,096 multipliers |
 | 9 | Verification | C | Every layer checked; 600/600 images, 200/200 random layers, second simulator, cycle model exact |
-| 10 | Resources | C | Per-module synthesis table and full-design extrapolation as % of one SLR (Vivado numbers) |
+| 10 | Resources | C | Per-module Yosys table and full-design extrapolation as % of one SLR; Vivado results for the reduced L=8, P=1 profiles (LUTRAM, routed MLP at 8 ns) |
 | 11 | Limitations / next | A | Feature-buffer layout (HWC wide words), Tiny GPT (second workload: calibration, 72,602 -> 5,099 cycles/token, on-chip token loop for +5 cycles/token, 4-row matvec: 1,985 cycles/token, prompt batching), INT8 DSP packing (-44% DSP) |
 | 12 | Live demo | all | `python3 python/demo.py --model alexnet --index <instructor's choice>` |
 
@@ -61,7 +61,9 @@ fill 114 URAM (36% of one SLR's URAM).
 
 **What is not finished?** The feature buffers are multi-ported in the
 behavioural model; a physical build needs a banked or channel-last wide-word
-buffer. Vivado timing will replace the assumed 200 MHz.
+buffer. Latency figures assume 200 MHz; the routed MLP (L=8, P=1, virtual I/O) met
+timing at 8 ns (125 MHz) but not at 6 ns or 4 ns, the default 32x32 array has no Vivado
+run, and GPT synthesis did not finish.
 
 **Which ideas are yours?** Shared activation reads across output channels,
 the flattened channel x kernel reduction, the precomputed tap table, and the

@@ -68,13 +68,13 @@ the pipeline only drains at the end of a layer (9 cycles per layer in total).
 
 **D7. A 32 x 32 array, sized for one SLR of the Alveo U250.** One SLR has
 2,877 DSP48E2, 500 BRAM36 and 320 URAM. We fixed the budget at 1,024
-multipliers (about 37% of an SLR's DSPs once the requantisers are counted,
-leaving room for the memory logic) and then chose the split between L
+multipliers (about 23% of an SLR's DSPs with INT8 DSP packing, once the
+requantisers and fused pool are counted, leaving room for the memory logic) and then chose the split between L
 (reduction lanes) and P (output channels) from the sweep: on AlexNet, 32 x 32
 takes 88,206 cycles and 64 x 16 takes 90,126, so 32 x 32 is slightly faster
 **and** needs half the activation-buffer read ports. The engine itself costs
-more at 32 x 32 (Yosys: 64K vs 55K LUT, 1,152 vs 1,088 DSP, because there are
-32 requantisers instead of 16), but read ports are the expensive resource: with
+more at 32 x 32 (Yosys, RESULTS.md: 101,831 vs 100,320 LUT, 640 vs 576 DSP,
+because there are 32 requantisers instead of 16), but read ports are the expensive resource: with
 one BRAM copy per read lane, the two feature buffers need 256 BRAM36 at L=32
 and 512 at L=64, which no longer fits one SLR. Weights go to URAM,
 the tap table and coefficients to BRAM. Staying inside one SLR avoids
@@ -122,7 +122,7 @@ requantiser than the 64-bit version.
   the PyTorch integer model when the layer finishes, then checks the argmax.
 * `python/regress.py` runs hundreds of random test images per model and
   hundreds of random single-layer shapes (kernel 1-11, stride 1-3, padding
-  0-2, four pool shapes) across five array configurations.
+  0-2, four pool shapes) across six array configurations.
 * `tests/test_accel.py` checks the PyTorch golden model against an
   independent loop-level reference, the requantiser against the scalar
   definition, and the tap-table/weight-row layout.
@@ -139,14 +139,18 @@ requantiser than the 64-bit version.
   pixel, so one BRAM read feeds all lanes. The HWC layout is the next step:
   the tap table already allows any address pattern, so it is mostly a
   compiler change plus a wide-word buffer.
-* Resource numbers in RESULTS.md are Yosys estimates. The Vivado numbers and
-  the achievable clock come from `scripts/vivado_synth.tcl` on the lab
-  machine; throughput figures assume 200 MHz until then.
+* Resource numbers in RESULTS.md are Yosys estimates, and its throughput figures
+  assume 200 MHz. No Vivado run covers the default 32 x 32 array. The Vivado runs
+  in `reports/vivado_2026-11-02/` use reduced profiles (L=8, P=1 and L=16, P=1)
+  with virtual I/O: replicated feature memories map to LUTRAM (222,023 LUT for
+  AlexNet at L=8, P=1), and the routed MLP met timing at 8 ns but not at 6 ns or
+  4 ns, so 200 MHz is not demonstrated.
 * The Tiny GPT RTL is verified on TinyStories-260K only. stories15M runs
   through the calibration/export/integer-reference flow (perplexity 6.5 vs
   FP32 2.6) but not in RTL. The attention unit keeps K/V in registers, so it does
   not scale to a 512-token context without moving the caches to BRAM/URAM.
-  No Vivado run exists for any GPT module (Yosys estimates only).
+  No Vivado run has completed for any GPT module (two synthesis attempts stopped
+  before producing reports; the resource figures are Yosys estimates).
 
 ## Tiny GPT: decisions and optimisations
 

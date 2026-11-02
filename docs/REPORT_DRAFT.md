@@ -1,9 +1,7 @@
 # A generic INT8 CNN accelerator for the Alveo U250
 
 *COL-8085 project report (draft for the group to edit; target: 5 pages).*
-*Numbers are from docs/RESULTS.md. Replace the Yosys resource figures with the
-Vivado ones from `scripts/vivado_synth.tcl` before submitting, and add the
-Vivado clock frequency.*
+*Numbers are from docs/RESULTS.md and reports/vivado_2026-11-02/.*
 
 ## 1. Models and datasets
 
@@ -106,8 +104,8 @@ are bit-exact, and 40 images were cross-checked in a second simulator (Icarus
 Verilog). The cycle model `sum(ceil(OC/P) * H_out * W_out * ceil(C*k^2/L) + 9)`
 matches simulation exactly in every configuration.
 
-**Performance** (default 32x32 array; latency assumes 200 MHz until the Vivado
-timing report replaces it):
+**Performance** (default 32x32 array; latency at an assumed 200 MHz, not
+shown by any Vivado run; see the Vivado table below):
 
 | Model | Cycles / image | Latency | Images / s | Speed-up vs scalar |
 |---|---:|---:|---:|---:|
@@ -115,23 +113,37 @@ timing report replaces it):
 | LeNet-5 | 1,396 | 7.0 us | 143 K | 303x |
 | AlexNet | 88,206 | 441 us | 2,267 | 1,014x |
 
-**Resources** (Yosys 0.66 per-module synthesis, UltraScale+; Vivado numbers still to be added):
+**Resources** (Yosys per-module synthesis, UltraScale+, with INT8 DSP packing):
 
 | Module | LUT | FF | DSP |
 |---|---:|---:|---:|
-| mac_engine 32x32 | 97,444 | 13,929 | 1,152 |
+| mac_engine 32x32 | 101,831 | 13,929 | 640 |
 | pool_fuse P=32 | 5,681 | 0 | 26 |
 | requant_relu (one of 32, inside mac_engine) | 777 | 0 | 4 |
 
-Extrapolated full design (AlexNet images, docs/RESULTS.md): about 103K LUT
-(31% of one SLR), 1,178 DSP (41%), 114 URAM for weights (36%), 47 BRAM36 for
+Extrapolated full design (AlexNet images, docs/RESULTS.md): about 107.5K LUT
+(32% of one SLR), 13.9K FF, 666 DSP (23%), 114 URAM for weights (36%), 47 BRAM36 for
 taps and coefficients (9%), plus feature buffers (256 BRAM36 if replicated per
 lane). Method: engine and fused-pool logic from synthesis; ROMs mapped by width
 and depth (URAM 72 b x 4096, BRAM36 72 b x 512); feature buffers by replication
 per read lane. **INT8 DSP packing** (O7, WP486; two output channels per DSP)
 cuts the 32x32 engine from 1,152 to 640 DSP48E2 for +7% LUT (Yosys 0.70,
-same-tool comparison, bit-exact), so the design would need about 22% of an
-SLR's DSPs.
+same-tool comparison, bit-exact).
+
+**Vivado (full core, XCU250-FIGD2104-2L-E, virtual I/O).** These runs use reduced
+profiles, not the 32x32 array above; the 32x32 array has no Vivado run.
+
+| Run | LUT (of which LUTRAM) | FF | RAMB36 / RAMB18 | DSP | WNS at target |
+|---|---:|---:|---:|---:|---:|
+| MLP L=8, P=1, synthesis | 4,846 (2,560) | 541 | 32 / 2 | 5 | -2.210 ns at 4 ns |
+| LeNet-5 L=8, P=1, synthesis | 17,971 (11,840) | 718 | 16 / 2 | 8 | -10.975 ns at 4 ns |
+| AlexNet L=8, P=1, synthesis | 222,023 (163,840) | 1,147 | 386 / 2 | 8 | -11.012 ns at 4 ns |
+| AlexNet L=16, P=1, synthesis | 442,589 (327,680) | 1,379 | 386 / 2 | 8 | -11.071 ns at 4 ns |
+| MLP L=8, P=1, routed | 4,750 (2,560) | 541 | 32 / 2 | 5 | +0.480 ns at 8 ns |
+
+Replicated feature memories map to LUTRAM rather than BRAM, which is why LUT counts
+grow with the feature-buffer size. The routed MLP failed timing at 6 ns (-0.171 ns) and
+4 ns (-1.439 ns).
 
 **Tiny GPT (second workload).** TinyStories-260K, bit-exact RTL over 24 forward
 passes; INT8 vs FP32: 90.0% top-1 agreement, perplexity 3.66 vs 3.45 (held-out
@@ -154,9 +166,11 @@ the core from 5,099 to 1,985 cycles/token, bit-exact, for +12.5K LUT and +213 DS
 * The feature buffers are multi-ported in the behavioural RTL. The next step
   is a channel-last (HWC) wide-word buffer, so one BRAM read delivers L
   channels of a pixel; the tap table already supports any address pattern.
-* Resource and clock numbers must be confirmed in Vivado.
-* * The Tiny GPT attention unit keeps K/V in registers (no BRAM/URAM mapping), and
-  stories15M is verified in the Python reference only.
+* The 32x32 resource and clock numbers are Yosys estimates and an assumed 200 MHz.
+  Vivado covers only the reduced profiles above, with virtual I/O and no board.
+* The Tiny GPT attention unit keeps K/V in registers (no BRAM/URAM mapping), and
+  stories15M is verified in the Python reference only. Two Vivado synthesis attempts
+  of the GPT stopped before producing reports.
 
 ## References
 

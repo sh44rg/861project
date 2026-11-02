@@ -30,7 +30,10 @@ Details and measurements: `docs/EFFICIENCY_GAINS.md` (entries G1-G8, C1-C2).
 - Updated README, DESIGN, VIVADO_DEMO, PRESENTATION, REPORT_DRAFT, `reports/validation_status.md`.
 - Submission zip bundles the GPT model (`mem_examples/gpt`); rebuild with `bash scripts/package.sh`.
 
+## Re-export
+- stories260K re-exported at 64 lanes (`make gpt-export`), so the zip's `mem_examples/gpt` reproduces 5,099 cycles/token; quality file now 89.97% / 3.6635 (was 89.78% / 3.6657).
+
 ## Not done / limits
-- No Vivado: all resource numbers are Yosys estimates, clock is assumed.
+- Vivado reports exist only for reduced CNN profiles with virtual I/O (`reports/vivado_2026-11-02/`); the default 32x32 array and the GPT have no completed Vivado run, so their resource numbers are Yosys estimates and their clock is assumed.
 - GPT attention keeps K/V in registers (does not scale to 512 context); stories15M not run in RTL.
 - Not attempted: Winograd, image-load overlap, GPT output-channel parallelism, timing closure.

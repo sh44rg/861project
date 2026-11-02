@@ -79,6 +79,9 @@ make test          # unit tests, every model, 40 random layer shapes, transforme
 make demo MODEL=alexnet INDEX=1234
 ```
 
+`make test` writes small runs (8 images, 40 layers) over `results/regress_*.json`; `make regress regress-random`
+regenerates the 200-image evidence.
+
 The trained models are checked in under `models/`; `make train` retrains them.
 
 The compiler validates layer shapes, integer coefficient ranges, accumulator
@@ -103,7 +106,7 @@ PyTorch), and compares the last two layers side by side.
 
 ```sh
 make regress          # 200 random test images per model, every layer checked
-make regress-random   # 200 random layer shapes across 5 array configurations
+make regress-random   # 200 random layer shapes across 6 array configurations
 make sweep            # ablation and L x P sweep (LeNet-5, AlexNet)
 make synth            # per-module Yosys synthesis for UltraScale+
 make results          # all of the above, then docs/RESULTS.md and docs/figures/

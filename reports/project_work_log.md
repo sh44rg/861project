@@ -280,9 +280,10 @@ recorded.
 
 The strongest completed evidence is (a) INT8 export size and full-test CNN
 accuracy, (b) bit-exact CNN behavioral cycles and the L/P trade-off, (c) MLP
-and LeNet post-synthesis simulation and SAIF-based power estimates, and (d)
-one-token Transformer cycle/reference checks. The main unfinished items are
-feature-map BRAM inference, AlexNet post-synthesis power, Transformer synthesis
-and quality evaluation, lower-bit/sparse hardware realization, and physical
-U250 validation. The prioritized validation list is in
+and LeNet post-synthesis simulation and SAIF-based power estimates, (d)
+multi-token Transformer checks with every INT8 logit exact (through position
+128), and (e) Transformer quality on 6,400 held-out tokens (89.97% top-1
+agreement, perplexity 3.66 vs 3.45 FP32). The main unfinished items are
+feature-map BRAM inference, AlexNet post-synthesis power, Transformer Vivado
+synthesis, lower-bit/sparse hardware realization, and physical U250 validation. The prioritized validation list is in
 [`validation_status.md`](validation_status.md).

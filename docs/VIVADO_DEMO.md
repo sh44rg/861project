@@ -13,6 +13,9 @@ make data                                     # MNIST + CIFAR-10 into data/ (nee
 make test                                     # Python tests, unit benches, 3 models, 40 random layers
 ```
 
+`make test` overwrites `results/regress_*.json` with these small runs; restore them with
+`git checkout -- results/regress_*.json` or `make regress regress-random`.
+
 Copy `data/` onto a USB stick as well, in case the lab has no internet.
 
 Rehearse with 20+ random indices per model, including a misclassified one

@@ -80,10 +80,20 @@ hint has been added for a follow-up synthesis check; its impact is not included
 here. AlexNet full-core synthesis also completed. Its 222,023 LUTs include
 163,840 LUTRAMs for replicated feature maps; it uses 386 RAMB36 and 8 DSPs.
 WNS is -11.012 ns at 250 MHz. The post-synthesis simulation was stopped after
-2 minutes 43 seconds without completing the 3,072-byte inference, so there is
-no AlexNet post-synthesis PASS marker or SAIF power result. The behavioral
-wrapper did pass for 3,072 bytes and class 3. The area/timing report comes from
-the synthesized checkpoint and is still an unplaced estimate.
+2 minutes 43 seconds without completing the 3,072-byte inference. A later
+`L=16, P=1` run also passed behavioral inference and synthesized with 442,589
+LUTs (327,680 LUTRAM), 1,379 FFs, 386 RAMB36, 2 RAMB18, and 8 DSPs; synthesis
+WNS was -11.071 ns at the virtual 4 ns clock. Its post-synthesis XSim run was
+stopped after 16:27 without a PASS marker. The 66 MB SAIF file was partial, so
+there is no valid AlexNet SAIF-based power result. These are unplaced estimates.
+
+An MLP placement-and-routing retry met timing only at a relaxed virtual clock:
+the 4 ns route had WNS -1.439 ns (47 failing endpoints), the 6 ns route had
+-0.171 ns (2 failing endpoints), and the 8 ns route had +0.480 ns (zero failing
+endpoints). The 8 ns route's vectorless power report estimates 3.044 W total
+(0.098 W dynamic, 2.946 W static) at low confidence; it is not an activity-
+based or measured board-power result. The virtual IO constraints do not prove
+U250 shell timing.
 
 The virtual XDC specifies a clock and virtual input/output delays, not U250
 board pins. These synthesis reports are not placed-and-routed results, do not
@@ -170,7 +180,8 @@ memory use and multi-token accuracy/perplexity remain unmeasured.
 1. Confirm the block-RAM hint maps feature banks to BRAM and preserves wrapper
    outputs; compare BRAM/LUTRAM use and timing against the current synthesis.
 2. Find a practical post-synthesis simulation strategy for AlexNet and obtain
-   activity-based power for it; the current XSim run did not finish promptly.
+   activity-based power for it; the L=16 post-synthesis XSim run did not finish
+   within 16:27 and produced no valid SAIF result.
 3. Fix Transformer INT8 calibration/accuracy before making quality claims, then
    evaluate a real token corpus and report perplexity.
 4. Get a Transformer synthesis run to finish within available memory, then
@@ -190,6 +201,9 @@ memory use and multi-token accuracy/perplexity remain unmeasured.
   SAIF, and power reports.
 - `build/vivado_post_synth_lenet5/` and `build/vivado_post_synth_alexnet/` —
   per-model runs as they complete.
+- `reports/vivado_2026-11-02/` — retained Vivado utilization, timing, route,
+  power, DRC, and SAIF reports; `reports/device_benchmark_alexnet.json` has
+  the CPU/CUDA/iGPU/dGPU latency measurements.
 - `build/efficiency/network_slimming/report.json` and
   `build/efficiency/alexnet_first_pass.json`.
 - `build/transformer/tiny_stories/one_token_report.json`.

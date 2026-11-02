@@ -1,0 +1,80 @@
+{
+  "date": "2026-11-02",
+  "model": "AlexNet CIFAR-10",
+  "checkpoint": "models/alexnet/model.pt",
+  "precision": "FP32",
+  "batch_size": 16,
+  "runtime_versions": {
+    "torch": "2.15.0+cu134",
+    "torch_cuda": "13.4",
+    "openvino": "2026.4.1-22982-e213a147257-releases/2026/4",
+    "python": "3.14.8"
+  },
+  "results": [
+    {
+      "target": "PyTorch CPU",
+      "batch": 16,
+      "warmup_batches": 5,
+      "measured_batches": 30,
+      "mean_ms": 8.42252776674286,
+      "p50_ms": 8.318206500007364,
+      "p95_ms": 8.948976049941848,
+      "images_per_second": 1899.6672309205674
+    },
+    {
+      "target": "PyTorch CUDA RTX 4060",
+      "batch": 16,
+      "warmup_batches": 5,
+      "measured_batches": 30,
+      "mean_ms": 0.9066887000396188,
+      "p50_ms": 0.8945270001277095,
+      "p95_ms": 0.9320660498815414,
+      "images_per_second": 17646.629983698775,
+      "class_agreement": "16/16",
+      "max_abs_error_vs_pytorch_cpu": 0.0011944174766540527
+    },
+    {
+      "target": "OpenVINO CPU",
+      "batch": 16,
+      "warmup_batches": 5,
+      "measured_batches": 30,
+      "mean_ms": 4.957686933327447,
+      "p50_ms": 4.150940500039724,
+      "p95_ms": 7.462009350274455,
+      "images_per_second": 3227.311489243491,
+      "compile_ms": 63.97357199966791,
+      "class_agreement": "16/16",
+      "max_abs_error_vs_pytorch_cpu": 2.9802322387695312e-06,
+      "device_name": "13th Gen Intel(R) Core(TM) i7-13650HX"
+    },
+    {
+      "target": "OpenVINO GPU.0",
+      "batch": 16,
+      "warmup_batches": 5,
+      "measured_batches": 30,
+      "mean_ms": 8.012455599903964,
+      "p50_ms": 7.967137999912666,
+      "p95_ms": 8.294784199597416,
+      "images_per_second": 1996.8909406738894,
+      "compile_ms": 270.41696200012666,
+      "class_agreement": "16/16",
+      "max_abs_error_vs_pytorch_cpu": 0.018634796142578125,
+      "device_name": "Intel(R) UHD Graphics (iGPU)"
+    },
+    {
+      "target": "OpenVINO GPU.1",
+      "batch": 16,
+      "warmup_batches": 5,
+      "measured_batches": 30,
+      "mean_ms": 6.112677666775805,
+      "p50_ms": 6.101655999827926,
+      "p95_ms": 6.381327250073809,
+      "images_per_second": 2617.510831131288,
+      "compile_ms": 164.35696100052155,
+      "class_agreement": "16/16",
+      "max_abs_error_vs_pytorch_cpu": 2.652406692504883e-06,
+      "device_name": "NVIDIA GeForce RTX 4060 Laptop GPU (dGPU)"
+    }
+  ],
+  "notes": "Fixed first 16 CIFAR-10 test images, 5 warm-up batches, 30 timed batch inferences per backend. Power and energy were not measured."
+}

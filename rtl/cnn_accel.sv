@@ -197,9 +197,9 @@ module cnn_accel #(
         shift_q <= shift_rom[coef_addr];
     end
 
-    // Legacy behavior uses independent asynchronous pool/fusion ports. The
-    // synthesis profile below instead reads one replica per MAC lane and one
-    // synchronous copy for the serialized, unfused pooling pass.
+    // Default (FM_REPLICAS=0): the pool and fusion paths get their own
+    // asynchronous read ports. The synthesis profile instead reads one replica
+    // per MAC lane, plus one synchronous copy for the unfused, serial pool pass.
     genvar gr;
     generate
         if (FM_REPLICAS == 0) begin : legacy_fm_reads

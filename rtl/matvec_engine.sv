@@ -76,7 +76,7 @@ module matvec_engine #(
 
     initial begin
         if (LANES != 4)
-            $fatal(1, "this baseline memory wrapper currently requires LANES=4");
+            $fatal(1, "matvec_engine only supports LANES=4 for now (the memory wrapper is hard-wired to 4 banks)");
         $readmemh(WEIGHT_LANE0_FILE, weight_mem0, 0, (OUT_DIM * IN_DIM - 1) / LANES);
         if (OUT_DIM * IN_DIM > 1)
             $readmemh(WEIGHT_LANE1_FILE, weight_mem1, 0, (OUT_DIM * IN_DIM - 2) / LANES);

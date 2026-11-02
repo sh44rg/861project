@@ -82,7 +82,7 @@ set behav_log [file join $project_dir cnn_accel_u250_post_synth.sim sim_1 behav 
 assert_stream_pass $behav_log "Behavioral"
 
 # Full-core synthesis and reports. The virtual XDC supplies an assumed clock
-# and virtual I/O budgets; there is deliberately no place/route step here.
+# and virtual I/O budgets. We stop after synthesis on purpose (no place/route).
 set_property STEPS.SYNTH_DESIGN.ARGS.FLATTEN_HIERARCHY rebuilt [get_runs synth_1]
 launch_runs synth_1 -jobs 1
 wait_on_run synth_1

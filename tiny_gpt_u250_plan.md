@@ -32,7 +32,7 @@ Setup tasks:
 
 ---
 
-## Phase 1: Weights — quantize and export
+## Phase 1: Weights, quantize and export
 
 Every weight becomes an INT8 integer plus a scale, and every scale is folded into an integer multiplier and shift that the hardware applies after accumulating.
 

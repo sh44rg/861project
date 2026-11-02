@@ -56,7 +56,7 @@ module tb_cnn_accel_stream_power #(
         $readmemh(image_path, image);
         repeat (4) @(negedge clk);
         rst_n = 1'b1;
-        // Allow primitive-level reset and I/O propagation to settle in XSim.
+        // Give XSim some cycles to settle reset and I/O in the primitive-level netlist.
         repeat (20) @(posedge clk);
         @(negedge clk);
         s_axis_tvalid = 1'b0;

@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 
-// One-token Llama-style top for the deterministic demo geometry.
+// One-token Llama-style top level, sized for the fixed demo geometry.
 // One matvec_stream and one rmsnorm_unit are reused; RoPE is applied to Q/K as the matvec streams them out.
 // One attention_unit is instantiated per layer and KV head so each cache stays private.
 // op_sequencer supplies the layer operation list. The host presents one token
@@ -15,8 +15,8 @@ module transformer_top #(
     parameter integer SEQ = 16,
     parameter integer LANES = 4,
     parameter integer CACHE_BITS = 8,
-    // Arithmetic contract constants; the exporter writes the values that match
-    // each model's calibrated scales (model.json, top_params.json).
+    // Arithmetic constants. These must match the model's calibrated scales;
+    // the exporter writes the right values (model.json, top_params.json).
     parameter integer NORM_SCALE = 32,
     parameter integer SCORE_DIV = 8,
     parameter integer SILU_SHIFT = 5,

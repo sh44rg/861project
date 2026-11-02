@@ -1,9 +1,9 @@
 `timescale 1ns/1ps
 
-// One-head causal attention baseline with an on-chip K/V cache. It uses the
-// same Q0.16 exp LUT and rounded weighted-average arithmetic as fixed.py.
-// The loops are intentionally simple; synthesis results establish the baseline
-// before cache banking and parallel-position optimizations.
+// One-head causal attention with an on-chip K/V cache. Uses the same Q0.16
+// exp LUT and rounded weighted average as fixed.py. The loops are kept simple
+// on purpose: this is the version we synthesised and measured before banking
+// the cache or processing several positions at once.
 module attention_unit #(
     parameter integer HEAD_DIM = 4,
     parameter integer MAX_CONTEXT = 8,

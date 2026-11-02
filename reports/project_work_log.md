@@ -9,8 +9,8 @@ ideas are labeled separately.
 
 ## 1. Starting project and scope
 
-The repository contains three CNN inference paths—MLP, LeNet-5, and a CIFAR-10
-AlexNet adaptation—plus a small streaming Transformer RTL prototype. The CNN
+The repository contains three CNN inference paths (MLP, LeNet-5, and a CIFAR-10
+AlexNet adaptation) plus a small streaming Transformer RTL prototype. The CNN
 models use project-trained checkpoints and an INT8 export/compiler. The FPGA
 target part is `XCU250-FIGD2104-2L-E`. The available environment has Vivado
 2026.1, but no physical U250 board. The aim of this work was to measure model

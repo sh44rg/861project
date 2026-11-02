@@ -162,8 +162,9 @@ class IntegerTransformer:
             raise ValueError("new_tokens must be a nonnegative integer")
         if any(not isinstance(token, (int, np.integer)) or not 0 <= token < self.cfg["vocab_size"] for token in prompt):
             raise ValueError("prompt token outside vocabulary")
-        # Every returned token is consumed so the returned logits and cache
-        # describe the entire generated sequence. Validate before changing it.
+        # Every token we return has been fed through the model, so the logits
+        # and KV cache always cover the whole sequence. Check the tests before
+        # changing this.
         if self.position + len(prompt) + new_tokens > self.cfg["seq_len"]:
             raise ValueError("sequence exceeds configured context")
         logits = None

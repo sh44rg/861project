@@ -197,11 +197,11 @@ memory use and multi-token accuracy/perplexity remain unmeasured.
 
 - `models/{mlp,lenet5,alexnet}/metrics.json` and checkpoint/export files.
 - `results/sweep_{mlp,lenet5,alexnet}.json` and `results/synth_profiles_yosys.json`.
-- `build/vivado_post_synth/` — MLP synthesis, post-synthesis simulation, timing,
+- `build/vivado_post_synth/`: MLP synthesis, post-synthesis simulation, timing,
   SAIF, and power reports.
-- `build/vivado_post_synth_lenet5/` and `build/vivado_post_synth_alexnet/` —
+- `build/vivado_post_synth_lenet5/` and `build/vivado_post_synth_alexnet/`:
   per-model runs as they complete.
-- `reports/vivado_2026-11-02/` — retained Vivado utilization, timing, route,
+- `reports/vivado_2026-11-02/`: retained Vivado utilization, timing, route,
   power, DRC, and SAIF reports; `reports/device_benchmark_alexnet.json` has
   the CPU/CUDA/iGPU/dGPU latency measurements.
 - `build/efficiency/network_slimming/report.json` and

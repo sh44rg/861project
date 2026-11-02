@@ -68,8 +68,8 @@ def load_llama2_checkpoint(path: Path):
     arrays["w3"], off = _take(payload, off, (layers, hidden, dim))
     arrays["rms_final"], off = _take(payload, off, (dim,))
 
-    # Legacy llama2.c checkpoints include two RoPE tables. They are deliberately
-    # ignored because this project generates an integer Q1.14 table.
+    # Older llama2.c checkpoints carry two RoPE tables. We skip them on purpose
+    # since we build our own integer Q1.14 table.
     rope_floats = seq_len * (dim // heads) // 2
     classifier_floats = 0 if shared_classifier else vocab * dim
     if payload.size - off == classifier_floats + 2 * rope_floats:

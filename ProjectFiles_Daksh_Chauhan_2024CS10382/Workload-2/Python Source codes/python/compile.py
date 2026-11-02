@@ -1,30 +1,14 @@
 #!/usr/bin/env python3
-
-
-
-
-
-
-
-
-
-
-
 from __future__ import annotations
-
 import argparse
 import json
 import math
 import sys
 from pathlib import Path
-
 import numpy as np
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import nets
 import qnet
-
 ROOT = Path(__file__).resolve().parents[1]
 DESC_WORDS = 32
 FIELDS = {
@@ -38,13 +22,9 @@ PIPELINE = 5
 FM_LIMIT = 1 << 17
 ROM_LIMIT = 1 << 32
 EXPECTED_LIMIT = 1 << 18
-
-
 def _check(condition: bool, message: str):
     if not condition:
         raise ValueError(message)
-
-
 def _validate(spec: dict, layers: list[dict], lanes: int, par: int, pool_lanes: int):
     for name, value in (("lanes", lanes), ("par", par), ("pool_lanes", pool_lanes)):
         _check(isinstance(value, (int, np.integer)) and value > 0, f"{name} must be a positive integer")
@@ -81,11 +61,7 @@ def _validate(spec: dict, layers: list[dict], lanes: int, par: int, pool_lanes: 
             _check(np.all((values >= low) & (values <= high)), f"layer {index}: {key} outside [{low}, {high}]")
     qnet.check_accumulator_bound(layers)
     return geometry
-
-
 def _reduction(layer: dict, info: dict):
-    
-
     if layer["type"] == "conv":
         channels, height, width = info["in"]
         k = layer["k"]
@@ -96,13 +72,9 @@ def _reduction(layer: dict, info: dict):
     ic = np.arange(size)
     zero = np.zeros(size, dtype=np.int64)
     return ic, zero, zero, ic, 1
-
-
 def build(spec: dict, layers: list[dict], lanes: int, par: int,
           fuse: bool = True, flatten: bool = True, pool_lanes: int = 9,
           fm_replicas: int = 0) -> dict:
-    
-
     geometry = _validate(spec, layers, lanes, par, pool_lanes)
     if fm_replicas:
         _check(fm_replicas == lanes and par == 1 and not fuse and pool_lanes == 1,
@@ -126,29 +98,23 @@ def build(spec: dict, layers: list[dict], lanes: int, par: int,
             tap = np.arange(terms) % taps_per_channel
             group_of = ic * per_channel + tap // lanes
             lane_of = tap % lanes
-
         _check(1 <= groups <= 65535, "reduction groups exceed the 16-bit counter")
-
         _check(int(offset.max()) < 2**20, "tap offset exceeds 20 bits")
         table = np.zeros((groups, lanes), dtype=np.uint32)
         table[group_of, lane_of] = (1 << 31) | (kx.astype(np.uint32) << 24) | (ky.astype(np.uint32) << 20) | offset.astype(np.uint32)
         taps.append(table)
-
         matrix = np.zeros((n_ocg * par, terms), dtype=np.int8)
         matrix[:out_c] = params["weight"].reshape(out_c, -1)
         rows = np.zeros((n_ocg, groups, par, lanes), dtype=np.int8)
         rows[:, group_of, :, lane_of] = matrix.reshape(n_ocg, par, terms).transpose(2, 0, 1)
         weights.append(rows.reshape(n_ocg * groups, par * lanes))
-
         def padded(values, fill):
             out = np.full(n_ocg * par, fill, dtype=np.int64)
             out[:out_c] = values
             return out.reshape(n_ocg, par)
-
         bias.append(padded(params["bias"], 0))
         mult.append(padded(params["multiplier"], 0))
         shift.append(padded(params["shift"], 1))
-
         if layer["type"] == "conv":
             channels, height, width = info["in"]
             k, stride, pad = layer["k"], layer["stride"], layer["pad"]
@@ -187,7 +153,6 @@ def build(spec: dict, layers: list[dict], lanes: int, par: int,
         tap_base += groups
         w_base += n_ocg * groups
         coef_base += n_ocg
-
         if pool and not fuse:
             pool_k, pool_s = pool
             _, pool_h, pool_w = info["out"]
@@ -221,14 +186,9 @@ def build(spec: dict, layers: list[dict], lanes: int, par: int,
         "lanes": lanes, "par": par, "fuse": fuse, "flatten": flatten, "pool_lanes": pool_lanes,
         "fm_replicas": fm_replicas,
     }
-
-
 def reference_outputs(spec: dict, layers: list[dict], x_int8: np.ndarray) -> list[dict]:
-    
-
     import torch
     import torch.nn.functional as F
-
     current = torch.from_numpy(np.asarray(x_int8, dtype=np.float64))[None]
     outputs = []
     for layer, params in zip(spec["layers"], layers):
@@ -249,23 +209,15 @@ def reference_outputs(spec: dict, layers: list[dict], x_int8: np.ndarray) -> lis
     final = qnet.int_forward(layers, spec, x_int8[None])
     _check(np.array_equal(final[0], outputs[-1]["pool"]), "compiler reference disagrees with qnet")
     return outputs
-
-
 def _hex_rows(rows: np.ndarray, digits: int) -> str:
-    
-
     mask = (1 << (digits * 4)) - 1
     lines = []
     for row in rows:
         lines.append("".join(f"{int(value) & mask:0{digits}x}" for value in row[::-1]))
     return "\n".join(lines) + "\n"
-
-
 def _hex_bytes(rows: np.ndarray) -> str:
     data = np.ascontiguousarray(rows[:, ::-1]).astype(np.uint8)
     return "\n".join(line.tobytes().hex() for line in data) + "\n"
-
-
 def write(directory: Path, design: dict, x_int8: np.ndarray, outputs: list[dict], meta: dict):
     directory.mkdir(parents=True, exist_ok=True)
     hw = design["layers"]
@@ -281,7 +233,6 @@ def write(directory: Path, design: dict, x_int8: np.ndarray, outputs: list[dict]
     (directory / "shift.mem").write_text(_hex_rows(design["shift"], 2))
     image = np.asarray(x_int8, dtype=np.int8).ravel()
     (directory / "image.mem").write_text("\n".join(f"{int(v) & 0xFF:02x}" for v in image) + "\n")
-
     expected, index = [], []
     for entry in hw:
         values = outputs[entry["spec_index"]][entry["stage"]].ravel()
@@ -291,7 +242,6 @@ def write(directory: Path, design: dict, x_int8: np.ndarray, outputs: list[dict]
     flat = np.concatenate(expected)
     (directory / "exp.mem").write_text("\n".join(f"{int(v) & 0xFF:02x}" for v in flat) + "\n")
     (directory / "exp_index.mem").write_text("\n".join(f"{v:08x}" for v in index) + "\n")
-
     fm_depth = max([image.size] + [entry["out_size"] for entry in hw]
                    + [entry["in_c"] * entry["in_h"] * entry["in_w"] for entry in hw])
     prediction = int(np.argmax(outputs[-1]["pool"]))
@@ -301,7 +251,6 @@ def write(directory: Path, design: dict, x_int8: np.ndarray, outputs: list[dict]
              -1 if label is None else int(label), fm_depth]
     sizes += [0] * (16 - len(sizes))
     (directory / "sizes.mem").write_text("\n".join(f"{v & 0xFFFFFFFF:08x}" for v in sizes) + "\n")
-
     params = {
         "L": design["lanes"], "P": design["par"], "POOL_LANES": design["pool_lanes"], "MAX_LAYERS": max(16, len(hw)),
         "FM_DEPTH": max(fm_depth, 1024), "W_ROWS": len(design["weights"]),
@@ -319,7 +268,6 @@ def write(directory: Path, design: dict, x_int8: np.ndarray, outputs: list[dict]
         " ".join(f"-generic_top {k}={v}" for k, v in params.items()) + "\n")
     (directory / "params.tcl").write_text(
         "set accel_generics {" + " ".join(f"{k}={v}" for k, v in params.items()) + "}\n")
-
     penultimate = outputs[-2]["pool"].ravel() if len(outputs) > 1 else np.array([])
     summary = dict(meta)
     summary.update({
@@ -333,13 +281,10 @@ def write(directory: Path, design: dict, x_int8: np.ndarray, outputs: list[dict]
     })
     (directory / "reference.json").write_text(json.dumps(summary, indent=2) + "\n")
     return summary
-
-
 def compile_image(name: str, index: int, output: Path, lanes: int = 32, par: int = 32,
                   fuse: bool = True, flatten: bool = True, pool_lanes: int = 9,
                   fm_replicas: int = 0) -> dict:
     import datasets
-
     spec, layers = qnet.load(name)
     _, _, test_x, test_y = datasets.load(spec["dataset"])
     _check(0 <= index < len(test_x), f"test index must be in [0, {len(test_x) - 1}]")
@@ -349,11 +294,7 @@ def compile_image(name: str, index: int, output: Path, lanes: int = 32, par: int
     meta = {"model": name, "dataset": spec["dataset"], "index": index,
             "label": int(test_y[index]), "classes": list(datasets.class_names(spec["dataset"]))}
     return write(output, design, x, outputs, meta)
-
-
 def random_layer(seed: int):
-    
-
     rng = np.random.default_rng(seed)
     channels = int(rng.integers(1, 9))
     size = int(rng.integers(5, 20))
@@ -387,8 +328,6 @@ def random_layer(seed: int):
     qnet.check_accumulator_bound(layers)
     x = rng.integers(-128, 128, size=spec["input"]).astype(np.int8)
     return spec, layers, x
-
-
 def compile_random(seed: int, output: Path, lanes: int = 32, par: int = 32, fuse: bool = True,
                    flatten: bool = True, pool_lanes: int = 9, fm_replicas: int = 0) -> dict:
     spec, layers, x = random_layer(seed)
@@ -397,8 +336,6 @@ def compile_random(seed: int, output: Path, lanes: int = 32, par: int = 32, fuse
     meta = {"model": f"random{seed}", "dataset": "random", "index": seed, "label": None,
             "spec": json.loads(json.dumps(spec))}
     return write(output, design, x, outputs, meta)
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", choices=sorted(nets.SPECS))
@@ -425,8 +362,5 @@ def main():
         parser.error("pass --model or --random-layer")
     print(f"compiled {summary['model']} input {summary['index']} -> {args.output} "
           f"(prediction {summary['prediction']}, label {summary['label']})")
-
-
 if __name__ == "__main__":
     main()
-

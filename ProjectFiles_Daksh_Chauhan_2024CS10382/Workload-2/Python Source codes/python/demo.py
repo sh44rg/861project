@@ -1,59 +1,31 @@
 #!/usr/bin/env python3
-
-
-
-
-
-
-
-
-
-
-
-
-
 from __future__ import annotations
-
 import argparse
 import sys
 from pathlib import Path
-
 import numpy as np
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import compile as accel_compile
 import datasets
 import nets
 import qnet
 import sim
-
 ROOT = Path(__file__).resolve().parents[1]
-
-
 def _row(values) -> str:
     return " ".join(f"{int(v):4d}" for v in values)
-
-
 def _display_path(path: Path) -> str:
     resolved = path.resolve()
     return str(resolved.relative_to(ROOT)) if resolved.is_relative_to(ROOT) else str(resolved)
-
-
 def _float_logits(name: str, spec: dict, image_uint8: np.ndarray) -> np.ndarray:
     import torch
-
     model = nets.build_torch(spec)
     model.load_state_dict(torch.load(qnet.model_dir(name) / "model.pt", map_location="cpu"))
     model.eval()
     with torch.no_grad():
         return model(torch.from_numpy(datasets.normalise(spec["dataset"], image_uint8[None])))[0].numpy()
-
-
 def _save_png(image_uint8: np.ndarray, path: Path):
     try:
         import matplotlib
-
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
     except ImportError:
@@ -65,8 +37,6 @@ def _save_png(image_uint8: np.ndarray, path: Path):
     plt.savefig(path, bbox_inches="tight", dpi=120)
     plt.close()
     return path
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--model", choices=sorted(nets.SPECS), required=True)
@@ -79,7 +49,6 @@ def main():
     parser.add_argument("--par", type=int, default=32)
     parser.add_argument("--output", type=Path, default=ROOT / "build" / "run")
     args = parser.parse_args()
-
     spec, layers = qnet.load(args.model)
     _, _, test_x, test_y = datasets.load(spec["dataset"])
     if args.random or args.index is None:
@@ -90,12 +59,10 @@ def main():
     image = test_x[args.index]
     label = int(test_y[args.index])
     print(f"=== {args.model} on {spec['dataset']} test image {args.index}: label {label} ({classes[label]}) ===\n")
-
     float_logits = _float_logits(args.model, spec, image)
     float_class = int(np.argmax(float_logits))
     print(f"[1] PyTorch float model   -> class {float_class} ({classes[float_class]})")
     print("    float logits: " + " ".join(f"{v:7.2f}" for v in float_logits))
-
     x = datasets.quantise_input(spec["dataset"], image[None])
     logits, outputs = qnet.int_forward(layers, spec, x, collect=True)
     int_class = int(np.argmax(logits[0]))
@@ -105,14 +72,11 @@ def main():
     for start in range(0, penultimate.size, 16):
         print("      " + _row(penultimate[start:start + 16]))
     print("    final INT8 logits:\n      " + _row(logits[0]))
-
     summary = accel_compile.compile_image(args.model, args.index, args.output, args.lanes, args.par)
     png = _save_png(image, args.output / "input.png")
     print(f"\n[3] compiled {len(summary['layers'])} hardware layers into {_display_path(args.output)}/"
           + (f" (image preview: {_display_path(png)})" if png else ""))
-
     import shutil
-
     choice = "xsim" if args.xsim else args.sim
     if choice == "auto":
         choice = "verilator" if shutil.which("verilator") else "icarus"
@@ -127,7 +91,6 @@ def main():
         status = "ok" if item["match"] == item["count"] else "MISMATCH"
         print(f"    layer {item['layer']} {names[item['layer']]:<12} {item['match']:6d}/{item['count']:<6d} match  "
               f"{item['cycles']:8d} cycles  {status}")
-
     hw_pen = np.loadtxt(args.output / "hw_penultimate.txt", dtype=np.int64).ravel()
     hw_logits = np.loadtxt(args.output / "hw_logits.txt", dtype=np.int64).ravel()
     same_pen = np.array_equal(hw_pen, penultimate.astype(np.int64))
@@ -142,8 +105,5 @@ def main():
           f"({classes[hw_class] if hw_class is not None else '?'}), PyTorch INT8 class {int_class}, "
           f"label {label}; {result['cycles']} cycles")
     sys.exit(0 if ok else 1)
-
-
 if __name__ == "__main__":
     main()
-

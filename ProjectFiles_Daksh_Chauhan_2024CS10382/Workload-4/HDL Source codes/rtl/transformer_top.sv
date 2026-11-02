@@ -1,5 +1,4 @@
 `timescale 1ns/1ps
-
 module transformer_top #(
     parameter integer DIM = 16,
     parameter integer HIDDEN = 32,
@@ -47,7 +46,6 @@ module transformer_top #(
     localparam integer HEAD_DIM = DIM / N_HEADS;
     localparam integer PAIRS = HEAD_DIM / 2;
     localparam integer Q_PER_KV = N_HEADS / N_KV_HEADS;
-
     localparam integer CH_D = (DIM + LANES - 1) / LANES;
     localparam integer CH_H = (HIDDEN + LANES - 1) / LANES;
     localparam integer BW_Q = DIM * CH_D;
@@ -63,33 +61,26 @@ module transformer_top #(
     localparam integer LAYER_BANK_R = LAYER_BANK / ROWS;
     localparam integer BANK_DEPTH_R = BANK_DEPTH / ROWS;
     localparam integer WEIGHT_AW = (BANK_DEPTH_R <= 1) ? 1 : $clog2(BANK_DEPTH_R);
-
     localparam integer LAYER_COEFF = DIM + KV_DIM + KV_DIM + DIM + HIDDEN + DIM + HIDDEN;
     localparam integer COEFF_DEPTH = N_LAYERS * LAYER_COEFF + VOCAB;
-
     localparam integer S_IDLE = 0, S_EMBED = 1, S_SEQ = 2, S_WAIT = 3, S_ARM = 4;
     localparam integer S_RMS_LOAD = 5, S_RMS_RUN = 6;
     localparam integer S_MV_LOAD = 7, S_MV_RUN = 8;
         localparam integer S_ATTN = 12, S_SILU = 13, S_ADD = 14, S_PULSE = 15, S_HOLD = 16;
-
     localparam integer W_RMS = 0, W_QKV = 1, W_ATTN = 2, W_OUT = 3;
     localparam integer W_UP = 4, W_DOWN = 5, W_CLASS = 6, W_ARG = 7;
-
     localparam integer SRC_NORM = 0, SRC_ATTN = 1, SRC_HID = 2;
     localparam integer DST_Q = 0, DST_K = 1, DST_V = 2, DST_PROJ = 3;
     localparam integer DST_GATE = 4, DST_UP = 5, DST_LOGIT = 6;
-
     localparam [3:0] OP_ATTN_NORM = 0, OP_QKV = 1, OP_ATTENTION = 2, OP_OUT = 3;
     localparam [3:0] OP_FFN_NORM = 4, OP_UP = 5, OP_DOWN = 6;
     localparam [3:0] OP_FINAL = 8, OP_CLASS = 9, OP_ARG = 10;
-
     reg signed [31:0] mult_mem [0:COEFF_DEPTH-1];
     reg [7:0] shift_mem [0:COEFF_DEPTH-1];
     reg signed [7:0] embedding [0:VOCAB*DIM-1];
     reg signed [15:0] rope_cos [0:SEQ*PAIRS-1];
     reg signed [15:0] rope_sin [0:SEQ*PAIRS-1];
     reg signed [15:0] silu_lut [0:255];
-
     reg signed [7:0] x_buf [0:BATCH*DIM-1];
     reg signed [7:0] norm_buf [0:BATCH*DIM-1];
     reg signed [7:0] q_buf [0:BATCH*DIM-1];
@@ -100,7 +91,6 @@ module transformer_top #(
     reg signed [7:0] gate_buf [0:BATCH*HIDDEN-1];
     reg signed [7:0] up_buf [0:BATCH*HIDDEN-1];
     reg signed [7:0] hidden_buf [0:BATCH*HIDDEN-1];
-
     reg [4:0] state;
     reg [2:0] work;
     reg [2:0] phase;
@@ -117,12 +107,10 @@ module transformer_top #(
     integer kv_i, q_local, attn_phase;
     integer tok_i;
     wire [15:0] tsel = (BATCH > 1) ? tok_i[15:0] : 16'd0;
-
     reg seq_start, op_ready, engine_done;
     wire seq_busy, seq_done, op_valid;
     wire [3:0] op_code;
     wire [$clog2(N_LAYERS+1)-1:0] layer_index;
-
     reg rms_start, rms_x_we;
     reg [$clog2(DIM)-1:0] rms_x_addr;
     reg signed [7:0] rms_x_data;
@@ -130,7 +118,6 @@ module transformer_top #(
     wire [$clog2(DIM)-1:0] rms_out_index;
     wire signed [7:0] rms_out_data;
     wire [RMS_OPC*8-1:0] rms_out_vec;
-
     reg mv_start, mv_x_we;
     reg [$clog2(HIDDEN)-1:0] mv_x_addr;
     reg signed [7:0] mv_x_data;
@@ -158,7 +145,6 @@ module transformer_top #(
     wire [ROWS*8-1:0] mv_out_vec0 = mv_out_vec[ROWS*8-1:0];
     integer tk;
     integer rj;
-
     reg attn_q_we, attn_kv_we, attn_start;
     reg [$clog2(HEAD_DIM)-1:0] attn_index;
     reg [N_KV_HEADS-1:0] attn_done_seen;
@@ -176,15 +162,12 @@ module transformer_top #(
     genvar ai;
     wire [15:0] arg_index = mv_out_index;
     wire signed [7:0] arg_unused;
-
     reg arg_start;
     wire arg_result_valid;
     wire [15:0] arg_result_index;
     wire arg_feed = do_argmax && mv_out_valid;
     integer i;
-
     assign busy = (state != S_IDLE);
-
     function integer bank_off;
         input integer id;
         begin
@@ -200,7 +183,6 @@ module transformer_top #(
             endcase
         end
     endfunction
-
     function integer coeff_off;
         input integer id;
         begin
@@ -216,14 +198,12 @@ module transformer_top #(
             endcase
         end
     endfunction
-
     function integer mat_in_dim;
         input integer id;
         begin
             mat_in_dim = (id == 5) ? HIDDEN : DIM;
         end
     endfunction
-
     function integer mat_out_dim;
         input integer id;
         begin
@@ -234,7 +214,6 @@ module transformer_top #(
             endcase
         end
     endfunction
-
     function automatic signed [7:0] silu_apply;
         input signed [7:0] up_v;
         input signed [7:0] gate_v;
@@ -257,7 +236,6 @@ module transformer_top #(
                 silu_apply = rounded[7:0];
         end
     endfunction
-
     function automatic signed [7:0] rope_sat;
         input signed [31:0] value;
         reg signed [31:0] magnitude, rounded;
@@ -270,7 +248,6 @@ module transformer_top #(
             else rope_sat = rounded[7:0];
         end
     endfunction
-
     wire [$clog2(PAIRS)-1:0] rope_pair = (mv_out_index % HEAD_DIM) >> 1;
     wire signed [31:0] rc = rope_cos[position * PAIRS + rope_pair];
     wire signed [31:0] rs = rope_sin[position * PAIRS + rope_pair];
@@ -278,7 +255,6 @@ module transformer_top #(
     wire signed [31:0] r_odd = mv_out_data;
     wire signed [7:0] rot_even = rope_sat(r_even * rc - r_odd * rs);
     wire signed [7:0] rot_odd  = rope_sat(r_even * rs + r_odd * rc);
-
     wire [BATCH*ROWS*8-1:0] rot_vec;
     genvar rp;
     generate
@@ -295,7 +271,6 @@ module transformer_top #(
             assign rot_vec[(RT*ROWS + 2*RK + 1)*8 +: 8] = rope_sat(ev * sj + od * cj);
         end
     endgenerate
-
     function automatic signed [7:0] clip_add;
         input signed [7:0] a;
         input signed [7:0] b;
@@ -310,7 +285,6 @@ module transformer_top #(
                 clip_add = sum[7:0];
         end
     endfunction
-
     initial begin
         if (LANES < 1 || LANES > 64 || (CACHE_BITS != 4 && CACHE_BITS != 8) ||
             DIM % N_HEADS != 0 || N_HEADS % N_KV_HEADS != 0 ||
@@ -328,7 +302,6 @@ module transformer_top #(
         $readmemh(ROPE_SIN_FILE, rope_sin);
         $readmemh(SILU_FILE, silu_lut);
     end
-
     genvar xi;
     generate
         for (xi = 0; xi < BATCH * LANES; xi = xi + 1) begin : x_read
@@ -339,7 +312,6 @@ module transformer_top #(
                                                                  norm_buf[XT*DIM + idx];
         end
     endgenerate
-
     genvar wi;
     generate
         for (wi = 0; wi < NB; wi = wi + 1) begin : weight_lane
@@ -348,7 +320,6 @@ module transformer_top #(
             assign w_data[wi*8 +: 8] = bank[w_addr[wi*WEIGHT_AW +: WEIGHT_AW]];
         end
     endgenerate
-
     genvar ci;
     generate
         for (ci = 0; ci < ROWS; ci = ci + 1) begin : coeff_rd
@@ -356,21 +327,18 @@ module transformer_top #(
             assign coeff_shift_bus[ci*8 +: 8] = shift_mem[coeff_addr[ci*16 +: 16]];
         end
     endgenerate
-
     op_sequencer #(.N_LAYERS(N_LAYERS)) sequencer (
         .clk(clk), .rst_n(rst_n), .start(seq_start), .skip_head(skip_q),
         .op_ready(op_ready), .engine_done(engine_done),
         .busy(seq_busy), .done(seq_done), .op_valid(op_valid),
         .op_code(op_code), .layer_index(layer_index)
     );
-
     rmsnorm_unit #(.DIM(DIM), .NORM_SCALE(NORM_SCALE), .EXTERNAL_X(1), .OPC(RMS_OPC)) norm (
         .clk(clk), .rst_n(rst_n), .start(rms_start),
         .x_we(rms_x_we), .x_addr(rms_x_addr), .x_data(rms_x_data), .x_ext(x_buf_packed),
         .busy(rms_busy), .done(rms_done),
         .out_valid(rms_out_valid), .out_index(rms_out_index), .out_data(rms_out_data), .out_vec(rms_out_vec)
     );
-
     matvec_stream #(.MAX_IN(HIDDEN), .MAX_OUT(MAX_MV_OUT),
                     .LANES(LANES), .WEIGHT_AW(WEIGHT_AW), .EXTERNAL_X(1), .ROWS(ROWS), .TOKENS(BATCH)) matvec (
         .clk(clk), .rst_n(rst_n), .start(mv_start),
@@ -386,7 +354,6 @@ module transformer_top #(
         .out_valid(mv_out_valid), .out_index(mv_out_index), .out_data(mv_out_data),
         .out_vec(mv_out_vec)
     );
-
     generate
         for (ai = 0; ai < N_ATTN; ai = ai + 1) begin : attn
             attention_unit #(
@@ -407,7 +374,6 @@ module transformer_top #(
             );
         end
     endgenerate
-
     argmax_unit #(.INDEX_WIDTH(16), .WIDTH(ROWS)) argmax (
         .clk(clk), .rst_n(rst_n), .start(arg_start),
         .in_valid(arg_feed), .in_index(arg_index), .in_data(mv_out_vec0),
@@ -415,7 +381,6 @@ module transformer_top #(
         .result_valid(arg_result_valid), .result_index(arg_result_index),
         .result_value(arg_unused)
     );
-
     always @(posedge clk) begin
         if (!rst_n) begin
             state <= S_IDLE;
@@ -463,7 +428,6 @@ module transformer_top #(
             arg_start <= 1'b0;
             if (state != S_IDLE)
                 cycle_count <= cycle_count + 32'd1;
-
             if (rms_out_valid)
                 for (aj = 0; aj < RMS_OPC; aj = aj + 1)
                     norm_buf[rms_out_tok * DIM + rms_out_index + aj] <= rms_out_vec[aj*8 +: 8];
@@ -511,7 +475,6 @@ module transformer_top #(
                 if (a_out_valid[layer_index * N_KV_HEADS + aj])
                     attn_buf[tsel * DIM + (aj * Q_PER_KV + q_local) * HEAD_DIM + a_out_index[layer_index * N_KV_HEADS + aj]]
                         <= a_out_data[layer_index * N_KV_HEADS + aj];
-
             case (state)
                 S_IDLE: if (start) begin
 `ifndef SYNTHESIS
@@ -741,4 +704,3 @@ module transformer_top #(
         end
     end
 endmodule
-

@@ -1,5 +1,4 @@
 `timescale 1ns/1ps
-
 module requant_relu (
     input  wire signed [31:0] acc,
     input  wire signed [31:0] multiplier,
@@ -10,7 +9,6 @@ module requant_relu (
     reg signed [63:0] product;
     reg [63:0] magnitude;
     reg [63:0] rounded;
-
     always @(*) begin
         product = acc * multiplier;
         magnitude = product[63] ? -product : product;
@@ -30,4 +28,3 @@ module requant_relu (
             result = 8'sd0;
     end
 endmodule
-

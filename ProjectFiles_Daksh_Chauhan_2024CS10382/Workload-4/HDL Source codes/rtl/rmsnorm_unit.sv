@@ -1,5 +1,4 @@
 `timescale 1ns/1ps
-
 module rmsnorm_unit #(
     parameter integer DIM = 8,
     parameter integer NORM_SCALE = 32,
@@ -29,7 +28,6 @@ module rmsnorm_unit #(
     reg [15:0] rms;
     reg signed [31:0] scaled;
     reg signed [31:0] quotient;
-
     wire signed [7:0] xs [0:DIM-1];
     genvar gx;
     generate
@@ -37,7 +35,6 @@ module rmsnorm_unit #(
             assign xs[gx] = EXTERNAL_X ? $signed(x_ext[gx*8 +: 8]) : x_mem[gx];
         end
     endgenerate
-
     function automatic [15:0] square_int8;
         input signed [7:0] value;
         reg signed [15:0] wide_value;
@@ -46,7 +43,6 @@ module rmsnorm_unit #(
             square_int8 = wide_value * wide_value;
         end
     endfunction
-
     function automatic [15:0] integer_sqrt;
         input [31:0] value;
         integer bit_index;
@@ -64,7 +60,6 @@ module rmsnorm_unit #(
             integer_sqrt = result[15:0];
         end
     endfunction
-
     wire [OPC*8-1:0] vec_next;
     genvar gk;
     generate
@@ -73,7 +68,6 @@ module rmsnorm_unit #(
             assign vec_next[gk*8 +: 8] = (q > 127) ? 8'sd127 : (q < -128) ? -8'sd128 : q[7:0];
         end
     endgenerate
-
     always @(*) begin
         sum_squares = 0;
         for (i = 0; i < DIM; i = i + 1)
@@ -85,7 +79,6 @@ module rmsnorm_unit #(
         scaled = $signed(xs[index]) * NORM_SCALE;
         quotient = scaled / $signed({1'b0, rms});
     end
-
     always @(posedge clk) begin
         if (!rst_n) begin
             busy <= 1'b0;
@@ -119,4 +112,3 @@ module rmsnorm_unit #(
         end
     end
 endmodule
-

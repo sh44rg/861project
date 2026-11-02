@@ -1,5 +1,4 @@
 `timescale 1ns/1ps
-
 module rope_unit #(
     parameter integer DIM = 8,
     parameter integer FRAC_BITS = 14,
@@ -23,7 +22,6 @@ module rope_unit #(
     reg [INDEX_W-1:0] index;
     reg signed [31:0] rotated;
     integer pair_index;
-
     function automatic signed [31:0] symmetric_round_shift;
         input signed [31:0] value;
         input integer shift;
@@ -35,7 +33,6 @@ module rope_unit #(
             symmetric_round_shift = value < 0 ? -rounded : rounded;
         end
     endfunction
-
     initial begin
         if (DIM % 2 != 0)
             $fatal(1, "RoPE DIM must be even");
@@ -43,7 +40,6 @@ module rope_unit #(
         $readmemh(COS_FILE, cos_mem);
         $readmemh(SIN_FILE, sin_mem);
     end
-
     always @(*) begin
         pair_index = index >> 1;
         if (index[0] == 1'b0)
@@ -54,7 +50,6 @@ module rope_unit #(
                     + $signed(x_mem[2 * pair_index + 1]) * $signed(cos_mem[pair_index]);
         rotated = symmetric_round_shift(rotated, FRAC_BITS);
     end
-
     always @(posedge clk) begin
         if (!rst_n) begin
             busy <= 1'b0;
@@ -89,4 +84,3 @@ module rope_unit #(
         end
     end
 endmodule
-

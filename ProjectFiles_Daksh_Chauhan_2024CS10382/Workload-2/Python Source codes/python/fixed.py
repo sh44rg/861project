@@ -1,29 +1,12 @@
-
-
 from __future__ import annotations
-
 import math
 from typing import Tuple
-
 import numpy as np
-
-
 INT8_MIN = -128
 INT8_MAX = 127
-
-
 def clip_int8(x: np.ndarray | int) -> np.ndarray:
     return np.clip(x, INT8_MIN, INT8_MAX).astype(np.int8)
-
-
 def round_shift_scalar(value: int, shift: int) -> int:
-    
-
-
-
-
-
-
     value = int(value)
     if shift < 0:
         return value << -shift
@@ -32,8 +15,6 @@ def round_shift_scalar(value: int, shift: int) -> int:
     magnitude = abs(int(value))
     rounded = (magnitude + (1 << (shift - 1))) >> shift
     return -rounded if value < 0 else rounded
-
-
 def requantize(acc: np.ndarray, multiplier: np.ndarray, shift: np.ndarray) -> np.ndarray:
     acc64 = np.asarray(acc, dtype=np.int64)
     mul64 = np.broadcast_to(np.asarray(multiplier, dtype=np.int64), acc64.shape)
@@ -43,11 +24,7 @@ def requantize(acc: np.ndarray, multiplier: np.ndarray, shift: np.ndarray) -> np
         value = round_shift_scalar(int(acc64[idx]) * int(mul64[idx]), int(shifts[idx]))
         out[idx] = max(INT8_MIN, min(INT8_MAX, value))
     return out
-
-
 def choose_multiplier(real_scale: np.ndarray, max_shift: int = 30) -> Tuple[np.ndarray, np.ndarray]:
-    
-
     scales = np.asarray(real_scale, dtype=np.float64)
     if not isinstance(max_shift, (int, np.integer)) or not 0 <= max_shift <= 63:
         raise ValueError("max_shift must be an integer in 0..63")
@@ -67,8 +44,6 @@ def choose_multiplier(real_scale: np.ndarray, max_shift: int = 30) -> Tuple[np.n
         multipliers[idx] = multiplier
         shifts[idx] = shift
     return multipliers, shifts
-
-
 def quantize_rows(matrix: np.ndarray, input_scale: float, output_scale: float):
     matrix = np.asarray(matrix, dtype=np.float32)
     if matrix.ndim != 2:
@@ -83,8 +58,6 @@ def quantize_rows(matrix: np.ndarray, input_scale: float, output_scale: float):
     real_scale = input_scale * weight_scale / output_scale
     multiplier, shift = choose_multiplier(real_scale)
     return weights, multiplier, shift, weight_scale.astype(np.float32)
-
-
 def matvec(
     weights: np.ndarray,
     vector: np.ndarray,
@@ -93,19 +66,9 @@ def matvec(
 ) -> np.ndarray:
     acc = np.asarray(weights, dtype=np.int64) @ np.asarray(vector, dtype=np.int64)
     return requantize(acc, multiplier, shift)
-
-
 def integer_sqrt(value: int) -> int:
     return math.isqrt(max(0, int(value)))
-
-
 def rmsnorm(vector: np.ndarray, norm_scale: int = 32) -> np.ndarray:
-    
-
-
-
-
-
     x = np.asarray(vector, dtype=np.int64)
     mean_square = int(np.sum(x * x)) // int(x.size)
     rms = max(1, integer_sqrt(mean_square))
@@ -119,8 +82,6 @@ def rmsnorm(vector: np.ndarray, norm_scale: int = 32) -> np.ndarray:
         dtype=np.int64,
     )
     return clip_int8(out)
-
-
 def rope(vector: np.ndarray, cos_q14: np.ndarray, sin_q14: np.ndarray) -> np.ndarray:
     x = np.asarray(vector, dtype=np.int64)
     if x.size % 2:
@@ -132,15 +93,7 @@ def rope(vector: np.ndarray, cos_q14: np.ndarray, sin_q14: np.ndarray) -> np.nda
         out[2 * pair] = round_shift_scalar(a * c - b * s, 14)
         out[2 * pair + 1] = round_shift_scalar(a * s + b * c, 14)
     return clip_int8(out)
-
-
 def silu_lut_table(gate_scale: float = 1.0 / 16.0, amplitude: float = 16.0) -> np.ndarray:
-    
-
-
-
-
-
     entries = []
     for x in range(-128, 128):
         value = (amplitude * gate_scale * x) / (1.0 + math.exp(-x * gate_scale))
@@ -150,15 +103,8 @@ def silu_lut_table(gate_scale: float = 1.0 / 16.0, amplitude: float = 16.0) -> n
     if table.min() < -32768 or table.max() > 32767:
         raise ValueError("SiLU table does not fit INT16; reduce the amplitude")
     return table.astype(np.int16)
-
-
 def silu_gate(up: np.ndarray, gate: np.ndarray, lut: np.ndarray | None = None,
               shift: int = 5) -> np.ndarray:
-    
-
-
-
-
     up64 = np.asarray(up, dtype=np.int64)
     gate_i8 = np.asarray(gate, dtype=np.int8)
     table = silu_lut_table() if lut is None else np.asarray(lut)
@@ -166,23 +112,13 @@ def silu_gate(up: np.ndarray, gate: np.ndarray, lut: np.ndarray | None = None,
     return clip_int8(
         np.array([round_shift_scalar(int(a * b), shift) for a, b in zip(up64, activated)])
     )
-
-
 def residual_add(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return clip_int8(np.asarray(a, dtype=np.int16) + np.asarray(b, dtype=np.int16))
-
-
 def exp_lut_table(tau: float = 1.0 / 16.0) -> np.ndarray:
-    
-
     return np.array([int(math.floor(math.exp(-d * tau) * 65535.0 + 0.5)) for d in range(256)],
                     dtype=np.int64)
-
-
 def softmax_weighted_value(scores: np.ndarray, values: np.ndarray,
                            exp_lut: np.ndarray | None = None) -> np.ndarray:
-    
-
     scores64 = np.asarray(scores, dtype=np.int64)
     values64 = np.asarray(values, dtype=np.int64)
     delta = np.clip(scores64 - int(np.max(scores64)), -255, 0)
@@ -199,15 +135,7 @@ def softmax_weighted_value(scores: np.ndarray, values: np.ndarray,
         ]
     )
     return clip_int8(out)
-
-
 def arithmetic_contract(arith: dict, head_dim: int) -> dict:
-    
-
-
-
-
-
     silu = arith.get("silu", {})
     contract = {
         "norm_scale": int(arith.get("norm_scale", 32)),
@@ -224,4 +152,3 @@ def arithmetic_contract(arith: dict, head_dim: int) -> dict:
     contract["silu_lut"] = silu_lut_table(contract["silu_gate_scale"], contract["silu_amplitude"])
     contract["exp_lut"] = exp_lut_table(contract["exp_tau"])
     return contract
-

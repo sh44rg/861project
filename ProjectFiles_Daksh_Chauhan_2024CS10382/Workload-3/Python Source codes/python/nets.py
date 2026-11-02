@@ -1,24 +1,10 @@
-
-
-
-
-
-
-
 from __future__ import annotations
-
 import numpy as np
-
-
 def conv(out, k, stride=1, pad=0, pool=None, relu=True):
     return {"type": "conv", "out": out, "k": k, "stride": stride, "pad": pad,
             "pool": pool, "relu": relu}
-
-
 def fc(out, relu=True, dropout=0.0):
     return {"type": "fc", "out": out, "relu": relu, "dropout": dropout}
-
-
 SPECS = {
     "mlp": {
         "dataset": "mnist",
@@ -47,19 +33,11 @@ SPECS = {
         ],
     },
 }
-
-
 def conv_out(size: int, k: int, stride: int, pad: int) -> int:
     return (size + 2 * pad - k) // stride + 1
-
-
 def pool_out(size: int, k: int, stride: int) -> int:
     return (size - k) // stride + 1
-
-
 def geometry(spec: dict) -> list[dict]:
-    
-
     channels, height, width = spec["input"]
     shapes = []
     for layer in spec["layers"]:
@@ -80,25 +58,16 @@ def geometry(spec: dict) -> list[dict]:
         info["out"] = (channels, height, width)
         shapes.append(info)
     return shapes
-
-
 def count_macs(spec: dict) -> int:
     return sum(info["macs"] for info in geometry(spec))
-
-
 def count_weights(spec: dict) -> int:
     total = 0
     for layer, info in zip(spec["layers"], geometry(spec)):
         fan_in = info["in"][0] * (layer["k"] ** 2 if layer["type"] == "conv" else info["in"][1] * info["in"][2])
         total += layer["out"] * fan_in
     return total
-
-
 def build_torch(spec: dict):
-    
-
     import torch.nn as nn
-
     modules = []
     channels, height, width = spec["input"]
     flat = False
@@ -126,13 +95,8 @@ def build_torch(spec: dict):
             if layer.get("dropout"):
                 modules.append(nn.Dropout(layer["dropout"]))
     return nn.Sequential(*modules)
-
-
 def fold_batchnorm(model, spec: dict) -> list[dict]:
-    
-
     import torch.nn as nn
-
     folded = []
     modules = list(model)
     for index, module in enumerate(modules):
@@ -149,14 +113,9 @@ def fold_batchnorm(model, spec: dict) -> list[dict]:
     if len(folded) != len(spec["layers"]):
         raise ValueError("folded layer count does not match the spec")
     return folded
-
-
 def float_forward(folded: list[dict], spec: dict, inputs, collect: bool = False):
-    
-
     import torch
     import torch.nn.functional as F
-
     current = torch.as_tensor(inputs, dtype=torch.float64)
     outputs = []
     for layer, params in zip(spec["layers"], folded):
@@ -173,4 +132,3 @@ def float_forward(folded: list[dict], spec: dict, inputs, collect: bool = False)
         if layer["type"] == "conv" and layer["pool"]:
             current = F.max_pool2d(current, *layer["pool"])
     return (current, outputs) if collect else current
-

@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-
 from __future__ import annotations
 import json, shutil, subprocess, sys, tempfile
 from pathlib import Path
-
 ROOT = Path(__file__).resolve().parents[1]
 MEM = Path(__file__).resolve().parent / "mem_examples" / "tiny_stories_demo"
 RTL = ["argmax_unit.sv", "attention_unit.sv", "matvec_stream.sv", "op_sequencer.sv", "rmsnorm_unit.sv", "transformer_top.sv"]

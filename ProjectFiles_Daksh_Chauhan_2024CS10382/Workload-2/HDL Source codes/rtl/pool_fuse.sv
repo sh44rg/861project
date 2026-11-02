@@ -1,5 +1,4 @@
 `timescale 1ns/1ps
-
 module pool_fuse #(
     parameter integer P = 16,
     parameter integer AW = 17,
@@ -27,7 +26,6 @@ module pool_fuse #(
     integer p, jy, jx;
     reg ok_y, ok_x, first;
     reg signed [7:0] value, previous;
-
     always @(*) begin
         for (p = 0; p < P; p = p + 1) begin
             for (jy = 0; jy < SPAN; jy = jy + 1) begin
@@ -45,4 +43,3 @@ module pool_fuse #(
         end
     end
 endmodule
-

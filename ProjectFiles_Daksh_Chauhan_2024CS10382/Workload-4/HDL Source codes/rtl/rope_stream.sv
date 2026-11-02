@@ -1,5 +1,4 @@
 `timescale 1ns/1ps
-
 module rope_stream #(
     parameter integer DIM = 4,
     parameter integer FRAC_BITS = 14
@@ -30,7 +29,6 @@ module rope_stream #(
     reg signed [31:0] rotated;
     integer pair_index;
     reg signed [31:0] even_x, odd_x, cos_v, sin_v;
-
     function automatic signed [31:0] symmetric_round_shift;
         input signed [31:0] value;
         input integer shift;
@@ -42,7 +40,6 @@ module rope_stream #(
             symmetric_round_shift = value < 0 ? -rounded : rounded;
         end
     endfunction
-
     always @(*) begin
         pair_index = index >> 1;
         even_x = x_mem[2 * pair_index];
@@ -55,7 +52,6 @@ module rope_stream #(
             rotated = even_x * sin_v + odd_x * cos_v;
         rotated = symmetric_round_shift(rotated, FRAC_BITS);
     end
-
     always @(posedge clk) begin
         if (!rst_n) begin
             busy <= 1'b0;
@@ -98,4 +94,3 @@ module rope_stream #(
         end
     end
 endmodule
-

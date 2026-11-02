@@ -1,5 +1,4 @@
 `timescale 1ns/1ps
-
 module pool_engine #(
     parameter integer LANES = 1,
     parameter integer SYNC_READ = 0
@@ -21,7 +20,6 @@ module pool_engine #(
     output reg signed [7:0]   out_data
 );
     localparam [1:0] IDLE = 0, READ = 1, WAIT_READ = 2;
-
     reg [1:0] phase;
     reg [7:0] tap;
     reg [7:0] channel, oy, ox;
@@ -32,7 +30,6 @@ module pool_engine #(
     wire [7:0] out_w = out_w_full[7:0];
     wire [7:0] window = cfg_k * cfg_k;
     wire [7:0] group_taps = pool_group(tap, window);
-
     function automatic [7:0] pool_group;
         input [7:0] base;
         input [7:0] span;
@@ -45,14 +42,12 @@ module pool_engine #(
             pool_group = (left > LANES[7:0]) ? LANES[7:0] : left;
         end
     endfunction
-
     integer lane;
     reg [7:0] active;
     reg [7:0] cursor, ty, tx;
     reg use_l, group_any;
     reg signed [7:0] group_max;
     reg signed [15:0] y_l, x_l;
-
     always @(*) begin
         active = pool_group(tap, window);
         group_max = -8'sd128;
@@ -75,9 +70,7 @@ module pool_engine #(
             end
         end
     end
-
     reg signed [7:0] chosen;
-
     always @(posedge clk) begin
         if (!rst_n) begin
             phase <= IDLE;
@@ -173,4 +166,3 @@ module pool_engine #(
         end
     end
 endmodule
-

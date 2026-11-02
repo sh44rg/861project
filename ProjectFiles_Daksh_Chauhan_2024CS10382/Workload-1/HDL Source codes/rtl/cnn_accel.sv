@@ -1,5 +1,4 @@
 `timescale 1ns/1ps
-
 module cnn_accel #(
     parameter integer L = 32,
     parameter integer P = 32,
@@ -38,7 +37,6 @@ module cnn_accel #(
     localparam integer F_POOL_K = 18, F_POOL_S = 19, F_POOL_H = 20, F_POOL_W = 21;
     localparam integer F_PLANE = 22, F_OCG_STEP = 23, F_LAST = 25;
     localparam integer NW = P * SPAN * SPAN;
-
     reg signed [7:0] fm0 [0:FM_DEPTH-1];
     reg signed [7:0] fm1 [0:FM_DEPTH-1];
     reg [31:0]       desc [0:MAX_LAYERS*32-1];
@@ -48,7 +46,6 @@ module cnn_accel #(
     reg [P*32-1:0]   mult_rom [0:C_ROWS-1];
     reg [P*8-1:0]    shift_rom [0:C_ROWS-1];
     reg [31:0]       sizes [0:15];
-
 `ifdef FLAT_MEM
     `define ACCEL_MEM(name) name
 `else
@@ -73,7 +70,6 @@ module cnn_accel #(
 `endif
     end
 `undef ACCEL_MEM
-
     reg [2:0]  state;
     reg [7:0]  li;
     reg  [1023:0] cfg_words;
@@ -85,12 +81,10 @@ module cnn_accel #(
         end
     endgenerate
     integer f;
-
     wire is_pool = (cfg[F_TYPE] == 1);
     wire fuse = ENABLE_FUSE ? cfg[F_FUSE][0] : 1'b0;
     wire last_layer = cfg[F_LAST][0];
     wire src_is_1 = li[0];
-
     reg mac_start, pool_start;
     wire mac_busy, mac_done, pool_busy, pool_done;
     wire [RW-1:0] tap_addr, w_addr, coef_addr;
@@ -107,7 +101,6 @@ module cnn_accel #(
     wire [AW-1:0]    mac_chbase, mac_pix, mac_qrow;
     wire [7:0]       mac_qy, mac_ry, mac_qx, mac_rx;
     wire [P*8-1:0]   mac_data;
-
     mac_engine #(.L(L), .P(P), .AW(AW), .RW(RW)) mac (
         .clk(clk), .rst_n(rst_n), .start(mac_start),
         .cfg_in_h(cfg[F_IN_H][7:0]), .cfg_in_w(cfg[F_IN_W][7:0]),
@@ -128,13 +121,11 @@ module cnn_accel #(
         .out_pix(mac_pix), .out_qy(mac_qy), .out_ry(mac_ry), .out_qx(mac_qx),
         .out_rx(mac_rx), .out_qrow(mac_qrow), .out_data(mac_data)
     );
-
     wire [15:0] pool_in_addr [0:POOL_LANES-1];
     wire signed [7:0] pool_in_data [0:POOL_LANES-1];
     wire pool_we;
     wire [15:0] pool_out_addr;
     wire signed [7:0] pool_out_data;
-
     pool_engine #(.LANES(POOL_LANES), .SYNC_READ(FM_REPLICAS != 0)) pool (
         .clk(clk), .rst_n(rst_n), .start(pool_start),
         .cfg_channels(cfg[F_IN_C][7:0]), .cfg_in_h(cfg[F_IN_H][7:0]),
@@ -143,12 +134,10 @@ module cnn_accel #(
         .in_addr(pool_in_addr), .in_data(pool_in_data),
         .out_we(pool_we), .out_addr(pool_out_addr), .out_data(pool_out_data)
     );
-
     wire [NW-1:0]    fuse_we;
     wire [NW*AW-1:0] fuse_addr;
     wire [NW*8-1:0]  fuse_wdata;
     wire [NW*8-1:0]  fuse_old;
-
     pool_fuse #(.P(P), .AW(AW), .SPAN(SPAN)) fuser (
         .valid(mac_valid && fuse), .mask(mac_mask), .chbase(mac_chbase),
         .plane(cfg[F_PLANE][AW-1:0]),
@@ -158,9 +147,7 @@ module cnn_accel #(
         .data(mac_data), .old_data(fuse_old),
         .we(fuse_we), .addr(fuse_addr), .wdata(fuse_wdata)
     );
-
     integer i, n;
-
     always @(posedge clk) begin
         tap_q <= tap_rom[tap_addr];
         w_q <= w_rom[w_addr];
@@ -168,7 +155,6 @@ module cnn_accel #(
         mult_q <= mult_rom[coef_addr];
         shift_q <= shift_rom[coef_addr];
     end
-
     genvar gr;
     generate
         if (FM_REPLICAS == 0) begin : legacy_fm_reads
@@ -204,13 +190,11 @@ module cnn_accel #(
             assign fuse_old = {NW*8{1'b0}};
         end
     endgenerate
-
     reg [AW-1:0] waddr;
     reg signed [7:0] wval;
     reg signed [7:0] best;
     reg have_best;
     reg [15:0] best_index;
-
     generate
         if (FM_REPLICAS == 0) begin : legacy_fm_writes
             always @(posedge clk) begin
@@ -242,7 +226,6 @@ module cnn_accel #(
             end
         end
     endgenerate
-
     reg signed [7:0] scan_best;
     reg scan_have;
     reg [15:0] scan_index;
@@ -268,9 +251,7 @@ module cnn_accel #(
             best_index <= scan_index;
         end
     end
-
     assign busy = (state != S_IDLE);
-
     always @(posedge clk) begin
         if (!rst_n) begin
             state <= S_IDLE;
@@ -331,4 +312,3 @@ module cnn_accel #(
         end
     end
 endmodule
-

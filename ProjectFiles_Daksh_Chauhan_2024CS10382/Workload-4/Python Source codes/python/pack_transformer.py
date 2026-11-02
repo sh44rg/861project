@@ -1,33 +1,16 @@
 #!/usr/bin/env python3
-
-
-
-
-
-
-
-
-
-
 from __future__ import annotations
-
 import argparse
 import json
 import math
 import sys
 from pathlib import Path
-
 import numpy as np
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from export import pad_columns, write_hex
 from fixed import arithmetic_contract
 from ref_int import IntegerTransformer
-
-
 NAMES = ("wq", "wk", "wv", "wo", "w1", "w2", "w3")
-
-
 def _shapes(cfg: dict) -> list[tuple[str, int, int]]:
     dim = int(cfg["dim"])
     hidden = int(cfg["hidden_dim"])
@@ -41,8 +24,6 @@ def _shapes(cfg: dict) -> list[tuple[str, int, int]]:
         ("w2", dim, hidden),
         ("w3", hidden, dim),
     ]
-
-
 def _rope_table(seq_len: int, head_dim: int) -> tuple[np.ndarray, np.ndarray]:
     pairs = head_dim // 2
     cos = np.empty(seq_len * pairs, dtype=np.int16)
@@ -55,15 +36,9 @@ def _rope_table(seq_len: int, head_dim: int) -> tuple[np.ndarray, np.ndarray]:
             cos[index] = int(np.clip(math.floor(math.cos(angle) * 16384 + 0.5), -32768, 32767))
             sin[index] = int(np.clip(math.floor(math.sin(angle) * 16384 + 0.5), -32768, 32767))
     return cos, sin
-
-
 def _chunks(in_dim: int, lanes: int) -> int:
     return -(-in_dim // lanes)
-
-
 def check_rows(cfg: dict, rows: int) -> None:
-    
-
     if rows < 1 or (rows > 1 and rows % 2):
         raise ValueError("--rows must be 1 or an even number")
     dims = {"dim": int(cfg["dim"]), "kv_dim": int(cfg["dim"]) * int(cfg["n_kv_heads"]) // int(cfg["n_heads"]),
@@ -71,12 +46,7 @@ def check_rows(cfg: dict, rows: int) -> None:
     bad = {name: value for name, value in dims.items() if value % rows}
     if bad:
         raise ValueError(f"--rows {rows} does not divide {bad}")
-
-
 def _pack_matrix(weight: np.ndarray, lanes: int, rows: int = 1) -> list[list[int]]:
-    
-
-
     padded = pad_columns(weight, lanes)
     if padded.shape[0] % rows:
         raise ValueError("output dimension is not a multiple of --rows")
@@ -85,12 +55,8 @@ def _pack_matrix(weight: np.ndarray, lanes: int, rows: int = 1) -> list[list[int
         flat = padded[slot::rows].reshape(-1)
         banks.extend(flat[lane::lanes].astype(np.int16).tolist() for lane in range(lanes))
     return banks
-
-
 def _rebuild(banks: list[list[int]], base: int, out_dim: int, in_dim: int,
              lanes: int, rows: int = 1) -> np.ndarray:
-    
-
     chunks = _chunks(in_dim, lanes)
     rebuilt = np.zeros((out_dim, chunks * lanes), dtype=np.int8)
     for row in range(out_dim):
@@ -100,8 +66,6 @@ def _rebuild(banks: list[list[int]], base: int, out_dim: int, in_dim: int,
                 rebuilt[row, chunk * lanes + lane] = np.int8(
                     banks[slot * lanes + lane][base + group * chunks + chunk])
     return rebuilt[:, :in_dim]
-
-
 def pack(model_path: Path, output: Path, prompt: list[int], forwards: int,
          golden_path: Path | None = None, cache_bits: int = 8,
          context_len: int | None = None, rows: int = 1) -> None:
@@ -120,7 +84,6 @@ def pack(model_path: Path, output: Path, prompt: list[int], forwards: int,
     check_rows(cfg, rows)
     weights = np.load(model_path.parent / meta["weights"])
     output.mkdir(parents=True, exist_ok=True)
-
     banks: list[list[int]] = [[] for _ in range(lanes * rows)]
     multipliers: list[int] = []
     shifts: list[int] = []
@@ -140,7 +103,6 @@ def pack(model_path: Path, output: Path, prompt: list[int], forwards: int,
             cursor += (out_dim // rows) * _chunks(in_dim, lanes)
             multipliers.extend(int(value) for value in weights[f"{key}.multiplier"])
             shifts.extend(int(value) for value in weights[f"{key}.shift"])
-
     classifier = weights["classifier.weight"]
     parts = _pack_matrix(classifier, lanes, rows)
     for bank in range(lanes * rows):
@@ -152,7 +114,6 @@ def pack(model_path: Path, output: Path, prompt: list[int], forwards: int,
     shifts.extend(int(value) for value in weights["classifier.shift"])
     if len({len(bank) for bank in banks}) != 1:
         raise SystemExit("lane banks have different lengths")
-
     for stale in output.glob("w.lane*.mem"):
         stale.unlink()
     for bank in range(lanes * rows):
@@ -173,7 +134,6 @@ def pack(model_path: Path, output: Path, prompt: list[int], forwards: int,
         "SILU_SHIFT": contract["silu_shift"],
         "ROWS": rows,
     }, indent=2) + "\n")
-
     model = IntegerTransformer(model_path, None, cache_bits=cache_bits)
     seen: list[int] = []
     logits = None
@@ -202,8 +162,6 @@ def pack(model_path: Path, output: Path, prompt: list[int], forwards: int,
         f"packed transformer banks={len(banks[0])} coeffs={len(multipliers)} "
         f"forwards={forwards} outputs={' '.join(map(str, seen))}"
     )
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", type=Path, default=Path("build/demo/model.json"))
@@ -225,8 +183,5 @@ def main():
              args.cache_bits, args.context, args.rows)
     except ValueError as exc:
         parser.error(str(exc))
-
-
 if __name__ == "__main__":
     main()
-

@@ -1,43 +1,18 @@
-
-
-
-
-
-
-
-
-
-
-
-
 from __future__ import annotations
-
 import json
 from pathlib import Path
-
 import numpy as np
-
 import datasets
 import nets
 from fixed import choose_multiplier
-
 ROOT = Path(__file__).resolve().parents[1]
 PERCENTILES = (99.9, 99.99, 99.999, 100.0)
-
-
 def model_dir(name: str) -> Path:
     return ROOT / "models" / name
-
-
 def _round_half_away(values: np.ndarray) -> np.ndarray:
     return np.floor(np.abs(values) + 0.5) * np.sign(values)
-
-
 def calibrate(folded, spec, images: np.ndarray, percentile: float) -> list[float]:
-    
-
     import torch
-
     peaks = [[] for _ in spec["layers"]]
     for start in range(0, len(images), 500):
         batch = datasets.normalise(spec["dataset"], images[start:start + 500])
@@ -51,8 +26,6 @@ def calibrate(folded, spec, images: np.ndarray, percentile: float) -> list[float
         peak = float(np.percentile(merged[merged > 0] if np.any(merged > 0) else merged, percentile))
         scales.append(max(peak, 1e-8) / 127.0)
     return scales
-
-
 def quantise(folded, spec, out_scales: list[float]) -> list[dict]:
     layers = []
     in_scale = datasets.input_scale(spec["dataset"])
@@ -76,23 +49,14 @@ def quantise(folded, spec, out_scales: list[float]) -> list[dict]:
         in_scale = out_scale
     check_accumulator_bound(layers)
     return layers
-
-
 def check_accumulator_bound(layers: list[dict]):
-    
-
     for index, layer in enumerate(layers):
         weight = layer["weight"].reshape(layer["weight"].shape[0], -1).astype(np.int64)
         worst = np.abs(weight).sum(axis=1) * 128 + np.abs(layer["bias"].astype(np.int64))
         if np.any(worst >= 2**31):
             raise ValueError(f"layer {index} may overflow the 32-bit accumulator")
-
-
 def requant(acc, multiplier, shift, relu: bool):
-    
-
     import torch
-
     view = (1, -1) + (1,) * (acc.dim() - 2)
     mult = torch.as_tensor(multiplier, dtype=torch.int64).view(view)
     shifts = torch.as_tensor(shift, dtype=torch.int64).view(view)
@@ -100,19 +64,9 @@ def requant(acc, multiplier, shift, relu: bool):
     rounded = (product.abs() + (torch.ones_like(shifts) << (shifts - 1))) >> shifts
     value = torch.where(product < 0, -rounded, rounded).clamp(-128, 127)
     return value.clamp(min=0) if relu else value
-
-
 def int_forward(layers: list[dict], spec: dict, x_int8: np.ndarray, collect: bool = False):
-    
-
-
-
-
-
-
     import torch
     import torch.nn.functional as F
-
     current = torch.from_numpy(np.asarray(x_int8, dtype=np.float64))
     if current.dim() == 3:
         current = current[None]
@@ -133,16 +87,12 @@ def int_forward(layers: list[dict], spec: dict, x_int8: np.ndarray, collect: boo
             outputs.append(current.to(torch.int8).numpy())
     logits = current.to(torch.int8).numpy()
     return (logits, outputs) if collect else logits
-
-
 def int_predict(layers, spec, images_uint8: np.ndarray, batch: int = 500) -> np.ndarray:
     logits = []
     for start in range(0, len(images_uint8), batch):
         x = datasets.quantise_input(spec["dataset"], images_uint8[start:start + batch])
         logits.append(int_forward(layers, spec, x))
     return np.concatenate(logits).argmax(axis=1)
-
-
 def save(name: str, layers: list[dict], info: dict):
     directory = model_dir(name)
     directory.mkdir(parents=True, exist_ok=True)
@@ -152,8 +102,6 @@ def save(name: str, layers: list[dict], info: dict):
             arrays[f"l{index}_{key}"] = value
     np.savez_compressed(directory / "quantized.npz", **arrays)
     (directory / "metrics.json").write_text(json.dumps(info, indent=2) + "\n")
-
-
 def load(name: str) -> tuple[dict, list[dict]]:
     spec = nets.SPECS[name]
     blob = np.load(model_dir(name) / "quantized.npz")
@@ -161,4 +109,3 @@ def load(name: str) -> tuple[dict, list[dict]]:
     for index in range(len(spec["layers"])):
         layers.append({key: blob[f"l{index}_{key}"] for key in ("weight", "bias", "multiplier", "shift")})
     return spec, layers
-

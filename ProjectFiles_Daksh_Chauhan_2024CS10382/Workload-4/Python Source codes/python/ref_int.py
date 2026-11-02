@@ -1,16 +1,11 @@
 #!/usr/bin/env python3
-
-
 from __future__ import annotations
-
 import argparse
 import json
 import math
 import sys
 from pathlib import Path
-
 import numpy as np
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fixed import (
     arithmetic_contract,
@@ -22,8 +17,6 @@ from fixed import (
     silu_gate,
     softmax_weighted_value,
 )
-
-
 class IntegerTransformer:
     def __init__(self, model_path: Path, debug_dir: Path | None = None,
                  cache_bits: int = 8):
@@ -46,7 +39,6 @@ class IntegerTransformer:
         self.v_cache: list[list[np.ndarray]] = [
             [] for _ in range(self.cfg["n_layers"])
         ]
-
     def _matrix(self, name: str, vector: np.ndarray) -> np.ndarray:
         return matvec(
             self.weights[f"{name}.weight"],
@@ -54,7 +46,6 @@ class IntegerTransformer:
             self.weights[f"{name}.multiplier"],
             self.weights[f"{name}.shift"],
         )
-
     def _dump(self, token_position: int, layer: int | str, name: str, value):
         if self.debug_dir is None:
             return
@@ -64,7 +55,6 @@ class IntegerTransformer:
         with (self.debug_dir / f"{prefix}.txt").open("w") as stream:
             for item in array.reshape(-1):
                 stream.write(f"{int(item)}\n")
-
     def _rope_table(self, position: int, head_dim: int):
         pairs = head_dim // 2
         cos = np.empty(pairs, dtype=np.int16)
@@ -75,7 +65,6 @@ class IntegerTransformer:
             cos[pair] = int(np.clip(math.floor(math.cos(angle) * 16384 + 0.5), -32768, 32767))
             sin[pair] = int(np.clip(math.floor(math.sin(angle) * 16384 + 0.5), -32768, 32767))
         return cos, sin
-
     def _attention(self, layer: int, q: np.ndarray, k: np.ndarray, v: np.ndarray):
         cfg = self.cfg
         head_dim = cfg["dim"] // cfg["n_heads"]
@@ -87,11 +76,9 @@ class IntegerTransformer:
             q_heads[head] = rope(q_heads[head], cos, sin)
         for head in range(cfg["n_kv_heads"]):
             k_heads[head] = rope(k_heads[head], cos, sin)
-
         if self.cache_bits == 4:
             k_heads = np.clip(k_heads, -8, 7).astype(np.int8)
             v_heads = np.clip(v_heads, -8, 7).astype(np.int8)
-
         self.k_cache[layer].append(k_heads)
         self.v_cache[layer].append(v_heads)
         output = np.empty_like(q_heads)
@@ -113,7 +100,6 @@ class IntegerTransformer:
             )
             output[q_head] = softmax_weighted_value(scores, values, self.contract["exp_lut"])
         return output.reshape(-1), q_heads.reshape(-1), k_heads.reshape(-1)
-
     def forward_token(self, token: int) -> np.ndarray:
         cfg = self.cfg
         if not 0 <= token < cfg["vocab_size"]:
@@ -124,7 +110,6 @@ class IntegerTransformer:
         self.layer_outputs: list[np.ndarray] = []
         x = self.weights["embedding"][token].astype(np.int8)
         self._dump(position, "in", "embedding", x)
-
         for layer in range(cfg["n_layers"]):
             norm = rmsnorm(x, self.contract["norm_scale"])
             self._dump(position, layer, "att_norm", norm)
@@ -138,7 +123,6 @@ class IntegerTransformer:
             projected = self._matrix(f"layer{layer}.wo", attention)
             x = residual_add(x, projected)
             self._dump(position, layer, "att_residual", x)
-
             norm = rmsnorm(x, self.contract["norm_scale"])
             gate = self._matrix(f"layer{layer}.w1", norm)
             up = self._matrix(f"layer{layer}.w3", norm)
@@ -147,14 +131,12 @@ class IntegerTransformer:
             x = residual_add(x, down)
             self.layer_outputs.append(x.copy())
             self._dump(position, layer, "ffn_residual", x)
-
         final_norm = rmsnorm(x, self.contract["norm_scale"])
         logits = self._matrix("classifier", final_norm)
         self._dump(position, "final", "norm", final_norm)
         self._dump(position, "final", "logits", logits)
         self.position += 1
         return logits
-
     def generate(self, prompt: list[int], new_tokens: int):
         if not prompt:
             raise ValueError("prompt must contain at least one token")
@@ -173,8 +155,6 @@ class IntegerTransformer:
             generated.append(token)
             logits = self.forward_token(token)
         return generated, logits
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", type=Path, required=True)
@@ -195,8 +175,5 @@ def main():
     print("prompt:", " ".join(map(str, prompt)))
     print("generated:", " ".join(map(str, generated)))
     print(f"wrote {output} and {debug}")
-
-
 if __name__ == "__main__":
     main()
-

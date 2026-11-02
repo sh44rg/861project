@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-
 from __future__ import annotations
 import argparse, json, shutil, subprocess, sys, tempfile
 from pathlib import Path
-
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_NAME = "mlp"
 MODEL_DIR = Path(__file__).resolve().parent / "mem_examples" / MODEL_NAME
 RTL_NAMES = ["requant_relu.sv", "mac_engine.sv", "pool_fuse.sv", "pool_engine.sv", "feature_ram_replica.sv", "cnn_accel.sv"]
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sim", choices=("icarus", "xsim"), default="icarus")
@@ -29,7 +26,6 @@ def main():
             subprocess.run(command, cwd=ROOT, check=True)
             subprocess.run(["vvp", "-n", str(binary)], cwd=ROOT, check=True)
         return
-
     for tool in ("xvlog", "xelab", "xsim"):
         if not shutil.which(tool):
             raise SystemExit(f"{tool} not found; source Vivado's settings64.sh first.")
@@ -60,6 +56,5 @@ def main():
             if (work / output).is_file():
                 shutil.copy2(work / output, MODEL_DIR / output)
         print(f"Vivado waveform saved to {MODEL_DIR / 'tb_cnn_accel_sim.wdb'}")
-
 if __name__ == "__main__":
     main()

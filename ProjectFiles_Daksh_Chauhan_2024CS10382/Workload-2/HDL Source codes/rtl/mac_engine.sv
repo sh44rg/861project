@@ -1,5 +1,4 @@
 `timescale 1ns/1ps
-
 module mac_engine #(
     parameter integer L = 64,
     parameter integer P = 16,
@@ -51,7 +50,6 @@ module mac_engine #(
     output reg  [P*8-1:0]     out_data
 );
     integer l, p;
-
     reg               issuing;
     reg [15:0]        ocg, n_ocg, g;
     reg [7:0]         oy, ox, qy, ry, qx, rx;
@@ -59,23 +57,19 @@ module mac_engine #(
     reg signed [23:0] row_base;
     reg [AW-1:0]      pix, qrow, chbase;
     reg [RW-1:0]      w_row, ocg_row;
-
     wire last_g = (g + 16'd1 == cfg_groups);
     wire last_x = (ox + 8'd1 == cfg_out_w);
     wire last_y = (oy + 8'd1 == cfg_out_h);
     wire last_c = (ocg + 16'd1 == n_ocg);
-
     assign tap_addr = cfg_tap_base + g;
     assign w_addr = w_row;
     assign coef_addr = cfg_coef_base + ocg;
-
     reg               b_valid, b_first, b_last, b_final;
     reg signed [15:0] b_y0, b_x0;
     reg signed [23:0] b_base;
     reg [15:0]        b_ocg;
     reg [AW-1:0]      b_pix, b_qrow, b_chbase;
     reg [7:0]         b_qy, b_ry, b_qx, b_rx;
-
     reg [L-1:0]       lane_ok;
     reg [31:0]        entry;
     reg signed [15:0] ly, lx;
@@ -92,7 +86,6 @@ module mac_engine #(
             act_addr[l*AW +: AW] = lane_ok[l] ? laddr[AW-1:0] : {AW{1'b0}};
         end
     end
-
     reg               c_valid, c_first, c_last, c_final;
     reg [L-1:0]       c_mask;
     reg [P*L*8-1:0]   c_w;
@@ -101,7 +94,6 @@ module mac_engine #(
     reg [15:0]        c_ocg;
     reg [AW-1:0]      c_pix, c_qrow, c_chbase;
     reg [7:0]         c_qy, c_ry, c_qx, c_rx;
-
     localparam integer N = (L <= 1) ? 1 : (1 << $clog2(L));
     wire [P*32-1:0] partial;
     genvar gc, gt;
@@ -141,7 +133,6 @@ module mac_engine #(
             end
         end
     endgenerate
-
     reg               d_valid, d_first, d_last, d_final;
     reg [P*32-1:0]    d_partial;
     reg [P*32-1:0]    d_bias, d_mult;
@@ -150,7 +141,6 @@ module mac_engine #(
     reg [AW-1:0]      d_pix, d_qrow, d_chbase;
     reg [7:0]         d_qy, d_ry, d_qx, d_rx;
     reg [P*32-1:0]    acc;
-
     reg               e_valid, e_final;
     reg [P*32-1:0]    e_sum;
     reg [P*32-1:0]    e_mult;
@@ -158,7 +148,6 @@ module mac_engine #(
     reg [15:0]        e_ocg;
     reg [AW-1:0]      e_pix, e_qrow, e_chbase;
     reg [7:0]         e_qy, e_ry, e_qx, e_rx;
-
     wire [P*8-1:0] requant_y;
     genvar gp;
     generate
@@ -172,9 +161,7 @@ module mac_engine #(
             );
         end
     endgenerate
-
     reg signed [31:0] sum_now;
-
     always @(posedge clk) begin
         if (!rst_n) begin
             busy <= 1'b0;
@@ -191,7 +178,6 @@ module mac_engine #(
             e_final <= 1'b0;
         end else begin
             done <= 1'b0;
-
             if (start && !busy) begin
                 busy <= 1'b1;
                 issuing <= 1'b1;
@@ -252,7 +238,6 @@ module mac_engine #(
                     end
                 end
             end
-
             b_valid <= issuing;
             b_first <= (g == 0);
             b_last <= last_g;
@@ -263,7 +248,6 @@ module mac_engine #(
             b_ocg <= ocg;
             b_pix <= pix; b_qrow <= qrow; b_chbase <= chbase;
             b_qy <= qy; b_ry <= ry; b_qx <= qx; b_rx <= rx;
-
             c_valid <= b_valid;
             c_first <= b_first;
             c_last <= b_last;
@@ -276,7 +260,6 @@ module mac_engine #(
             c_ocg <= b_ocg;
             c_pix <= b_pix; c_qrow <= b_qrow; c_chbase <= b_chbase;
             c_qy <= b_qy; c_ry <= b_ry; c_qx <= b_qx; c_rx <= b_rx;
-
             d_valid <= c_valid;
             d_first <= c_first;
             d_last <= c_last;
@@ -288,7 +271,6 @@ module mac_engine #(
             d_ocg <= c_ocg;
             d_pix <= c_pix; d_qrow <= c_qrow; d_chbase <= c_chbase;
             d_qy <= c_qy; d_ry <= c_ry; d_qx <= c_qx; d_rx <= c_rx;
-
             e_valid <= d_valid && d_last;
             e_final <= d_valid && d_final;
             for (p = 0; p < P; p = p + 1) begin
@@ -302,7 +284,6 @@ module mac_engine #(
             e_ocg <= d_ocg;
             e_pix <= d_pix; e_qrow <= d_qrow; e_chbase <= d_chbase;
             e_qy <= d_qy; e_ry <= d_ry; e_qx <= d_qx; e_rx <= d_rx;
-
             out_valid <= e_valid;
             out_data <= requant_y;
             for (p = 0; p < P; p = p + 1)
@@ -318,4 +299,3 @@ module mac_engine #(
         end
     end
 endmodule
-

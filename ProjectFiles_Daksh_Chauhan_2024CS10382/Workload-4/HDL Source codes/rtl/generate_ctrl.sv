@@ -1,5 +1,4 @@
 `timescale 1ns/1ps
-
 module generate_ctrl #(
     parameter integer SEQ = 16,
     parameter integer VOCAB = 32,
@@ -8,7 +7,6 @@ module generate_ctrl #(
 ) (
     input  wire                           clk,
     input  wire                           rst_n,
-
     input  wire                           start,
     input  wire [15:0]                    prompt_len,
     input  wire [15:0]                    max_new_tokens,
@@ -28,7 +26,6 @@ module generate_ctrl #(
     input  wire [((SEQ <= 1) ? 1 : $clog2(SEQ))-1:0] out_rd_addr,
     output reg  [15:0]                    out_rd_data,
     output reg  [31:0]                    total_cycles,
-
     output reg                            core_rst_n,
     output reg                            core_start,
     output reg  [BATCH*16-1:0]            core_token_id,
@@ -40,13 +37,10 @@ module generate_ctrl #(
 );
     localparam integer PROMPT_AW = (PROMPT_DEPTH <= 1) ? 1 : $clog2(PROMPT_DEPTH);
     localparam integer OUT_AW = (SEQ <= 1) ? 1 : $clog2(SEQ);
-
     localparam [2:0] S_IDLE = 3'd0, S_CLEAR0 = 3'd1, S_CLEAR1 = 3'd2, S_FETCH = 3'd3,
                      S_ISSUE = 3'd4, S_RUN = 3'd5, S_NEXT = 3'd6, S_FINISH = 3'd7;
-
     reg [15:0] prompt_mem [0:PROMPT_DEPTH-1];
     reg [15:0] out_mem [0:SEQ-1];
-
     reg [2:0]  state;
     reg [15:0] lat_prompt_len;
     reg [15:0] lat_new;
@@ -57,9 +51,7 @@ module generate_ctrl #(
     reg [15:0] call_n;
     reg [15:0] last_token;
     reg [15:0] prompt_rd [0:BATCH-1];
-
     assign busy = (state != S_IDLE);
-
     wire batching = (BATCH > 1) && lat_skip && (pass < lat_prompt_len);
     wire [15:0] prompt_left = lat_prompt_len - pass;
     wire [15:0] call_now = batching ? ((prompt_left < BATCH) ? prompt_left : BATCH) : 16'd1;
@@ -81,7 +73,6 @@ module generate_ctrl #(
     wire request_bad = (prompt_len == 16'd0) || (max_new_tokens == 16'd0) ||
                        ({16'd0, prompt_len} > PROMPT_DEPTH) || (request_passes > SEQ);
     wire last_new = ({16'd0, gen_count} + 32'd1 >= {16'd0, lat_new});
-
 `ifndef SYNTHESIS
     initial begin
         if (SEQ < 1 || SEQ > 65535 || VOCAB < 1 || VOCAB > 65536 ||
@@ -89,7 +80,6 @@ module generate_ctrl #(
             $fatal(1, "generate_ctrl geometry is not supported");
     end
 `endif
-
     integer rk;
     always @(posedge clk) begin
         if (prompt_we && state == S_IDLE && prompt_addr < PROMPT_DEPTH)
@@ -98,7 +88,6 @@ module generate_ctrl #(
             prompt_rd[rk] <= (pass + rk < PROMPT_DEPTH) ? prompt_mem[pass + rk] : 16'd0;
         out_rd_data <= out_mem[out_rd_addr];
     end
-
     always @(posedge clk) begin
         if (!rst_n) begin
             state <= S_IDLE;
@@ -128,7 +117,6 @@ module generate_ctrl #(
             core_start <= 1'b0;
             if (state != S_IDLE)
                 total_cycles <= total_cycles + 32'd1;
-
             case (state)
                 S_IDLE: begin
                     core_rst_n <= 1'b1;
@@ -207,4 +195,3 @@ module generate_ctrl #(
         end
     end
 endmodule
-

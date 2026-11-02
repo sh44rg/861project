@@ -1,5 +1,4 @@
 `timescale 1ns/1ps
-
 module matvec_engine #(
     parameter integer IN_DIM = 8,
     parameter integer OUT_DIM = 5,
@@ -27,7 +26,6 @@ module matvec_engine #(
     localparam integer BANK_DEPTH = (OUT_DIM * IN_DIM + LANES - 1) / LANES;
     localparam integer ROW_W = (OUT_DIM <= 1) ? 1 : $clog2(OUT_DIM);
     localparam integer CHUNK_W = (CHUNKS <= 1) ? 1 : $clog2(CHUNKS);
-
     reg signed [7:0] x_mem [0:IN_DIM-1];
     reg signed [7:0] weight_mem0 [0:BANK_DEPTH-1];
     reg signed [7:0] weight_mem1 [0:BANK_DEPTH-1];
@@ -38,14 +36,12 @@ module matvec_engine #(
     reg [ROW_W-1:0] row;
     reg [CHUNK_W-1:0] chunk;
     reg signed [63:0] accumulator;
-
     integer lane;
     integer input_index;
     integer flat_index, bank_index;
     reg signed [7:0] lane_weight;
     reg signed [63:0] cycle_sum;
     reg signed [63:0] next_accumulator;
-
     function automatic signed [7:0] requantize;
         input signed [63:0] acc;
         input signed [31:0] multiplier;
@@ -70,7 +66,6 @@ module matvec_engine #(
                 requantize = rounded[7:0];
         end
     endfunction
-
     initial begin
         if (LANES != 4)
             $fatal(1, "matvec_engine only supports LANES=4 for now (the memory wrapper is hard-wired to 4 banks)");
@@ -84,7 +79,6 @@ module matvec_engine #(
         $readmemh(MULTIPLIER_FILE, multiplier_mem);
         $readmemh(SHIFT_FILE, shift_mem);
     end
-
     always @(*) begin
         cycle_sum = 0;
         input_index = 0;
@@ -106,7 +100,6 @@ module matvec_engine #(
         end
         next_accumulator = accumulator + cycle_sum;
     end
-
     always @(posedge clk) begin
         if (!rst_n) begin
             busy <= 1'b0;
@@ -122,7 +115,6 @@ module matvec_engine #(
             out_valid <= 1'b0;
             if (x_we)
                 x_mem[x_addr] <= x_data;
-
             if (start && !busy) begin
                 busy <= 1'b1;
                 row <= 0;
@@ -152,4 +144,3 @@ module matvec_engine #(
         end
     end
 endmodule
-

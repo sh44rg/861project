@@ -1,16 +1,5 @@
 #!/usr/bin/env python3
-
-
-
-
-
-
-
-
-
-
 from __future__ import annotations
-
 import argparse
 import hashlib
 import json
@@ -20,25 +9,18 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-
 ROOT = Path(__file__).resolve().parents[1]
 RTL = ["rtl/requant_relu.sv", "rtl/mac_engine.sv", "rtl/pool_fuse.sv",
        "rtl/pool_engine.sv", "rtl/feature_ram_replica.sv", "rtl/cnn_accel.sv"]
 BENCH = "tb/tb_cnn_accel.sv"
-
-
 def _params(directory: Path) -> dict:
     return json.loads((directory / "reference.json").read_text())["params"]
-
-
 def _mem_dir(directory: Path) -> str:
     resolved = directory.resolve()
     try:
         return str(resolved.relative_to(ROOT)) + "/"
     except ValueError:
         return str(resolved) + "/"
-
-
 def build(directory: Path) -> Path:
     params = _params(directory)
     mem_dir = _mem_dir(directory)
@@ -55,12 +37,8 @@ def build(directory: Path) -> Path:
     command += [str(src) for src in sources]
     subprocess.run(command, check=True, cwd=ROOT)
     return vvp
-
-
 LAYER = re.compile(r"layer (\d+): (\d+)/(\d+) INT8 values match the PyTorch reference, (\d+) cycles")
 PASS = re.compile(r"PASS cnn_accel class=(\d+) label=(-?\d+) cycles=(\d+)")
-
-
 def parse(log: str, returncode: int = 0) -> dict:
     layers = [
         {"layer": int(m[0]), "match": int(m[1]), "count": int(m[2]), "cycles": int(m[3])}
@@ -80,11 +58,7 @@ def parse(log: str, returncode: int = 0) -> dict:
         "layers": layers,
         "log": log,
     }
-
-
 def build_verilator(directory: Path) -> Path:
-    
-
     params = _params(directory)
     mem_dir = _mem_dir(directory)
     key = hashlib.sha1(json.dumps([params, mem_dir]).encode()).hexdigest()[:12]
@@ -102,17 +76,11 @@ def build_verilator(directory: Path) -> Path:
     command += [str(src) for src in sources]
     subprocess.run(command, check=True, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return binary
-
-
 def run_verilator(directory: Path) -> dict:
     binary = build_verilator(directory)
     result = subprocess.run([str(binary)], cwd=ROOT, capture_output=True, text=True)
     return _result(directory, result)
-
-
 def run(directory: Path, simulator: str = "auto") -> dict:
-    
-
     if simulator not in ("auto", "icarus", "verilator", "xsim"):
         raise ValueError(f"unknown simulator {simulator}")
     if simulator == "xsim":
@@ -120,14 +88,10 @@ def run(directory: Path, simulator: str = "auto") -> dict:
     if simulator == "verilator" or (simulator == "auto" and shutil.which("verilator")):
         return run_verilator(directory)
     return run_icarus(directory)
-
-
 def run_icarus(directory: Path) -> dict:
     vvp = build(directory)
     result = subprocess.run(["vvp", "-n", str(vvp)], cwd=ROOT, capture_output=True, text=True)
     return _result(directory, result)
-
-
 def _result(directory: Path, process: subprocess.CompletedProcess) -> dict:
     result = parse(process.stdout + process.stderr, process.returncode)
     reference = json.loads((directory / "reference.json").read_text())
@@ -137,15 +101,7 @@ def _result(directory: Path, process: subprocess.CompletedProcess) -> dict:
                             and all(item["count"] == layer["out_size"]
                                     for item, layer in zip(result["layers"], expected)))
     return result
-
-
 def run_xsim(directory: Path) -> dict:
-    
-
-
-
-
-
     for tool in ("xvlog", "xelab", "xsim"):
         if shutil.which(tool) is None:
             raise SystemExit(f"{tool} not found: source Vivado's settings64.sh first")
@@ -177,8 +133,6 @@ def run_xsim(directory: Path) -> dict:
     if parsed["passed"] and (cwd / waveform).is_file():
         print(f"Vivado waveform saved to {cwd / waveform}")
     return parsed
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path, nargs="?", default=ROOT / "build" / "run")
@@ -189,8 +143,5 @@ def main():
     result = run(args.directory, "xsim" if args.xsim else args.sim)
     print(result["log"].rstrip())
     sys.exit(0 if result["passed"] else 1)
-
-
 if __name__ == "__main__":
     main()
-

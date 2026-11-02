@@ -1,5 +1,4 @@
 `timescale 1ns/1ps
-
 module op_sequencer #(
     parameter integer N_LAYERS = 2
 ) (
@@ -25,12 +24,10 @@ module op_sequencer #(
     localparam [3:0] OP_FINAL_NORM = 8;
     localparam [3:0] OP_CLASSIFIER = 9;
     localparam [3:0] OP_ARGMAX = 10;
-
     reg waiting;
     reg in_final;
     reg skip_q;
     reg [2:0] phase;
-
     always @(posedge clk) begin
         if (!rst_n) begin
             busy <= 1'b0;
@@ -93,4 +90,3 @@ module op_sequencer #(
         end
     end
 endmodule
-

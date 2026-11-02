@@ -1,14 +1,8 @@
-
-
 from __future__ import annotations
-
 import gzip
 import struct
 from pathlib import Path
-
 import numpy as np
-
-
 def _images(path: Path) -> np.ndarray:
     with gzip.open(path, "rb") as stream:
         header = stream.read(16)
@@ -22,8 +16,6 @@ def _images(path: Path) -> np.ndarray:
         raise ValueError(f"{path}: IDX image dimensions do not match payload length")
     data = np.frombuffer(payload, dtype=np.uint8)
     return data.reshape(count, rows, cols).copy()
-
-
 def _labels(path: Path) -> np.ndarray:
     with gzip.open(path, "rb") as stream:
         header = stream.read(8)
@@ -36,8 +28,6 @@ def _labels(path: Path) -> np.ndarray:
     if count <= 0 or len(payload) != count:
         raise ValueError(f"{path}: IDX label count does not match payload length")
     return np.frombuffer(payload, dtype=np.uint8).copy()
-
-
 def load_mnist(directory: Path):
     data = (
         _images(directory / "train-images-idx3-ubyte.gz"),
@@ -48,4 +38,3 @@ def load_mnist(directory: Path):
     if len(data[0]) != len(data[1]) or len(data[2]) != len(data[3]):
         raise ValueError("MNIST image and label counts do not match")
     return data
-

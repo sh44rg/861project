@@ -1,37 +1,17 @@
 #!/usr/bin/env python3
-
-
-
-
-
-
-
-
-
-
-
-
-
 from __future__ import annotations
-
 import argparse
 import json
 import subprocess
 import sys
 import time
 from pathlib import Path
-
 import numpy as np
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 from llama_float import Tokenizer
 from ref_int import IntegerTransformer
-
 MODEL_SEARCH = (ROOT / "build/gpt/stories260k/model.json", ROOT / "mem_examples/gpt/stories260k/model.json")
-
-
 def _find_model(explicit: Path | None) -> Path:
     candidates = (explicit,) if explicit else MODEL_SEARCH
     for path in candidates:
@@ -39,14 +19,10 @@ def _find_model(explicit: Path | None) -> Path:
             return path
     raise SystemExit("no exported GPT model found; run `make gpt-export` first "
                      "(or pass --model path/to/model.json)")
-
-
 def _rows(values, width=16, indent="        "):
     values = list(values)
     return "\n".join(indent + " ".join(f"{int(v):5d}" for v in values[i:i + width])
                      for i in range(0, len(values), width))
-
-
 def _read_hw_layers(path: Path):
     layers, logits = {}, {}
     for line in path.read_text().splitlines():
@@ -58,8 +34,6 @@ def _read_hw_layers(path: Path):
         else:
             layers[(int(words[1]), int(words[3]))] = values
     return layers, logits
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--prompt", default="Once upon a time")
@@ -74,7 +48,6 @@ def main():
     args = parser.parse_args()
     if args.new_tokens < 1:
         parser.error("--new-tokens must be at least 1")
-
     model_json = _find_model(args.model)
     meta = json.loads(model_json.read_text())
     cfg = meta["config"]
@@ -86,10 +59,8 @@ def main():
     print(f"=== Tiny GPT ({cfg['n_layers']} layers, dim {cfg['dim']}, vocab {cfg['vocab_size']}) "
           f"prompt: {args.prompt!r} ===")
     print(f"\n[1] tokenised prompt ({len(ids)} tokens, BOS first): {ids}")
-
     import torch
     from llama_torch import TorchLlama
-
     fmodel = TorchLlama(args.checkpoint)
     seen = []
     for step in range(forwards):
@@ -98,7 +69,6 @@ def main():
     fp32_generated = seen[len(ids) - 1:]
     print(f"\n[2] PyTorch FP32 model -> generated ids {fp32_generated}")
     print(f"    text: {tok.decode(ids[1:] + fp32_generated)!r}")
-
     golden = IntegerTransformer(model_json, None, cache_bits=8)
     plan = meta["arithmetic"].get("plan")
     logit_scale = plan["logit_scale"] if plan else meta["arithmetic"]["activation_scale"]
@@ -113,7 +83,6 @@ def main():
     print(f"    text: {tok.decode(ids[1:] + int_generated)!r}")
     print(f"    agrees with FP32 on {sum(a == b for a, b in zip(fp32_generated, int_generated))}"
           f"/{len(int_generated)} generated tokens (INT8 may legitimately diverge from FP32)")
-
     print("\n[4] behavioural simulation of rtl/transformer_top.sv "
           "(testbench checks every token and every INT8 logit of every step)")
     started = time.time()
@@ -128,13 +97,11 @@ def main():
         print("\nFAIL: hardware simulation did not pass")
         raise SystemExit(1)
     print(f"    simulation passed in {time.time() - started:.1f}s")
-
     hw_tokens = [tuple(int(v) for v in line.split())
                  for line in (args.output / "hw_tokens.txt").read_text().splitlines() if line.strip()]
     hw_layers, hw_logits = _read_hw_layers(args.output / "hw_layers.txt")
     hw_generated = [out for _, out, _ in hw_tokens[len(ids) - 1:]]
     cycles = [c for _, _, c in hw_tokens]
-
     last = forwards - 1
     token, ref_logits, ref_layers = records[last]
     n_layers = cfg["n_layers"]
@@ -155,7 +122,6 @@ def main():
     for t in top5:
         print(f"      id {t:4d} {tok.decode([int(t)])!r:12s} golden {int(ref_logits[t]):5d}  hardware {hw_logits[last][t]:5d}"
               f"  (~{int(ref_logits[t]) * logit_scale:6.2f})")
-
     all_steps = all(list(records[s][1]) == hw_logits[s] for s in range(forwards)) and \
         all(list(records[s][2][n]) == hw_layers[(s, n)] for s in range(forwards)
             for n in range(max(0, n_layers - 2), n_layers))
@@ -168,8 +134,5 @@ def main():
     print("\n" + ("PASS: hardware matches the INT8 golden model bit for bit"
                   if ok else "FAIL: hardware differs from the golden model"))
     raise SystemExit(0 if ok else 1)
-
-
 if __name__ == "__main__":
     main()
-

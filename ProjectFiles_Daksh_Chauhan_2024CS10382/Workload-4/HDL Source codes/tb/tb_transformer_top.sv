@@ -1,5 +1,4 @@
 `timescale 1ns/1ps
-
 module tb_transformer_top #(
     parameter integer DIM = 16,
     parameter integer HIDDEN = 32,
@@ -54,9 +53,7 @@ module tb_transformer_top #(
     integer i;
     integer watchdog;
     reg [15:0] feed;
-
     always #5 clk = ~clk;
-
     always @(posedge clk) begin
         if (!rst_n)
             watchdog <= 0;
@@ -71,7 +68,6 @@ module tb_transformer_top #(
                 $fatal(1, "transformer_top testbench timed out after %0d cycles", TIMEOUT_CYCLES);
         end
     end
-
     transformer_top #(
         .DIM(DIM), .HIDDEN(HIDDEN), .N_LAYERS(N_LAYERS), .N_HEADS(N_HEADS),
         .N_KV_HEADS(N_KV_HEADS), .VOCAB(VOCAB), .SEQ(SEQ),
@@ -90,7 +86,6 @@ module tb_transformer_top #(
         .logit_vec(logit_vec),
         .token_valid(token_valid), .next_token(next_token)
     );
-
     always @(posedge clk) begin
         if (PROFILE && dut.state != 0) begin
             if (dut.state == 1)
@@ -99,13 +94,11 @@ module tb_transformer_top #(
                 prof_op[dut.latched_op] = prof_op[dut.latched_op] + 1;
         end
     end
-
     always @(posedge clk) begin
         if (dut.state == 4 && dut.latched_op == 0 && dut.latched_layer >= 1)
             for (sl = 0; sl < DIM; sl = sl + 1)
                 snap[(dut.latched_layer - 1) * DIM + sl] = dut.x_buf[sl];
     end
-
     always @(posedge clk) begin
         if (logit_valid) begin
             for (lk = 0; lk < ROWS; lk = lk + 1)
@@ -113,7 +106,6 @@ module tb_transformer_top #(
             got_count = got_count + ROWS;
         end
     end
-
     initial begin
         errors = 0;
         got_count = 0;
@@ -209,4 +201,3 @@ module tb_transformer_top #(
         $finish;
     end
 endmodule
-

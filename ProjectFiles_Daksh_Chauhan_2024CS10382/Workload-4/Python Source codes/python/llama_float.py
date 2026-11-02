@@ -1,32 +1,15 @@
 #!/usr/bin/env python3
-
-
-
-
-
-
-
-
-
 from __future__ import annotations
-
 import argparse
 import struct
 import sys
 from pathlib import Path
 from typing import Callable
-
 import numpy as np
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from export import load_llama2_checkpoint
-
 BOS, EOS = 1, 2
-
-
 class Tokenizer:
-    
-
     def __init__(self, path: Path, vocab_size: int):
         self.vocab: list[bytes] = []
         self.scores: list[float] = []
@@ -38,7 +21,6 @@ class Tokenizer:
                 self.vocab.append(stream.read(length))
                 self.scores.append(score)
         self.lookup = {piece: index for index, piece in enumerate(self.vocab)}
-
     def encode(self, text: str, bos: bool = True, eos: bool = False) -> list[int]:
         tokens: list[int] = [BOS] if bos else []
         if text:
@@ -68,7 +50,6 @@ class Tokenizer:
         if eos:
             tokens.append(EOS)
         return tokens
-
     def decode_piece(self, previous: int, token: int) -> bytes:
         piece = self.vocab[token]
         if previous == BOS and piece.startswith(b" "):
@@ -79,7 +60,6 @@ class Tokenizer:
             except ValueError:
                 pass
         return piece
-
     def decode(self, tokens: list[int]) -> str:
         out = b""
         previous = BOS
@@ -87,33 +67,25 @@ class Tokenizer:
             out += self.decode_piece(previous, token)
             previous = token
         return out.decode("utf-8", errors="replace")
-
-
 class FloatLlama:
-    
-
     def __init__(self, checkpoint: Path, probe: Callable[[str, np.ndarray], None] | None = None):
         self.cfg, source = load_llama2_checkpoint(Path(checkpoint))
         self.w = {key: value.astype(np.float32) for key, value in source.items()}
         self.probe = probe
         self.reset()
-
     def reset(self):
         self.position = 0
         layers = self.cfg["n_layers"]
         self.k_cache: list[list[np.ndarray]] = [[] for _ in range(layers)]
         self.v_cache: list[list[np.ndarray]] = [[] for _ in range(layers)]
-
     def _p(self, name: str, value: np.ndarray):
         if self.probe is not None:
             self.probe(name, value)
-
     def _rms(self, x: np.ndarray, gain: np.ndarray, name: str) -> np.ndarray:
         ss = np.float32(np.mean(x * x, dtype=np.float32) + np.float32(1e-5))
         unit = x * (np.float32(1.0) / np.sqrt(ss))
         self._p(name, unit)
         return unit * gain
-
     def forward(self, token: int) -> np.ndarray:
         cfg, w = self.cfg, self.w
         dim, heads, kv_heads = cfg["dim"], cfg["n_heads"], cfg["n_kv_heads"]
@@ -127,14 +99,12 @@ class FloatLlama:
         freq = 1.0 / np.power(10000.0, pair_index / head)
         cos = np.cos(pos * freq).astype(np.float32)
         sin = np.sin(pos * freq).astype(np.float32)
-
         def rope(vec: np.ndarray) -> np.ndarray:
             v = vec.reshape(-1, head // 2, 2)
             out = np.empty_like(v)
             out[..., 0] = v[..., 0] * cos - v[..., 1] * sin
             out[..., 1] = v[..., 0] * sin + v[..., 1] * cos
             return out.reshape(-1)
-
         for layer in range(cfg["n_layers"]):
             self._p(f"l{layer}.x_in", x)
             xb = self._rms(x, w["rms_att"][layer], f"l{layer}.u_att")
@@ -181,10 +151,7 @@ class FloatLlama:
         self._p("logits", logits)
         self.position += 1
         return logits
-
     def generate(self, prompt: list[int], new_tokens: int) -> list[int]:
-        
-
         self.reset()
         tokens = list(prompt)
         logits = None
@@ -195,8 +162,6 @@ class FloatLlama:
             tokens.append(nxt)
             logits = self.forward(nxt)
         return tokens
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--checkpoint", type=Path, required=True)
@@ -210,8 +175,5 @@ def main():
     out = model.generate(ids, args.new_tokens)
     print("prompt ids:", ids)
     print(tok.decode(out[1:]))
-
-
 if __name__ == "__main__":
     main()
-

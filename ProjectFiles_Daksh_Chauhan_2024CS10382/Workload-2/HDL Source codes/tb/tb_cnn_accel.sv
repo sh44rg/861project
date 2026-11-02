@@ -1,5 +1,4 @@
 `timescale 1ns/1ps
-
 module tb_cnn_accel;
     parameter integer L = 32;
     parameter integer P = 32;
@@ -17,13 +16,11 @@ module tb_cnn_accel;
     parameter MEM_DIR = "build/run/";
     localparam integer AW = 17;
     localparam integer EXP_MAX = 1 << 18;
-
 `ifdef FLAT_MEM
     `define TB_MEM(name) name
 `else
     `define TB_MEM(name) {MEM_DIR, name}
 `endif
-
     reg clk = 0;
     reg rst_n = 0;
     reg start = 0;
@@ -34,16 +31,13 @@ module tb_cnn_accel;
     wire [7:0] layer_index;
     wire [31:0] cycle_count;
     wire [15:0] class_index;
-
     reg [31:0] sizes [0:15];
     reg [7:0] image [0:FM_DEPTH-1];
     reg [7:0] expected [0:EXP_MAX-1];
     reg [31:0] exp_index [0:2*MAX_LAYERS-1];
     integer i, j, offset, count, bad, errors, last_mark, fd, layers;
     reg signed [7:0] got;
-
     always #5 clk = ~clk;
-
     cnn_accel #(
         .L(L), .P(P), .POOL_LANES(POOL_LANES), .MAX_LAYERS(MAX_LAYERS), .RW(RW),
         .FM_DEPTH(FM_DEPTH), .W_ROWS(W_ROWS), .T_ROWS(T_ROWS), .C_ROWS(C_ROWS),
@@ -55,7 +49,6 @@ module tb_cnn_accel;
         .busy(busy), .done(done), .layer_done(layer_done), .layer_index(layer_index),
         .cycle_count(cycle_count), .class_valid(class_valid), .class_index(class_index)
     );
-
     always @(posedge clk) begin
         if (layer_done) begin
             offset = exp_index[2 * layer_index];
@@ -95,7 +88,6 @@ module tb_cnn_accel;
             $finish;
         end
     end
-
     initial begin
         errors = 0;
         last_mark = 0;
@@ -126,4 +118,3 @@ module tb_cnn_accel;
         $fatal(1, "cnn_accel timeout");
     end
 endmodule
-

@@ -1,27 +1,5 @@
 #!/usr/bin/env python3
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 from __future__ import annotations
-
 import argparse
 import hashlib
 import json
@@ -31,11 +9,9 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 from pack_transformer import check_rows
-
 CORE_RTL = [
     "rtl/matvec_stream.sv",
     "rtl/rmsnorm_unit.sv",
@@ -55,8 +31,6 @@ ONCHIP_PARAMS = {
     "CACHE_BITS", "NORM_SCALE", "SCORE_DIV", "SILU_SHIFT", "RMS_OPC", "ROWS", "BATCH", "CHECK_ALL_LOGITS",
     "TIMEOUT_CYCLES", "N_PROMPT", "N_FORWARD", "MEM_DIR", "EXP_FILE",
 }
-
-
 def build_params(meta: dict, output: Path, prompt: list[int], forwards: int, context: int,
                  cache_bits: int, check_all: bool, dump_layers: bool, profile: bool = False,
                  rms_opc: int = 1, rows: int = 1, batch: int = 1) -> dict:
@@ -77,18 +51,11 @@ def build_params(meta: dict, output: Path, prompt: list[int], forwards: int, con
         "MEM_DIR": f'"{output}/"',
         "EXP_FILE": f'"{output}/exp.mem"',
     }
-
-
 def _target(on_chip: bool) -> tuple[str, list[str], str, str]:
-    
     if on_chip:
         return "tb_transformer_generate", ONCHIP_RTL, "PASS transformer_generate", "transformer_generate"
     return "tb_transformer_top", RTL, "PASS transformer_top", "transformer"
-
-
 def _memory_alias(output: Path) -> Path:
-    
-
     alias_root = ROOT / "build" / "verilator"
     alias_root.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha1(str(output.resolve()).encode()).hexdigest()[:10]
@@ -99,11 +66,7 @@ def _memory_alias(output: Path) -> Path:
         raise RuntimeError(f"refusing to replace non-symlink simulator path: {alias}")
     alias.symlink_to(output.resolve(), target_is_directory=True)
     return alias
-
-
 def _simulator_params(params: dict, output: Path, cwd: Path) -> dict:
-    
-
     alias = _memory_alias(output)
     result = dict(params)
     mem_dir = Path(os.path.relpath(alias, cwd)).as_posix()
@@ -111,8 +74,6 @@ def _simulator_params(params: dict, output: Path, cwd: Path) -> dict:
     result["MEM_DIR"] = f'"{mem_dir}/"'
     result["EXP_FILE"] = f'"{exp_file}"'
     return result
-
-
 def run_verilator(params: dict, output: Path, on_chip: bool = False) -> str:
     top, files, marker, prefix = _target(on_chip)
     safe_name = re.sub(r"[^A-Za-z0-9_.-]+", "_", output.name)
@@ -128,8 +89,6 @@ def run_verilator(params: dict, output: Path, on_chip: bool = False) -> str:
     command.extend(files)
     subprocess.run(command, check=True, cwd=ROOT, stdout=subprocess.DEVNULL)
     return run_binary([(work.relative_to(ROOT) / "transformer_sim").as_posix()], marker)
-
-
 def run_icarus(params: dict, output: Path, on_chip: bool = False) -> str:
     top, files, marker, prefix = _target(on_chip)
     binary = ROOT / "build" / "sim" / f"{prefix}_{output.name}.vvp"
@@ -140,18 +99,13 @@ def run_icarus(params: dict, output: Path, on_chip: bool = False) -> str:
     command.extend(files)
     subprocess.run(command, check=True, cwd=ROOT)
     return run_binary(["vvp", "-n", binary.relative_to(ROOT).as_posix()], marker)
-
-
 def run_xsim(params: dict, output: Path, on_chip: bool = False) -> str:
-    
-
     top, files, marker, _ = _target(on_chip)
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     for tool in ("xvlog", "xelab", "xsim"):
         if shutil.which(tool) is None:
             raise SystemExit(f"{tool} not found: source Vivado's settings64.sh first")
-
     sources = [Path(os.path.relpath(ROOT / path, output)).as_posix() for path in files]
     compile_result = subprocess.run(
         ["xvlog", "-sv", *sources], cwd=output, capture_output=True, text=True
@@ -160,7 +114,6 @@ def run_xsim(params: dict, output: Path, on_chip: bool = False) -> str:
         sys.stdout.write(compile_result.stdout)
         sys.stderr.write(compile_result.stderr)
         raise SystemExit(f"xvlog failed with exit code {compile_result.returncode}")
-
     snapshot = f"{top}_sim"
     generics = []
     sim_params = _simulator_params(params, output, output)
@@ -174,7 +127,6 @@ def run_xsim(params: dict, output: Path, on_chip: bool = False) -> str:
         sys.stdout.write(elaborate.stdout)
         sys.stderr.write(elaborate.stderr)
         raise SystemExit(f"xelab failed with exit code {elaborate.returncode}")
-
     if top == "tb_transformer_top":
         observed = (
             "clk", "rst_n", "start", "busy", "done", "cycle_count", "position",
@@ -213,8 +165,6 @@ def run_xsim(params: dict, output: Path, on_chip: bool = False) -> str:
         raise SystemExit(f"xsim passed but did not create its waveform database: {output / waveform}")
     print(f"Vivado waveform saved to {output / waveform}")
     return log
-
-
 def run_binary(command: list[str], marker: str = "PASS transformer_top") -> str:
     process = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
     sys.stdout.write(process.stdout)
@@ -224,8 +174,6 @@ def run_binary(command: list[str], marker: str = "PASS transformer_top") -> str:
     if not re.search(f"^{re.escape(marker)}", process.stdout, re.MULTILINE):
         raise SystemExit("simulation finished without a PASS marker")
     return process.stdout
-
-
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", type=Path, required=True, help="export model.json")
@@ -254,7 +202,6 @@ def main() -> None:
     parser.add_argument("--simulator", choices=("auto", "verilator", "icarus", "xsim"), default="auto")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-
     meta = json.loads(args.model.read_text())
     cfg = meta["config"]
     lanes = int(meta["memory"]["lanes"])
@@ -270,7 +217,6 @@ def main() -> None:
         parser.error("--context must hold every forward pass")
     if context > int(cfg["seq_len"]):
         parser.error("context must fit the exported checkpoint")
-
     try:
         check_rows(cfg, args.rows)
     except ValueError as exc:
@@ -286,7 +232,6 @@ def main() -> None:
         "--cache-bits", str(args.cache_bits), "--context", str(context),
         "--rows", str(args.rows),
     ], check=True, cwd=ROOT)
-
     params = build_params(meta, output, prompt, args.forwards, context, args.cache_bits,
                           args.check_all_logits, args.dump_layers, args.profile,
                           args.rms_opc if cfg["dim"] % args.rms_opc == 0 else 1, args.rows, args.batch)
@@ -303,8 +248,5 @@ def main() -> None:
         run_icarus(params, output, args.on_chip_loop)
     else:
         run_xsim(params, output, args.on_chip_loop)
-
-
 if __name__ == "__main__":
     main()
-

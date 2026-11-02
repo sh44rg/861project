@@ -1,5 +1,4 @@
 `timescale 1ns/1ps
-
 module attention_unit #(
     parameter integer HEAD_DIM = 4,
     parameter integer MAX_CONTEXT = 8,
@@ -28,7 +27,6 @@ module attention_unit #(
     localparam integer DIM_W = (HEAD_DIM <= 1) ? 1 : $clog2(HEAD_DIM);
     localparam integer POS_W = (MAX_CONTEXT <= 1) ? 1 : $clog2(MAX_CONTEXT);
     localparam [2:0] IDLE = 0, SCORE = 1, EXP_SUM = 2, OUTPUT_VALUE = 3;
-
     reg signed [7:0] query [0:HEAD_DIM-1];
     reg signed [CACHE_BITS-1:0] key_cache [0:MAX_CONTEXT*HEAD_DIM-1];
     reg signed [CACHE_BITS-1:0] value_cache [0:MAX_CONTEXT*HEAD_DIM-1];
@@ -41,7 +39,6 @@ module attention_unit #(
     reg [$clog2(MAX_CONTEXT+1)-1:0] active_context;
     reg signed [7:0] max_score;
     reg [31:0] exp_sum;
-
     integer d;
     integer p;
     reg signed [31:0] dot_product;
@@ -51,7 +48,6 @@ module attention_unit #(
     reg [15:0] current_exp;
     reg signed [63:0] weighted_sum;
     reg signed [63:0] divided_value;
-
     function automatic signed [15:0] product_int8;
         input signed [7:0] a;
         input signed [7:0] b;
@@ -63,7 +59,6 @@ module attention_unit #(
             product_int8 = wide_a * wide_b;
         end
     endfunction
-
     function automatic signed [CACHE_BITS-1:0] quantize_cache;
         input signed [7:0] value;
         reg signed [7:0] clipped;
@@ -81,7 +76,6 @@ module attention_unit #(
             quantize_cache = clipped;
         end
     endfunction
-
     function automatic signed [63:0] rounded_divide;
         input signed [63:0] numerator;
         input [31:0] denominator;
@@ -92,7 +86,6 @@ module attention_unit #(
             rounded_divide = numerator < 0 ? -magnitude : magnitude;
         end
     endfunction
-
     initial begin
 `ifndef SYNTHESIS
         if (CACHE_BITS != 4 && CACHE_BITS != 8)
@@ -100,7 +93,6 @@ module attention_unit #(
 `endif
         $readmemh(EXP_LUT_FILE, exp_lut);
     end
-
     always @(*) begin
         dot_product = 0;
         for (d = 0; d < HEAD_DIM; d = d + 1)
@@ -116,12 +108,10 @@ module attention_unit #(
             current_score = -8'sd128;
         else
             current_score = divided_score[7:0];
-
         score_delta = $signed(max_score) - $signed(scores[position]);
         if (score_delta > 255)
             score_delta = 255;
         current_exp = exp_lut[score_delta[7:0]];
-
         weighted_sum = 0;
         for (p = 0; p < MAX_CONTEXT; p = p + 1)
             if (p < active_context)
@@ -133,7 +123,6 @@ module attention_unit #(
         else
             divided_value = rounded_divide(weighted_sum, exp_sum);
     end
-
     always @(posedge clk) begin
         if (!rst_n) begin
             state <= IDLE;
@@ -156,7 +145,6 @@ module attention_unit #(
                 key_cache[kv_position * HEAD_DIM + kv_index] <= quantize_cache(k_data);
                 value_cache[kv_position * HEAD_DIM + kv_index] <= quantize_cache(v_data);
             end
-
             case (state)
                 IDLE: if (start) begin
 `ifndef SYNTHESIS
@@ -215,4 +203,3 @@ module attention_unit #(
         end
     end
 endmodule
-

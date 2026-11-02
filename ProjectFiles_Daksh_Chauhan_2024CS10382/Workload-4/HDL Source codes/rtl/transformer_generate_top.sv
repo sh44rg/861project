@@ -1,5 +1,4 @@
 `timescale 1ns/1ps
-
 module transformer_generate_top #(
     parameter integer DIM = 16,
     parameter integer HIDDEN = 32,
@@ -28,7 +27,6 @@ module transformer_generate_top #(
 ) (
     input  wire                           clk,
     input  wire                           rst_n,
-
     input  wire                           start,
     input  wire [15:0]                    prompt_len,
     input  wire [15:0]                    max_new_tokens,
@@ -38,11 +36,9 @@ module transformer_generate_top #(
     output wire                           busy,
     output wire                           done,
     output wire                           error,
-
     input  wire                           prompt_we,
     input  wire [((PROMPT_DEPTH <= 1) ? 1 : $clog2(PROMPT_DEPTH))-1:0] prompt_addr,
     input  wire [15:0]                    prompt_data,
-
     output wire                           gen_valid,
     output wire [15:0]                    gen_index,
     output wire [15:0]                    gen_token,
@@ -50,7 +46,6 @@ module transformer_generate_top #(
     input  wire [((SEQ <= 1) ? 1 : $clog2(SEQ))-1:0] out_rd_addr,
     output wire [15:0]                    out_rd_data,
     output wire [31:0]                    total_cycles,
-
     output wire                           logit_valid,
     output wire [15:0]                    logit_index,
     output wire signed [7:0]              logit_data,
@@ -60,7 +55,6 @@ module transformer_generate_top #(
     wire [BATCH*16-1:0] core_token_id;
     wire [7:0]  core_batch_n;
     wire [15:0] core_next_token;
-
     generate_ctrl #(.SEQ(SEQ), .VOCAB(VOCAB), .PROMPT_DEPTH(PROMPT_DEPTH), .BATCH(BATCH)) ctrl (
         .clk(clk), .rst_n(rst_n),
         .start(start), .prompt_len(prompt_len), .max_new_tokens(max_new_tokens),
@@ -74,7 +68,6 @@ module transformer_generate_top #(
         .core_batch_n(core_batch_n), .core_skip_head(core_skip_head),
         .core_busy(core_busy), .core_done(core_done), .core_next_token(core_next_token)
     );
-
     transformer_top #(
         .DIM(DIM), .HIDDEN(HIDDEN), .N_LAYERS(N_LAYERS), .N_HEADS(N_HEADS),
         .N_KV_HEADS(N_KV_HEADS), .VOCAB(VOCAB), .SEQ(SEQ),
@@ -93,4 +86,3 @@ module transformer_generate_top #(
         .token_valid(), .next_token(core_next_token)
     );
 endmodule
-

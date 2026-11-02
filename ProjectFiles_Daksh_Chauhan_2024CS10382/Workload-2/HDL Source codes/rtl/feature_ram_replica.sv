@@ -1,5 +1,4 @@
 `timescale 1ns/1ps
-
 module feature_ram_replica #(
     parameter integer DEPTH = 65536,
     parameter integer AW = 17
@@ -29,7 +28,6 @@ module feature_ram_replica #(
     wire [AW-1:0] write_addr = image_we ? image_addr : mac_we ? mac_write_addr : pool_write_addr;
     wire signed [7:0] write_data = image_we ? image_data : mac_we ? mac_write_data : pool_write_data;
     wire write_fm0 = image_we || (mac_we && mac_write_fm0) || (pool_we && pool_write_fm0);
-
     always @(posedge clk) begin
         read_data <= read_fm1 ? fm1[read_addr] : fm0[read_addr];
         if (write_valid) begin
@@ -38,4 +36,3 @@ module feature_ram_replica #(
         end
     end
 endmodule
-

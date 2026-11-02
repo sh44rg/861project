@@ -1,5 +1,4 @@
 `timescale 1ns/1ps
-
 module argmax_unit #(
     parameter integer INDEX_WIDTH = 16,
     parameter integer WIDTH = 1
@@ -24,7 +23,6 @@ module argmax_unit #(
     reg signed [7:0] selected_value;
     reg [INDEX_WIDTH-1:0] selected_index;
     integer k;
-
     always @(*) begin
         group_value = $signed(in_data[7:0]);
         group_index = in_index;
@@ -42,7 +40,6 @@ module argmax_unit #(
             selected_index = best_index;
         end
     end
-
     always @(posedge clk) begin
         if (!rst_n) begin
             active <= 1'b0;
@@ -74,4 +71,3 @@ module argmax_unit #(
         end
     end
 endmodule
-

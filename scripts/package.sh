@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Build the submission zip: sources, testbenches, trained models, docs, and
-# example memory-initialisation files (one compiled test image per model).
-#
-#   bash scripts/package.sh [output.zip]
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd -P)"
@@ -11,7 +7,6 @@ case "$out" in
     /*) ;;
     *) out="$PWD/$out" ;;
 esac
-# Portable normalisation (GNU "realpath -m" does not exist on macOS/BSD).
 mkdir -p "$(dirname "$out")"
 out="$(cd "$(dirname "$out")" && pwd -P)/$(basename "$out")"
 python="${PYTHON:-python3}"
@@ -34,7 +29,6 @@ tar --exclude='./.git' --exclude='./build' --exclude='./data' --exclude='__pycac
     --exclude='.DS_Store' --exclude='*.vvp' ${archive_exclude[@]+"${archive_exclude[@]}"} -cf - . | tar -xf - -C "$stage"
 mkdir -p "$stage/mem_examples"
 cp -R build/package/mem_examples/. "$stage/mem_examples/"
-# Tiny GPT: the calibrated INT8 export (python/gpt_demo.py finds it here)
 if [ -f build/gpt/stories260k/model.json ]; then
     mkdir -p "$stage/mem_examples/gpt/stories260k"
     cp build/gpt/stories260k/model.json build/gpt/stories260k/weights.npz "$stage/mem_examples/gpt/stories260k/"
@@ -46,3 +40,4 @@ rm -f "$stage/checkpoints/stories15M.bin"
 mkdir -p "$(dirname "$out")"
 mv -- "$stage_root/submission.zip" "$out"
 echo "wrote $out ($(du -h "$out" | cut -f1))"
+

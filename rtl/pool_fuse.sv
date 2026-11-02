@@ -1,13 +1,5 @@
 `timescale 1ns/1ps
 
-// Fused max-pool on the conv write path (layer fusion, Alwani et al., MICRO 2016).
-//
-// Conv outputs arrive in raster order per channel. Output (oy, ox) belongs to
-// pool window (py, px) when 0 <= oy - py*s < k (same for x). The engine tracks
-// qy = oy / s and ry = oy % s incrementally, so the candidate windows are
-// py = qy - jy for jy < SPAN, valid when ry + jy*s < k. A window's first
-// contributor in raster order is (py*s, px*s): it overwrites, later
-// contributors keep the maximum. No full-size conv map is ever stored.
 module pool_fuse #(
     parameter integer P = 16,
     parameter integer AW = 17,
@@ -53,3 +45,4 @@ module pool_fuse #(
         end
     end
 endmodule
+

@@ -22,8 +22,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import nets  # noqa: E402
-import qnet  # noqa: E402
+import nets
+import qnet
 
 ROOT = Path(__file__).resolve().parents[1]
 DESC_WORDS = 32
@@ -34,10 +34,10 @@ FIELDS = {
     "pool_s": 19, "pool_h": 20, "pool_w": 21, "plane": 22, "ocg_step": 23,
     "out_size": 24, "last": 25,
 }
-PIPELINE = 5  # mac_engine stages A..E
-FM_LIMIT = 1 << 17  # tb_cnn_accel AW
-ROM_LIMIT = 1 << 32  # descriptor ROM base fields
-EXPECTED_LIMIT = 1 << 18  # tb_cnn_accel EXP_MAX
+PIPELINE = 5
+FM_LIMIT = 1 << 17
+ROM_LIMIT = 1 << 32
+EXPECTED_LIMIT = 1 << 18
 
 
 def _check(condition: bool, message: str):
@@ -171,7 +171,6 @@ def build(spec: dict, layers: list[dict], lanes: int, par: int,
         if fused:
             pool_k, pool_s = pool
             _, pool_h, pool_w = info["out"]
-            # Dead-output elimination: rows/columns no pool window reads are never computed.
             entry.update(out_h=(pool_h - 1) * pool_s + pool_k, out_w=(pool_w - 1) * pool_s + pool_k,
                          pool_k=pool_k, pool_s=pool_s, pool_h=pool_h, pool_w=pool_w,
                          plane=pool_h * pool_w, out_size=out_c * pool_h * pool_w)
@@ -318,7 +317,6 @@ def write(directory: Path, design: dict, x_int8: np.ndarray, outputs: list[dict]
         + f" '-Ptb_cnn_accel.MEM_DIR=\"{mem_dir}\"'" + "\n")
     (directory / "xsim.args").write_text(
         " ".join(f"-generic_top {k}={v}" for k, v in params.items()) + "\n")
-    # Tcl can source this directly; no JSON package is required on the lab machine.
     (directory / "params.tcl").write_text(
         "set accel_generics {" + " ".join(f"{k}={v}" for k, v in params.items()) + "}\n")
 
@@ -431,3 +429,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

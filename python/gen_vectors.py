@@ -11,8 +11,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fixed import matvec, rmsnorm, rope, softmax_weighted_value  # noqa: E402
-from export import pad_columns, write_hex, write_lane_banks  # noqa: E402
+from fixed import matvec, rmsnorm, rope, softmax_weighted_value
+from export import pad_columns, write_hex, write_lane_banks
 
 
 def main():
@@ -43,7 +43,6 @@ def main():
         write_hex(out / f"{prefix}_shift.mem", shift, 8)
         write_hex(out / f"{prefix}_expected.mem", matvec(weights[:, :dim], x[:dim], multiplier, shift), 8)
 
-    # matvec_stream vectors: row-padded banks for IN_DIM not divisible by the lane count
     for dim in (5, 6, 7):
         prefix = f"mvs{dim}"
         padded = pad_columns(weights[:, :dim], args.lanes)
@@ -68,7 +67,6 @@ def main():
     write_hex(out / "rope_expected.mem", rope(rope_x, cos_q14, sin_q14), 8)
 
     logits = np.array([-9, 4, 17, 17, -128, 2, 99, 41, 98, -1, 7], dtype=np.int8)
-    # Tie handling is first maximum; token 6 is the unique winner here.
     write_hex(out / "argmax_logits.mem", logits, 8)
     (out / "argmax_expected.txt").write_text(f"{int(np.argmax(logits))}\n")
 
@@ -111,3 +109,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

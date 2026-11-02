@@ -1,10 +1,5 @@
 `timescale 1ns/1ps
 
-// Byte-stream boundary for host-side DMA integration.
-// The host sends exactly IMAGE_BYTES signed INT8 values in CHW order. The
-// accelerator starts automatically after the final accepted byte and emits
-// one 16-bit class index. A PCIe/XDMA shell and width adapter live outside
-// this module; this is the user-logic stream endpoint, not a PCIe endpoint.
 module cnn_accel_stream_top #(
     parameter integer L = 32,
     parameter integer P = 32,
@@ -114,3 +109,4 @@ module cnn_accel_stream_top #(
             $error("IMAGE_BYTES must fit the cnn_accel image address space");
     end
 endmodule
+

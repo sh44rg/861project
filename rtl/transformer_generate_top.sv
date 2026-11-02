@@ -1,14 +1,5 @@
 `timescale 1ns/1ps
 
-// transformer_top plus an on-chip generation loop (generate_ctrl). With BATCH > 1 and
-// skip_prompt_logits the prompt is carried through the core in chunks of up to BATCH tokens.
-//
-// The host writes the prompt token ids into the prompt buffer, programs
-// prompt_len / max_new_tokens (and optionally an end-of-sequence token), pulses
-// start once, and reads the generated token ids from the gen_* stream or the
-// output buffer after done. It no longer takes part in the per-token loop.
-// See rtl/generate_ctrl.sv for the exact protocol. The parameters of
-// transformer_top are passed through unchanged; PROMPT_DEPTH defaults to SEQ.
 module transformer_generate_top #(
     parameter integer DIM = 16,
     parameter integer HIDDEN = 32,
@@ -38,25 +29,20 @@ module transformer_generate_top #(
     input  wire                           clk,
     input  wire                           rst_n,
 
-    // run control
     input  wire                           start,
     input  wire [15:0]                    prompt_len,
     input  wire [15:0]                    max_new_tokens,
     input  wire                           eos_enable,
     input  wire [15:0]                    eos_token,
-    // 1: prompt passes except the last skip the final norm / classifier / argmax
-    // (no logits for them, see generate_ctrl.sv)
     input  wire                           skip_prompt_logits,
     output wire                           busy,
     output wire                           done,
     output wire                           error,
 
-    // prompt buffer (writes are ignored while busy)
     input  wire                           prompt_we,
     input  wire [((PROMPT_DEPTH <= 1) ? 1 : $clog2(PROMPT_DEPTH))-1:0] prompt_addr,
     input  wire [15:0]                    prompt_data,
 
-    // generated tokens: stream and buffer
     output wire                           gen_valid,
     output wire [15:0]                    gen_index,
     output wire [15:0]                    gen_token,
@@ -65,9 +51,6 @@ module transformer_generate_top #(
     output wire [15:0]                    out_rd_data,
     output wire [31:0]                    total_cycles,
 
-    // INT8 logits of every pass (verification / debug; may be left unconnected). Each valid
-    // cycle carries ROWS logits: logit_vec[k*8 +: 8] is logit logit_index + k; logit_data is
-    // logit_vec[7:0] (the only one when ROWS = 1).
     output wire                           logit_valid,
     output wire [15:0]                    logit_index,
     output wire signed [7:0]              logit_data,
@@ -110,3 +93,4 @@ module transformer_generate_top #(
         .token_valid(), .next_token(core_next_token)
     );
 endmodule
+

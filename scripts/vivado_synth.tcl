@@ -1,13 +1,3 @@
-# Out-of-context Vivado synthesis of each accelerator module (per-module resource
-# numbers for the report, slide 12: synthesise submodules, then extrapolate).
-#
-#   vivado -mode batch -source scripts/vivado_synth.tcl
-#   vivado -mode batch -source scripts/vivado_synth.tcl -tclargs 4.0     ;# clock period in ns
-#
-# Reports land in build/vivado_synth/<module>_<params>/{utilization,timing}.rpt and
-# a one-line summary per run is appended to build/vivado_synth/summary.csv.
-# Memories are outside the engines; size them with python/resources.py.
-
 set period [lindex $argv 0]
 if {$period eq ""} { set period 4.0 }
 set root [file normalize [file join [file dirname [info script]] ".."]]
@@ -57,3 +47,4 @@ foreach run $runs {
 }
 close $summary
 puts "Wrote [file join $out summary.csv]"
+

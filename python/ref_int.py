@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fixed import (  # noqa: E402
+from fixed import (
     arithmetic_contract,
     clip_int8,
     matvec,
@@ -121,7 +121,7 @@ class IntegerTransformer:
         if self.position >= cfg["seq_len"]:
             raise ValueError("sequence exceeds configured context")
         position = self.position
-        self.layer_outputs: list[np.ndarray] = []   # residual stream after every layer
+        self.layer_outputs: list[np.ndarray] = []
         x = self.weights["embedding"][token].astype(np.int8)
         self._dump(position, "in", "embedding", x)
 
@@ -162,9 +162,6 @@ class IntegerTransformer:
             raise ValueError("new_tokens must be a nonnegative integer")
         if any(not isinstance(token, (int, np.integer)) or not 0 <= token < self.cfg["vocab_size"] for token in prompt):
             raise ValueError("prompt token outside vocabulary")
-        # Every token we return has been fed through the model, so the logits
-        # and KV cache always cover the whole sequence. Check the tests before
-        # changing this.
         if self.position + len(prompt) + new_tokens > self.cfg["seq_len"]:
             raise ValueError("sequence exceeds configured context")
         logits = None
@@ -202,3 +199,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

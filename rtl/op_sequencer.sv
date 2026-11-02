@@ -1,10 +1,5 @@
 `timescale 1ns/1ps
 
-// Reusable decoder-layer operation sequencer. A shared datapath accepts one
-// operation, raises engine_done, and receives the next operation.
-// skip_head (sampled on start): finish the pass after the last layer, without
-// the final norm, classifier and argmax. For prompt tokens whose output is
-// discarded; the layers (and so the KV cache) are unchanged.
 module op_sequencer #(
     parameter integer N_LAYERS = 2
 ) (
@@ -98,3 +93,4 @@ module op_sequencer #(
         end
     end
 endmodule
+

@@ -1,17 +1,5 @@
 `timescale 1ns/1ps
 
-// matvec_stream with ROWS row slots against the single-row engine on random data.
-//
-// Both engines get the same random INT8 matrices, inputs and requantisation
-// coefficients (through EXTERNAL_X, as transformer_top uses them). The reference
-// (ROWS = 1) reads the standard layout, the engine under test (ROWS = R) the banked
-// layout pack_transformer.py --rows writes: bank s*LANES + l, word g*chunks + c holds
-// weight[g*R + s][c*LANES + l]. Two matrices per run, at different base addresses.
-// With TOKENS > 1 the engine under test applies the same weights to TOKENS input vectors at
-// once (prompt batching) and the reference is run once per token.
-// Checked: every output row, the group index and out_vec/out_data bookkeeping, and the
-// busy time (OUT_DIM * chunks cycles per reference run, OUT_DIM / R * chunks for R rows and
-// any number of tokens).
 module tb_matvec_rows #(
     parameter integer LANES = 4,
     parameter integer ROWS = 4,
@@ -22,16 +10,15 @@ module tb_matvec_rows #(
 );
     localparam integer CHUNKS = (IN_DIM + LANES - 1) / LANES;
     localparam integer GROUPS = OUT_DIM / ROWS;
-    localparam integer MATRIX_WORDS = OUT_DIM * CHUNKS;          // reference words per matrix
+    localparam integer MATRIX_WORDS = OUT_DIM * CHUNKS;
     localparam integer REF_DEPTH = 2 * MATRIX_WORDS;
-    localparam integer ROW_DEPTH = 2 * GROUPS * CHUNKS;          // words per banked bank
+    localparam integer ROW_DEPTH = 2 * GROUPS * CHUNKS;
     localparam integer AW = 16;
 
     reg clk = 0;
     reg rst_n = 0;
     always #5 clk = ~clk;
 
-    // ---------------------------------------------------------------- data
     integer rnd = 32'h0badc0de;
     function integer rand_below;
         input integer limit;
@@ -41,17 +28,16 @@ module tb_matvec_rows #(
         end
     endfunction
 
-    reg signed [7:0] weights [0:2*OUT_DIM*IN_DIM-1];             // matrix m, row r, col c
-    reg signed [7:0] xvec [0:TOKENS*IN_DIM-1];                   // token t, element c
+    reg signed [7:0] weights [0:2*OUT_DIM*IN_DIM-1];
+    reg signed [7:0] xvec [0:TOKENS*IN_DIM-1];
     reg signed [31:0] mult_mem [0:2*OUT_DIM-1];
     reg [7:0] shift_mem [0:2*OUT_DIM-1];
     reg signed [7:0] ref_bank [0:LANES*REF_DEPTH-1];
     reg signed [7:0] row_bank [0:LANES*ROWS*ROW_DEPTH-1];
     reg signed [7:0] ref_out [0:TOKENS*OUT_DIM-1];
     reg signed [7:0] dut_out [0:TOKENS*OUT_DIM-1];
-    integer ref_tok = 0;                                         // token the reference is running
+    integer ref_tok = 0;
 
-    // ---------------------------------------------------------------- reference engine (ROWS = 1)
     reg ref_start = 0;
     wire ref_busy, ref_done, ref_valid;
     wire [15:0] ref_index;
@@ -66,7 +52,6 @@ module tb_matvec_rows #(
     reg [15:0] cfg_base_c = 0;
     reg [AW-1:0] cfg_base_w_row = 0;
 
-    // ---------------------------------------------------------------- engine under test (ROWS = R)
     reg dut_start = 0;
     wire dut_busy, dut_done, dut_valid;
     wire [15:0] dut_index;
@@ -126,7 +111,6 @@ module tb_matvec_rows #(
         .out_valid(dut_valid), .out_index(dut_index), .out_data(dut_data), .out_vec(dut_vec)
     );
 
-    // ---------------------------------------------------------------- collect outputs and cycles
     integer errors = 0;
     integer ref_rows_seen, dut_rows_seen, ref_busy_cycles, dut_busy_cycles;
     integer dut_groups_seen;
@@ -156,7 +140,6 @@ module tb_matvec_rows #(
         end
     end
 
-    // ---------------------------------------------------------------- test
     integer run, m, r, c, l, s, g, w_i;
     reg signed [7:0] wv;
     reg [31:0] mval;
@@ -168,7 +151,7 @@ module tb_matvec_rows #(
     end
 
     task load_banks;
-        input integer mat;                                   // 0 or 1: which half of the banks
+        input integer mat;
         begin
             for (r = 0; r < OUT_DIM; r = r + 1)
                 for (c = 0; c < CHUNKS; c = c + 1)
@@ -196,7 +179,6 @@ module tb_matvec_rows #(
             dut_busy_cycles = 0;
             ref_done_seen = 0;
             dut_done_seen = 0;
-            // engine under test: all tokens in one run
             @(posedge clk);
             dut_start <= 1;
             @(posedge clk);
@@ -206,7 +188,6 @@ module tb_matvec_rows #(
                 @(posedge clk);
                 t = t + 1;
             end
-            // reference: one run per token
             for (tk = 0; tk < TOKENS; tk = tk + 1) begin
                 ref_tok = tk;
                 ref_done_seen = 0;
@@ -277,3 +258,4 @@ module tb_matvec_rows #(
         $finish;
     end
 endmodule
+

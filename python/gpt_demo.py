@@ -26,8 +26,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from llama_float import Tokenizer  # noqa: E402
-from ref_int import IntegerTransformer  # noqa: E402
+from llama_float import Tokenizer
+from ref_int import IntegerTransformer
 
 MODEL_SEARCH = (ROOT / "build/gpt/stories260k/model.json", ROOT / "mem_examples/gpt/stories260k/model.json")
 
@@ -87,8 +87,7 @@ def main():
           f"prompt: {args.prompt!r} ===")
     print(f"\n[1] tokenised prompt ({len(ids)} tokens, BOS first): {ids}")
 
-    # 2. PyTorch FP32
-    import torch  # noqa: F401  (import error is clearer here than inside the class)
+    import torch
     from llama_torch import TorchLlama
 
     fmodel = TorchLlama(args.checkpoint)
@@ -100,7 +99,6 @@ def main():
     print(f"\n[2] PyTorch FP32 model -> generated ids {fp32_generated}")
     print(f"    text: {tok.decode(ids[1:] + fp32_generated)!r}")
 
-    # 3. integer golden model
     golden = IntegerTransformer(model_json, None, cache_bits=8)
     plan = meta["arithmetic"].get("plan")
     logit_scale = plan["logit_scale"] if plan else meta["arithmetic"]["activation_scale"]
@@ -116,7 +114,6 @@ def main():
     print(f"    agrees with FP32 on {sum(a == b for a, b in zip(fp32_generated, int_generated))}"
           f"/{len(int_generated)} generated tokens (INT8 may legitimately diverge from FP32)")
 
-    # 4. RTL
     print("\n[4] behavioural simulation of rtl/transformer_top.sv "
           "(testbench checks every token and every INT8 logit of every step)")
     started = time.time()
@@ -138,7 +135,6 @@ def main():
     hw_generated = [out for _, out, _ in hw_tokens[len(ids) - 1:]]
     cycles = [c for _, _, c in hw_tokens]
 
-    # 5. comparison
     last = forwards - 1
     token, ref_logits, ref_layers = records[last]
     n_layers = cfg["n_layers"]
@@ -176,3 +172,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

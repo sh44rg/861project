@@ -1,9 +1,5 @@
 `timescale 1ns/1ps
 
-// argmax_unit with WIDTH values per valid cycle against a reference that scans the whole
-// vector for the first maximum. Random streams with many ties (a narrow value range
-// half of the time, including all-equal vectors and the extreme values -128 / 127),
-// random gaps between groups, several restarts without a reset.
 module tb_argmax_vec #(
     parameter integer WIDTH = 4,
     parameter integer MAX_GROUPS = 16,
@@ -58,7 +54,7 @@ module tb_argmax_vec #(
         repeat (2) @(posedge clk);
         for (run = 0; run < RUNS; run = run + 1) begin
             groups = 1 + rand_below(MAX_GROUPS);
-            narrow = rand_below(3);                       // 0: full range, 1: 4 values, 2: all equal
+            narrow = rand_below(3);
             for (k = 0; k < groups * WIDTH; k = k + 1) begin
                 if (narrow == 0)
                     values[k] = rand_below(256) - 128;
@@ -68,8 +64,7 @@ module tb_argmax_vec #(
                     values[k] = (run % 2) ? -128 : 127;
             end
             if (run % 7 == 3)
-                values[rand_below(groups * WIDTH)] = 127;        // maximum value somewhere
-            // reference: first maximum
+                values[rand_below(groups * WIDTH)] = 127;
             best_v = values[0];
             best_i = 0;
             for (k = 1; k < groups * WIDTH; k = k + 1)
@@ -109,3 +104,4 @@ module tb_argmax_vec #(
         $finish;
     end
 endmodule
+

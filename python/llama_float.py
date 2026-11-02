@@ -19,7 +19,7 @@ from typing import Callable
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from export import load_llama2_checkpoint  # noqa: E402
+from export import load_llama2_checkpoint
 
 BOS, EOS = 1, 2
 
@@ -46,17 +46,16 @@ class Tokenizer:
         data = text.encode("utf-8")
         index = 0
         while index < len(data):
-            # one UTF-8 character: a lead byte plus its continuation bytes
             end = index + 1
             while end < len(data) and (data[end] & 0xC0) == 0x80:
                 end += 1
             piece = data[index:end]
             if piece in self.lookup:
                 tokens.append(self.lookup[piece])
-            else:  # byte fallback: ids 3..258 are the raw bytes
+            else:
                 tokens.extend(byte + 3 for byte in piece)
             index = end
-        while True:  # greedy BPE merges by score
+        while True:
             best_score, best_id, best_at = -1e10, -1, -1
             for at in range(len(tokens) - 1):
                 merged = self.vocab[tokens[at]] + self.vocab[tokens[at + 1]]
@@ -112,7 +111,7 @@ class FloatLlama:
     def _rms(self, x: np.ndarray, gain: np.ndarray, name: str) -> np.ndarray:
         ss = np.float32(np.mean(x * x, dtype=np.float32) + np.float32(1e-5))
         unit = x * (np.float32(1.0) / np.sqrt(ss))
-        self._p(name, unit)  # gain-free normalised activation (the hardware norm output)
+        self._p(name, unit)
         return unit * gain
 
     def forward(self, token: int) -> np.ndarray:
@@ -150,7 +149,7 @@ class FloatLlama:
             self._p(f"l{layer}.k_rope", k)
             self.k_cache[layer].append(k.reshape(kv_heads, head))
             self.v_cache[layer].append(v.reshape(kv_heads, head))
-            keys = np.stack(self.k_cache[layer])      # (T, kv_heads, head)
+            keys = np.stack(self.k_cache[layer])
             values = np.stack(self.v_cache[layer])
             out = np.empty((heads, head), dtype=np.float32)
             for h in range(heads):
@@ -215,3 +214,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

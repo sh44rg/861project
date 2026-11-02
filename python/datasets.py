@@ -31,13 +31,11 @@ CIFAR_CLASSES = (
     "airplane", "automobile", "bird", "cat", "deer",
     "dog", "frog", "horse", "ship", "truck",
 )
-# Per-channel statistics of the CIFAR-10 training set.
 CIFAR_MEAN = np.array([0.4914, 0.4822, 0.4465], dtype=np.float32)
 CIFAR_STD = np.array([0.2470, 0.2435, 0.2616], dtype=np.float32)
 
 
 def _download(url: str, target: Path):
-    # A failed download must never leave a file that a retry treats as complete.
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
         temporary = Path(tmp) / target.name
         urllib.request.urlretrieve(url, temporary)
@@ -129,3 +127,4 @@ def quantise_input(dataset: str, images: np.ndarray) -> np.ndarray:
     scaled = normalise(dataset, images).astype(np.float64) / input_scale(dataset)
     rounded = np.floor(np.abs(scaled) + 0.5) * np.sign(scaled)
     return np.clip(rounded, -128, 127).astype(np.int8)
+

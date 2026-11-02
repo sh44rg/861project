@@ -1,8 +1,5 @@
 `timescale 1ns/1ps
 
-// Floor-mode KxK max pool with stride. LANES taps of a window are compared per
-// cycle, and the maximum is retired on the cycle that accepts the last tap.
-// A partial trailing window is dropped.
 module pool_engine #(
     parameter integer LANES = 1,
     parameter integer SYNC_READ = 0
@@ -104,9 +101,6 @@ module pool_engine #(
                 channel <= 0; oy <= 0; ox <= 0;
             end else if (phase == READ) begin
                 if (SYNC_READ) begin
-                    // The address is presented during READ. A synchronous
-                    // feature RAM updates in_data on this edge, so consume it
-                    // on the following WAIT_READ edge.
                     phase <= WAIT_READ;
                 end else begin
                     chosen = group_max;
@@ -179,3 +173,4 @@ module pool_engine #(
         end
     end
 endmodule
+

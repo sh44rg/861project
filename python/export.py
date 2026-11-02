@@ -13,7 +13,7 @@ from typing import Dict, Tuple
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fixed import quantize_rows  # noqa: E402
+from fixed import quantize_rows
 
 
 def _take(data: np.ndarray, offset: int, shape: Tuple[int, ...]):
@@ -68,8 +68,6 @@ def load_llama2_checkpoint(path: Path):
     arrays["w3"], off = _take(payload, off, (layers, hidden, dim))
     arrays["rms_final"], off = _take(payload, off, (dim,))
 
-    # Older llama2.c checkpoints carry two RoPE tables. We skip them on purpose
-    # since we build our own integer Q1.14 table.
     rope_floats = seq_len * (dim // heads) // 2
     classifier_floats = 0 if shared_classifier else vocab * dim
     if payload.size - off == classifier_floats + 2 * rope_floats:
@@ -144,8 +142,6 @@ def pad_columns(weights: np.ndarray, lanes: int) -> np.ndarray:
 def write_lane_banks(
     directory: Path, name: str, weights: np.ndarray, lanes: int
 ) -> list[str]:
-    # Flat row-major banking (flat_index % lanes), as read by matvec_engine.
-    # transformer_top uses the row-padded layout written by pack_transformer.py.
     flat = np.asarray(weights, dtype=np.int8).reshape(-1)
     files = []
     for lane in range(lanes):
@@ -171,8 +167,6 @@ def export_model(
     exported: Dict[str, np.ndarray] = {}
     manifest: Dict[str, dict] = {}
 
-    # With a calibration plan (calibrate.make_plan) every tensor gets its own
-    # scale; without one the original single-scale export is reproduced exactly.
     embedding_scale = plan["residual_scale"] if plan else activation_scale
     embedding = np.clip(
         np.floor(np.abs(source["token_embedding"] / embedding_scale) + 0.5)
@@ -204,7 +198,7 @@ def export_model(
             "shift_file": f"{name}.shift.mem",
         }
 
-    norm_in = 1.0 / plan["norm_scale"] if plan else None   # RMSNorm output scale
+    norm_in = 1.0 / plan["norm_scale"] if plan else None
     residual = plan["residual_scale"] if plan else None
     for layer in range(cfg["n_layers"]):
         att_gain = source["rms_att"][layer][None, :]
@@ -213,7 +207,6 @@ def export_model(
         add_matrix(f"layer{layer}.wq", source["wq"][layer] * att_gain, norm_in, sc.get("q"))
         add_matrix(f"layer{layer}.wk", source["wk"][layer] * att_gain, norm_in, sc.get("k"))
         add_matrix(f"layer{layer}.wv", source["wv"][layer] * att_gain, norm_in, sc.get("v"))
-        # attention output is a weighted average of V, so it keeps V's scale
         add_matrix(f"layer{layer}.wo", source["wo"][layer], sc.get("v"), residual)
         add_matrix(f"layer{layer}.w1", source["w1"][layer] * ffn_gain, norm_in,
                    plan["silu"]["gate_scale"] if plan else None)
@@ -269,3 +262,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

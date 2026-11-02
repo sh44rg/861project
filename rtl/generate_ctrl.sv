@@ -1,65 +1,14 @@
 `timescale 1ns/1ps
 
-// On-chip generation loop for transformer_top.
-//
-// transformer_top computes one forward pass per start pulse. Without this
-// block the host has to write token_id, pulse start, wait for done, read
-// next_token and write it back, once per token. This controller owns that
-// loop: the host fills a prompt buffer, programs prompt_len / max_new_tokens,
-// pulses start once, and gets the generated token ids back from an output
-// stream and an output buffer.
-//
-// Protocol
-//   * Fill prompt_mem through prompt_we / prompt_addr / prompt_data while idle
-//     (writes while busy are ignored). Hold prompt_len, max_new_tokens,
-//     eos_enable, eos_token and skip_prompt_logits steady and pulse start for
-//     one cycle; they are sampled on that edge. A start while busy is ignored.
-//   * Every accepted start is a fresh sequence: the core is reset through
-//     core_rst_n (position 0, empty KV cache), so a previous run never leaks
-//     into the next one.
-//   * Pass k (k = 0, 1, ...) feeds prompt_mem[k] while k < prompt_len and the
-//     previously generated token afterwards. The argmax of pass k is a
-//     generated token iff k >= prompt_len - 1; earlier outputs are discarded.
-//     max_new_tokens generated tokens therefore take prompt_len +
-//     max_new_tokens - 1 passes (the last token is never fed back).
-//   * Each generated token appears on gen_valid / gen_index / gen_token for one
-//     cycle and is stored in out_mem (read with out_rd_addr / out_rd_data,
-//     one cycle read latency). gen_count is valid after done.
-//   * With skip_prompt_logits (sampled on start) every prompt pass except the
-//     last one is run with core_skip_head: the core skips its final norm,
-//     classifier and argmax, since those outputs are discarded anyway. The
-//     generated tokens, and the logits of the last prompt pass and of every
-//     generated pass, are unchanged; the logit stream then carries
-//     passes - (prompt_len - 1) vectors instead of one per pass.
-//   * Prompt batching (BATCH > 1 and skip_prompt_logits): the prompt is not run one token per
-//     core start but in chunks of up to BATCH tokens (core_batch_n of them, the last chunk
-//     holds the remainder), all carried through the layers together by the core. Only the
-//     last chunk, which ends with prompt token prompt_len - 1, keeps the head. Generated
-//     tokens, the logits of the last prompt token and of every generated token are identical;
-//     the core is simply started ceil(prompt_len / BATCH) times for the prompt instead of
-//     prompt_len times. Generated tokens still go one per start. Without skip_prompt_logits
-//     (every prompt logit wanted) or with BATCH = 1 nothing changes.
-//   * With eos_enable the run stops after emitting a token equal to eos_token
-//     (that token is included in the output and in gen_count).
-//   * done pulses for one cycle when the run ends. error is set (together with
-//     done) when the request is rejected without touching the core:
-//     prompt_len == 0, max_new_tokens == 0, prompt_len > PROMPT_DEPTH, or
-//     prompt_len + max_new_tokens - 1 > SEQ. error is also set if a prompt
-//     token is >= VOCAB; the run then stops at that pass, before the token is
-//     given to the core. error stays set until the next accepted start.
-//   * total_cycles counts the cycles from the one after start to done.
-//   * There is no watchdog: if the core never answers, busy stays high until
-//     rst_n.
 module generate_ctrl #(
-    parameter integer SEQ = 16,            // core context: maximum forward passes per run
+    parameter integer SEQ = 16,
     parameter integer VOCAB = 32,
     parameter integer PROMPT_DEPTH = 16,
-    parameter integer BATCH = 1            // largest chunk of prompt tokens per core start
+    parameter integer BATCH = 1
 ) (
     input  wire                           clk,
     input  wire                           rst_n,
 
-    // host side
     input  wire                           start,
     input  wire [15:0]                    prompt_len,
     input  wire [15:0]                    max_new_tokens,
@@ -80,11 +29,10 @@ module generate_ctrl #(
     output reg  [15:0]                    out_rd_data,
     output reg  [31:0]                    total_cycles,
 
-    // transformer_top side
     output reg                            core_rst_n,
     output reg                            core_start,
-    output reg  [BATCH*16-1:0]            core_token_id,   // token k of the chunk in [k*16 +: 16]
-    output reg  [7:0]                     core_batch_n,    // tokens in this start (1..BATCH)
+    output reg  [BATCH*16-1:0]            core_token_id,
+    output reg  [7:0]                     core_batch_n,
     output reg                            core_skip_head,
     input  wire                           core_busy,
     input  wire                           core_done,
@@ -105,18 +53,16 @@ module generate_ctrl #(
     reg [15:0] lat_eos;
     reg        lat_eos_en;
     reg        lat_skip;
-    reg [15:0] pass;          // tokens (positions) completed in this run
-    reg [15:0] call_n;        // tokens in the core start that is running
-    reg [15:0] last_token;    // most recent generated token
-    reg [15:0] prompt_rd [0:BATCH-1];   // prompt_mem[pass + k], registered
+    reg [15:0] pass;
+    reg [15:0] call_n;
+    reg [15:0] last_token;
+    reg [15:0] prompt_rd [0:BATCH-1];
 
     assign busy = (state != S_IDLE);
 
-    // Size of the next core start: a chunk of the remaining prompt when batching, else one token.
     wire batching = (BATCH > 1) && lat_skip && (pass < lat_prompt_len);
     wire [15:0] prompt_left = lat_prompt_len - pass;
     wire [15:0] call_now = batching ? ((prompt_left < BATCH) ? prompt_left : BATCH) : 16'd1;
-    // this start contains prompt token prompt_len - 1 (or is a generation start): it keeps the head
     wire gen_call = ({16'd0, pass} + {16'd0, call_now} >= {16'd0, lat_prompt_len});
     wire gen_done = ({16'd0, pass} + {16'd0, call_n} >= {16'd0, lat_prompt_len});
     reg [BATCH*16-1:0] issue_tokens;
@@ -144,8 +90,6 @@ module generate_ctrl #(
     end
 `endif
 
-    // Plain memories: no reset, registered read (maps to block RAM). BATCH consecutive prompt
-    // words are read at once; addresses past the buffer read as 0 (never used).
     integer rk;
     always @(posedge clk) begin
         if (prompt_we && state == S_IDLE && prompt_addr < PROMPT_DEPTH)
@@ -207,7 +151,6 @@ module generate_ctrl #(
                         end
                     end
                 end
-                // Hold the core in reset for two cycles: new sequence, empty cache.
                 S_CLEAR0: begin
                     core_rst_n <= 1'b0;
                     state <= S_CLEAR1;
@@ -215,7 +158,6 @@ module generate_ctrl #(
                 S_CLEAR1: begin
                     state <= S_FETCH;
                 end
-                // prompt_rd[k] is loaded from prompt_mem[pass + k] during this cycle.
                 S_FETCH: begin
                     core_rst_n <= 1'b1;
                     state <= S_ISSUE;
@@ -252,7 +194,6 @@ module generate_ctrl #(
                         end
                     end
                 end
-                // The core spends one more cycle in its hold state after done.
                 S_NEXT: begin
                     if (!core_busy)
                         state <= S_FETCH;
@@ -266,3 +207,4 @@ module generate_ctrl #(
         end
     end
 endmodule
+

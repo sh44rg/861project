@@ -1,8 +1,5 @@
 `timescale 1ns/1ps
 
-// INT32 accumulator to INT8: y = clamp(sign(p) * ((|p| + 2^(S-1)) >> S)), p = acc*M,
-// then optional ReLU. Matches qnet.requant. The compiler proves |acc| < 2^31 and
-// M < 2^31, so p fits in 63 bits and one 32x32 multiplier is enough.
 module requant_relu (
     input  wire signed [31:0] acc,
     input  wire signed [31:0] multiplier,
@@ -33,3 +30,4 @@ module requant_relu (
             result = 8'sd0;
     end
 endmodule
+

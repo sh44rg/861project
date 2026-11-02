@@ -13,8 +13,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from export import load_llama2_checkpoint  # noqa: E402
-from ref_int import IntegerTransformer  # noqa: E402
+from export import load_llama2_checkpoint
+from ref_int import IntegerTransformer
 
 
 def fp32_one_token(cfg: dict, weights: dict[str, np.ndarray], token: int) -> np.ndarray:
@@ -36,7 +36,6 @@ def fp32_one_token(cfg: dict, weights: dict[str, np.ndarray], token: int) -> np.
         k = weights["wk"][layer] @ norm
         v = weights["wv"][layer] @ norm
         v_heads = v.reshape(kv_heads, head_dim)
-        # At position zero, there is a single causal key, so softmax weight is 1.
         attention = np.stack([
             v_heads[head * kv_heads // heads] for head in range(heads)
         ]).reshape(dim)
@@ -70,10 +69,6 @@ def main():
     int_logits = integer.forward_token(args.token)
     int_token = int(np.argmax(int_logits))
     weights = np.load(args.export / "weights.npz")
-    # load_llama2_checkpoint materializes a second classifier array when the
-    # checkpoint ties classifier weights to token embeddings. Count the shared
-    # tensor once for the source model, but also report the export's actual
-    # stored values because the current RTL packing keeps separate tables.
     params = sum(int(np.asarray(value).size) for key, value in source.items()
                  if not (cfg["shared_classifier"] and key == "classifier"))
     head_dim = int(cfg["dim"]) // int(cfg["n_heads"])
@@ -117,3 +112,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

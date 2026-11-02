@@ -1,6 +1,5 @@
 `timescale 1ns/1ps
 
-// One-image ready/valid workload for behavioral and synthesized simulations.
 module tb_cnn_accel_stream_power #(
     parameter integer L = 32,
     parameter integer P = 32,
@@ -56,7 +55,6 @@ module tb_cnn_accel_stream_power #(
         $readmemh(image_path, image);
         repeat (4) @(negedge clk);
         rst_n = 1'b1;
-        // Give XSim some cycles to settle reset and I/O in the primitive-level netlist.
         repeat (20) @(posedge clk);
         @(negedge clk);
         s_axis_tvalid = 1'b0;
@@ -93,3 +91,4 @@ module tb_cnn_accel_stream_power #(
                index, accepted, s_axis_tready, s_axis_tvalid, m_axis_tvalid, busy);
     end
 endmodule
+

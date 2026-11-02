@@ -1,8 +1,5 @@
 `timescale 1ns/1ps
 
-// One feature-map copy for one MAC-lane read replica. Both buffers expose one
-// synchronous read port and one write port; image, MAC, and pool writes are
-// mutually exclusive in the accelerator schedule and share a write mux.
 module feature_ram_replica #(
     parameter integer DEPTH = 65536,
     parameter integer AW = 17
@@ -25,9 +22,6 @@ module feature_ram_replica #(
     input  wire [15:0]           pool_write_addr,
     input  wire signed [7:0]     pool_write_data
 );
-    // Keep each independent ping-pong store in block RAM when its geometry
-    // permits. Vivado otherwise prefers LUT RAM for the small per-replica
-    // memories, which makes a large lane count consume distributed LUTs.
     (* ram_style = "block" *) reg signed [7:0] fm0 [0:DEPTH-1];
     (* ram_style = "block" *) reg signed [7:0] fm1 [0:DEPTH-1];
     wire [AW-1:0] read_addr = pool_read ? pool_read_addr : mac_read_addr;
@@ -44,3 +38,4 @@ module feature_ram_replica #(
         end
     end
 endmodule
+

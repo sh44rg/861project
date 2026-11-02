@@ -1,18 +1,5 @@
 `timescale 1ns/1ps
 
-// Generic INT8 CNN/MLP accelerator.
-//
-// One mac_engine (L x P MAC array), one pool_engine, and one pool_fuse writer
-// run every model. The network is a layer-descriptor ROM written by
-// python/compile.py at build time (it is configuration fixed before
-// synthesis, not a runtime program). Feature maps ping-pong between fm0 and
-// fm1: layer i reads fm[i%2] and writes fm[(i+1)%2]. The image is written into
-// fm0 before start. The argmax of the last layer is computed as it is written.
-//
-// Memory files (MEM_DIR):
-//   sizes.mem  layer count and ROM depths      desc.mem   32 words per layer
-//   tap.mem    L x 32-bit tap entries per row  w.mem      P x L INT8 weights per row
-//   bias/mult/shift.mem  P coefficients per row
 module cnn_accel #(
     parameter integer L = 32,
     parameter integer P = 32,
@@ -25,9 +12,6 @@ module cnn_accel #(
     parameter integer W_ROWS = 4096,
     parameter integer T_ROWS = 1024,
     parameter integer C_ROWS = 256,
-    // FM_REPLICAS=0 keeps the compact behavioral multiport arrays. A positive
-    // value creates one synchronous-read copy per MAC lane; use P=1 and
-    // ENABLE_FUSE=0 so every physical copy has one read and one write port.
     parameter integer FM_REPLICAS = 0,
     parameter integer ENABLE_FUSE = 1,
     parameter MEM_DIR = "build/run/"
@@ -55,7 +39,6 @@ module cnn_accel #(
     localparam integer F_PLANE = 22, F_OCG_STEP = 23, F_LAST = 25;
     localparam integer NW = P * SPAN * SPAN;
 
-    // ---------------- memories ----------------
     reg signed [7:0] fm0 [0:FM_DEPTH-1];
     reg signed [7:0] fm1 [0:FM_DEPTH-1];
     reg [31:0]       desc [0:MAX_LAYERS*32-1];
@@ -66,8 +49,6 @@ module cnn_accel #(
     reg [P*8-1:0]    shift_rom [0:C_ROWS-1];
     reg [31:0]       sizes [0:15];
 
-    // FLAT_MEM: Vivado copies simulation .mem files into the xsim run
-    // directory, so file names are used without a directory prefix.
 `ifdef FLAT_MEM
     `define ACCEL_MEM(name) name
 `else
@@ -76,7 +57,6 @@ module cnn_accel #(
     initial begin
         $readmemh(`ACCEL_MEM("sizes.mem"), sizes);
 `ifdef SYNTHESIS
-        // synthesis tools need constant ranges; unread words are don't-care
         $readmemh(`ACCEL_MEM("desc.mem"), desc);
         $readmemh(`ACCEL_MEM("w.mem"), w_rom);
         $readmemh(`ACCEL_MEM("tap.mem"), tap_rom);
@@ -94,13 +74,8 @@ module cnn_accel #(
     end
 `undef ACCEL_MEM
 
-    // ---------------- layer configuration ----------------
     reg [2:0]  state;
     reg [7:0]  li;
-    // Store the descriptor as one packed vector. Vivado's simulator rejects
-    // variable-index writes to an unpacked array inside the S_LOAD loop.
-    // These constant word views keep the existing cfg[field] connections
-    // while allowing the loop to use a variable indexed part-select.
     reg  [1023:0] cfg_words;
     wire [31:0]   cfg [0:31];
     genvar cfg_word;
@@ -116,7 +91,6 @@ module cnn_accel #(
     wire last_layer = cfg[F_LAST][0];
     wire src_is_1 = li[0];
 
-    // ---------------- engines ----------------
     reg mac_start, pool_start;
     wire mac_busy, mac_done, pool_busy, pool_done;
     wire [RW-1:0] tap_addr, w_addr, coef_addr;
@@ -185,10 +159,8 @@ module cnn_accel #(
         .we(fuse_we), .addr(fuse_addr), .wdata(fuse_wdata)
     );
 
-    // ---------------- memory read ports ----------------
     integer i, n;
 
-    // synchronous ROM and activation reads for the MAC pipeline
     always @(posedge clk) begin
         tap_q <= tap_rom[tap_addr];
         w_q <= w_rom[w_addr];
@@ -197,9 +169,6 @@ module cnn_accel #(
         shift_q <= shift_rom[coef_addr];
     end
 
-    // Default (FM_REPLICAS=0): the pool and fusion paths get their own
-    // asynchronous read ports. The synthesis profile instead reads one replica
-    // per MAC lane, plus one synchronous copy for the unfused, serial pool pass.
     genvar gr;
     generate
         if (FM_REPLICAS == 0) begin : legacy_fm_reads
@@ -236,7 +205,6 @@ module cnn_accel #(
         end
     endgenerate
 
-    // ---------------- writes and argmax ----------------
     reg [AW-1:0] waddr;
     reg signed [7:0] wval;
     reg signed [7:0] best;
@@ -275,9 +243,6 @@ module cnn_accel #(
         end
     endgenerate
 
-    // The last layer is fully connected (1x1 plane), so channel = chbase + n.
-    // Channels arrive in ascending order; strict > keeps the first maximum,
-    // which matches numpy/torch argmax.
     reg signed [7:0] scan_best;
     reg scan_have;
     reg [15:0] scan_index;
@@ -304,7 +269,6 @@ module cnn_accel #(
         end
     end
 
-    // ---------------- layer sequencer ----------------
     assign busy = (state != S_IDLE);
 
     always @(posedge clk) begin
@@ -350,7 +314,6 @@ module cnn_accel #(
                         state <= S_NEXT;
                 end
                 S_NEXT: begin
-                    // the last result was written on the previous edge
                     layer_done <= 1'b1;
                     layer_index <= li;
                     if (last_layer) begin
@@ -368,3 +331,4 @@ module cnn_accel #(
         end
     end
 endmodule
+

@@ -19,8 +19,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import datasets  # noqa: E402
-import nets  # noqa: E402
+import datasets
+import nets
 
 
 def accuracy(model, images, labels, device, batch=128):
@@ -171,3 +171,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

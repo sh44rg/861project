@@ -9,13 +9,13 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-import compile as accel_compile  # noqa: E402
-import nets  # noqa: E402
-import qnet  # noqa: E402
-from fixed import round_shift_scalar  # noqa: E402
+import compile as accel_compile
+import nets
+import qnet
+from fixed import round_shift_scalar
 
 try:
-    import torch  # noqa: F401
+    import torch
 
     HAVE_TORCH = True
 except ImportError:
@@ -150,8 +150,6 @@ class AcceleratorSimulationTests(unittest.TestCase):
     def test_weight_rom_larger_than_twenty_bits(self):
         import sim
 
-        # The second layer's final coefficient lies above address 2**20.
-        # Earlier addresses hold zero, so wrapping the ROM address loses it.
         spec = {"input": (1, 1, 1), "layers": [nets.fc(65535), nets.fc(17, relu=False)]}
         layers = []
         for outputs, inputs in ((65535, 1), (17, 65535)):
@@ -202,3 +200,4 @@ class AcceleratorSimulationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

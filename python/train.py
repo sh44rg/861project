@@ -16,9 +16,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import datasets  # noqa: E402
-import nets  # noqa: E402
-import qnet  # noqa: E402
+import datasets
+import nets
+import qnet
 
 DEFAULTS = {
     "mlp": {"epochs": 12, "lr": 2e-3, "batch": 256},
@@ -68,8 +68,6 @@ def train(name: str, epochs: int, lr: float, batch: int, seed: int):
     spec = nets.SPECS[name]
     dataset = spec["dataset"]
     train_x, train_y, test_x, test_y = datasets.load(dataset)
-    # A fixed 5,000-image validation split is held out of training; it chooses
-    # the activation percentile without touching the test set.
     order = np.random.default_rng(seed).permutation(len(train_x))
     val_x, val_y = train_x[order[:5000]], train_y[order[:5000]]
     train_x, train_y = train_x[order[5000:]], train_y[order[5000:]]
@@ -135,7 +133,6 @@ def quantise_and_report(name: str, model, data, seed: int):
     train_x, _, val_x, val_y, test_x, test_y = data
     folded = nets.fold_batchnorm(model, spec)
 
-    # The folded float network must reproduce the trained network.
     probe = torch.from_numpy(datasets.normalise(spec["dataset"], test_x[:256]))
     with torch.no_grad():
         reference = model.double()(probe.double()).numpy()
@@ -158,8 +155,6 @@ def quantise_and_report(name: str, model, data, seed: int):
             best = (accuracy, percentile, scales, layers)
     _, percentile, scales, layers = best
 
-    # A single float64 AlexNet forward over 10,000 images allocates multi-GB
-    # intermediate feature maps. Keep evaluation bounded like INT8 inference.
     float_pred = predict_folded(folded, spec, test_x)
     int_pred = qnet.int_predict(layers, spec, test_x)
     info = {
@@ -213,3 +208,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

@@ -31,7 +31,6 @@ module tb_argmax_restart;
         if (!result_valid || result_index !== 8'd3 || result_value !== -8'sd128)
             $fatal(1, "start-cycle singleton was lost");
         send(1, 0, 8'd0, 8'sd100);
-        // Restart an active stream: the abandoned maximum must be discarded.
         send(1, 0, 8'd4, -8'sd2);
         send(0, 1, 8'd5, -8'sd2);
         if (!result_valid || result_index !== 8'd4 || result_value !== -8'sd2)
@@ -47,3 +46,4 @@ module tb_argmax_restart;
         $fatal(1, "argmax restart timeout");
     end
 endmodule
+

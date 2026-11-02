@@ -1,7 +1,5 @@
 `timescale 1ns/1ps
 
-// IN_DIM need not be a multiple of the 4 lanes: banks hold ceil(IN_DIM/4)
-// zero-padded chunks per row, the layout pack_transformer.py writes.
 module tb_matvec_stream #(
     parameter integer IN_DIM = 8,
     parameter integer OUT_DIM = 5,
@@ -100,3 +98,4 @@ module tb_matvec_stream #(
         $fatal(1, "matvec_stream timeout");
     end
 endmodule
+

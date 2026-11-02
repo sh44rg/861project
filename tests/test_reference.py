@@ -10,14 +10,14 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from fixed import (  # noqa: E402
+from fixed import (
     matvec,
     requantize,
     rmsnorm,
     rope,
     round_shift_scalar,
 )
-from ref_int import IntegerTransformer  # noqa: E402
+from ref_int import IntegerTransformer
 
 
 class FixedPointTests(unittest.TestCase):
@@ -77,3 +77,4 @@ class ReferenceModelTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

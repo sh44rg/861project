@@ -1,7 +1,5 @@
 `timescale 1ns/1ps
 
-// Q1.14 rotary embedding for one head. The vector and the cos/sin pair table
-// are written before start. Arithmetic matches rtl/rope_unit.sv and fixed.rope.
 module rope_stream #(
     parameter integer DIM = 4,
     parameter integer FRAC_BITS = 14
@@ -100,3 +98,4 @@ module rope_stream #(
         end
     end
 endmodule
+

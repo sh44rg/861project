@@ -30,16 +30,13 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from export import export_model, load_llama2_checkpoint  # noqa: E402
-from llama_float import FloatLlama, Tokenizer  # noqa: E402
-from ref_int import IntegerTransformer  # noqa: E402
+from export import export_model, load_llama2_checkpoint
+from llama_float import FloatLlama, Tokenizer
+from ref_int import IntegerTransformer
 
-# Chosen by a percentile sweep on held-out TinyStories (docs/EFFICIENCY_GAINS.md):
-# clipping the rare residual/activation outliers beats covering them.
 DEFAULT_PERCENTILES = {"res": 98.5, "act": 99.9, "score": 99.0, "logit": 99.99, "norm": 99.9}
 
 
-# --------------------------------------------------------------------------- data
 def load_sequences(corpus: Path, tokenizer: Tokenizer, seq_len: int, stories: slice,
                    max_len: int) -> list[list[int]]:
     """Tokenised stories (BOS-prefixed, truncated to max_len and the model context)."""
@@ -50,7 +47,6 @@ def load_sequences(corpus: Path, tokenizer: Tokenizer, seq_len: int, stories: sl
     return [tokenizer.encode(story)[:limit] for story in pieces[stories]]
 
 
-# ----------------------------------------------------------------------- statistics
 def collect_stats(checkpoint: Path, sequences: list[list[int]]) -> dict[str, np.ndarray]:
     store: dict[str, list[np.ndarray]] = {}
 
@@ -69,7 +65,6 @@ def _pct(stats: dict[str, np.ndarray], names: list[str], percentile: float) -> f
     return float(max(np.percentile(stats[name], percentile) for name in names))
 
 
-# --------------------------------------------------------------------------- plan
 def make_plan(stats: dict[str, np.ndarray], cfg: dict, percentiles: dict | None = None,
               silu_shift: int | None = None, logit_mode: str = "all") -> dict:
     """Derive the per-tensor scales and RTL constants from activation statistics."""
@@ -79,27 +74,22 @@ def make_plan(stats: dict[str, np.ndarray], cfg: dict, percentiles: dict | None 
     layers = cfg["n_layers"]
     head_dim = cfg["dim"] // cfg["n_heads"]
 
-    # residual stream: one scale shared by embedding, x, and the wo / w2 outputs
     names = ["embedding", "x_final_in"]
     for l in range(layers):
         names += [f"l{l}.x_in", f"l{l}.x_mid", f"l{l}.proj", f"l{l}.down"]
     residual_scale = _pct(stats, names, pc["res"]) / 127.0
 
-    # RMSNorm output scale 1/norm_scale; the hardware divides x*norm_scale by rms
     unit_names = [f"l{l}.u_att" for l in range(layers)] + [f"l{l}.u_ffn" for l in range(layers)] + ["u_final"]
     norm_scale = int(max(1, min(127, math.floor(127.0 / _pct(stats, unit_names, pc["norm"])))))
 
-    # attention scores: tau is the real score per integer score unit
     score_range = _pct(stats, [f"l{l}.score" for l in range(layers)], pc["score"])
     tau = max(score_range, 1e-6) / 127.0
     q_max = [_pct(stats, [f"l{l}.q", f"l{l}.q_rope"], pc["act"]) for l in range(layers)]
     k_max = [_pct(stats, [f"l{l}.k", f"l{l}.k_rope"], pc["act"]) for l in range(layers)]
-    # largest divisor D for which q and k still fill (at most) the INT8 range
     d_limit = min(127.0 * score_range * math.sqrt(head_dim) / (q * k) for q, k in zip(q_max, k_max))
     divisor = 1 << max(0, int(math.floor(math.log2(max(d_limit, 1.0)))))
-    product = tau * math.sqrt(head_dim) / divisor          # sq * sk, identical for every layer
+    product = tau * math.sqrt(head_dim) / divisor
 
-    # SiLU table: gate scale is global (the table is one ROM)
     gate_scale = _pct(stats, [f"l{l}.gate" for l in range(layers)], pc["act"]) / 127.0
     real_peak = max(abs(g * gate_scale / (1.0 + math.exp(-g * gate_scale))) for g in range(-128, 128))
     amplitude = float(math.floor(32000.0 / max(real_peak, 1e-9)))
@@ -136,7 +126,6 @@ def make_plan(stats: dict[str, np.ndarray], cfg: dict, percentiles: dict | None 
     }
 
 
-# ---------------------------------------------------------------------- evaluation
 def evaluate(checkpoint: Path, model_json: Path, sequences: list[list[int]],
              cache_bits: int = 8) -> dict:
     """Teacher-forced token agreement and perplexity: FP32 vs integer model."""
@@ -177,7 +166,6 @@ def _log_softmax(values: np.ndarray) -> np.ndarray:
     return shifted - math.log(float(np.exp(shifted).sum()))
 
 
-# ------------------------------------------------------------------------- driver
 def build(checkpoint: Path, stats: dict, output: Path, lanes: int, percentiles: dict | None = None,
           silu_shift: int | None = None, logit_mode: str = "all") -> dict:
     cfg, source = load_llama2_checkpoint(checkpoint)
@@ -288,3 +276,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

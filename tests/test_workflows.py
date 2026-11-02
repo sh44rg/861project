@@ -26,7 +26,6 @@ class SimulationTests(unittest.TestCase):
         self.assertEqual(demo._display_path(Path("build/custom")), "build/custom")
         self.assertEqual(demo._display_path(ROOT / "build/custom"), "build/custom")
         outside = Path(tempfile.gettempdir()) / "other-output"
-        # macOS resolves /tmp through a symlink, so compare against the resolved path
         self.assertEqual(demo._display_path(outside), str(outside.resolve()))
 
     def test_process_result_checks_all_expected_layers(self):
@@ -99,7 +98,6 @@ class PackagingTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             with zipfile.ZipFile(caller / "artifacts/submission.zip") as archive:
                 self.assertIn("861project/mem_examples/mlp/image.mem", archive.namelist())
-            # Repackaging into the source tree must not bundle the previous zip.
             output = project / "submission.zip"
             output.write_bytes(b"previous archive")
             result = subprocess.run(["bash", str(script), "project with spaces/submission.zip"],
@@ -143,3 +141,4 @@ if {[catch {source $env(SOURCE_SCRIPT)} message]} {puts stderr $message; exit 1}
 
 if __name__ == "__main__":
     unittest.main()
+

@@ -20,9 +20,9 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from export import pad_columns, write_hex  # noqa: E402
-from fixed import arithmetic_contract  # noqa: E402
-from ref_int import IntegerTransformer  # noqa: E402
+from export import pad_columns, write_hex
+from fixed import arithmetic_contract
+from ref_int import IntegerTransformer
 
 
 NAMES = ("wq", "wk", "wv", "wo", "w1", "w2", "w3")
@@ -153,7 +153,7 @@ def pack(model_path: Path, output: Path, prompt: list[int], forwards: int,
     if len({len(bank) for bank in banks}) != 1:
         raise SystemExit("lane banks have different lengths")
 
-    for stale in output.glob("w.lane*.mem"):      # a previous pack with another --rows
+    for stale in output.glob("w.lane*.mem"):
         stale.unlink()
     for bank in range(lanes * rows):
         write_hex(output / f"w.lane{bank}.mem", np.array(banks[bank], dtype=np.int8), 8)
@@ -229,3 +229,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

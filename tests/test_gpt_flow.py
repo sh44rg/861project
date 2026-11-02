@@ -9,10 +9,10 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-import export  # noqa: E402
-import fixed  # noqa: E402
-import pack_transformer  # noqa: E402
-from ref_int import IntegerTransformer  # noqa: E402
+import export
+import fixed
+import pack_transformer
+from ref_int import IntegerTransformer
 
 CHECKPOINT = ROOT / "checkpoints/stories260K.bin"
 TOKENIZER = ROOT / "checkpoints/tok512.bin"
@@ -32,18 +32,17 @@ class ContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             fixed.arithmetic_contract({"score_divisor": 0}, 8)
         with self.assertRaises(ValueError):
-            fixed.silu_lut_table(0.5, 1e6)  # does not fit INT16
+            fixed.silu_lut_table(0.5, 1e6)
 
 
 class PaddedLaneTests(unittest.TestCase):
     def test_lane_counts_not_dividing_dimensions(self):
         cfg, arrays = export.make_demo()
         reference = None
-        for lanes in (1, 3, 5, 7, 16):   # 16 / 32 are not multiples of 3, 5, 7
+        for lanes in (1, 3, 5, 7, 16):
             with tempfile.TemporaryDirectory() as tmp:
                 out = Path(tmp)
                 export.export_model(out, cfg, arrays, lanes, 1.0 / 32.0)
-                # pack() verifies that every matrix round-trips through the banks
                 pack_transformer.pack(out / "model.json", out / "top", [1, 7, 3], 6)
                 tokens = (out / "top/outputs.mem").read_text()
                 self.assertEqual(len(list((out / "top").glob("w.lane*.mem"))), lanes)
@@ -81,7 +80,7 @@ class RealCheckpointTests(unittest.TestCase):
         self.assertEqual(tok.decode(tok.encode(text)[1:]), text)
 
     def test_numpy_and_torch_float_models_agree(self):
-        import torch  # noqa: F401
+        import torch
         from llama_float import FloatLlama
         from llama_torch import TorchLlama
         a, b = FloatLlama(CHECKPOINT), TorchLlama(CHECKPOINT)
@@ -91,3 +90,4 @@ class RealCheckpointTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

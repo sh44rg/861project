@@ -1,34 +1,10 @@
 `timescale 1ns/1ps
 
-// Output-stationary L x P MAC array for convolution and fully connected layers.
-//
-// The reduction of one output, over (input channel, ky, kx), is flattened and
-// cut into groups of L terms. Each cycle the array consumes one group for P
-// output channels: L activations are read once and shared by all P channels.
-// A fully connected layer is the same operation with a 1x1 kernel on a 1x1 map.
-//
-// The per-lane address offsets come from a tap table precomputed by
-// python/compile.py: entry = {valid, kx[3:0], ky[3:0], offset[19:0]} with
-// offset = ic*in_h*in_w + ky*in_w + kx. The datapath therefore has no dividers
-// and no address multipliers. All memories are synchronous-read (BRAM style).
-//
-// Pipeline, one group per cycle:
-//   A  counters drive tap, weight, and coefficient ROM addresses
-//   B  tap entries arrive; lane addresses and padding masks are formed
-//   C  activations arrive; L x P products and P adder trees
-//   D  accumulate; on the last group add bias
-//   E  requantise, ReLU; registered P-channel result
 module mac_engine #(
     parameter integer L = 64,
     parameter integer P = 16,
     parameter integer AW = 17,
     parameter integer RW = 20,
-    // PACK=1: two adjacent output channels share one activation operand, so
-    // one 27x18 DSP48E2 multiplier computes both INT8 products (Xilinx WP486):
-    //   a * (wa + wb * 2^18) = a*wa + (a*wb) * 2^18
-    // The low product is the sign-extended low 16 bits; the high product is the
-    // upper bits plus the borrow when the low product is negative. Exact for
-    // every INT8 input, so results are bit-identical to PACK=0.
     parameter integer PACK = 1
 ) (
     input  wire               clk,
@@ -46,11 +22,11 @@ module mac_engine #(
     input  wire [RW-1:0]      cfg_tap_base,
     input  wire [RW-1:0]      cfg_w_base,
     input  wire [RW-1:0]      cfg_coef_base,
-    input  wire signed [23:0] cfg_row_step,   // stride * in_w
-    input  wire signed [23:0] cfg_row_start,  // -pad * in_w
-    input  wire [7:0]         cfg_pool_s,     // fused pool stride, 1 if not fused
-    input  wire [AW-1:0]      cfg_pool_w,     // fused pooled width
-    input  wire [AW-1:0]      cfg_ocg_step,   // P * output plane
+    input  wire signed [23:0] cfg_row_step,
+    input  wire signed [23:0] cfg_row_start,
+    input  wire [7:0]         cfg_pool_s,
+    input  wire [AW-1:0]      cfg_pool_w,
+    input  wire [AW-1:0]      cfg_ocg_step,
     output reg                busy,
     output reg                done,
     output wire [RW-1:0]      tap_addr,
@@ -65,18 +41,17 @@ module mac_engine #(
     input  wire [L*8-1:0]     act_data,
     output reg                out_valid,
     output reg  [P-1:0]       out_mask,
-    output reg  [AW-1:0]      out_chbase,     // ocg * P * plane
-    output reg  [AW-1:0]      out_pix,        // oy * out_w + ox
+    output reg  [AW-1:0]      out_chbase,
+    output reg  [AW-1:0]      out_pix,
     output reg  [7:0]         out_qy,
     output reg  [7:0]         out_ry,
     output reg  [7:0]         out_qx,
     output reg  [7:0]         out_rx,
-    output reg  [AW-1:0]      out_qrow,       // qy * pool_w
+    output reg  [AW-1:0]      out_qrow,
     output reg  [P*8-1:0]     out_data
 );
     integer l, p;
 
-    // ---------------- stage A: loop counters ----------------
     reg               issuing;
     reg [15:0]        ocg, n_ocg, g;
     reg [7:0]         oy, ox, qy, ry, qx, rx;
@@ -94,7 +69,6 @@ module mac_engine #(
     assign w_addr = w_row;
     assign coef_addr = cfg_coef_base + ocg;
 
-    // ---------------- stage B registers ----------------
     reg               b_valid, b_first, b_last, b_final;
     reg signed [15:0] b_y0, b_x0;
     reg signed [23:0] b_base;
@@ -102,7 +76,6 @@ module mac_engine #(
     reg [AW-1:0]      b_pix, b_qrow, b_chbase;
     reg [7:0]         b_qy, b_ry, b_qx, b_rx;
 
-    // lane address generation (combinational from the tap ROM output)
     reg [L-1:0]       lane_ok;
     reg [31:0]        entry;
     reg signed [15:0] ly, lx;
@@ -120,7 +93,6 @@ module mac_engine #(
         end
     end
 
-    // ---------------- stage C registers ----------------
     reg               c_valid, c_first, c_last, c_final;
     reg [L-1:0]       c_mask;
     reg [P*L*8-1:0]   c_w;
@@ -130,10 +102,6 @@ module mac_engine #(
     reg [AW-1:0]      c_pix, c_qrow, c_chbase;
     reg [7:0]         c_qy, c_ry, c_qx, c_rx;
 
-    // L x P multipliers and one balanced adder tree per output channel.
-    // Tree nodes use heap order: leaves N..2N-1 hold the masked products
-    // (N = L rounded up to a power of two), node k = node 2k + node 2k+1, and
-    // node 1 is the group's partial sum. Depth is log2(N) adders.
     localparam integer N = (L <= 1) ? 1 : (1 << $clog2(L));
     wire [P*32-1:0] partial;
     genvar gc, gt;
@@ -174,7 +142,6 @@ module mac_engine #(
         end
     endgenerate
 
-    // ---------------- stage D registers ----------------
     reg               d_valid, d_first, d_last, d_final;
     reg [P*32-1:0]    d_partial;
     reg [P*32-1:0]    d_bias, d_mult;
@@ -184,7 +151,6 @@ module mac_engine #(
     reg [7:0]         d_qy, d_ry, d_qx, d_rx;
     reg [P*32-1:0]    acc;
 
-    // ---------------- stage E registers ----------------
     reg               e_valid, e_final;
     reg [P*32-1:0]    e_sum;
     reg [P*32-1:0]    e_mult;
@@ -226,7 +192,6 @@ module mac_engine #(
         end else begin
             done <= 1'b0;
 
-            // ---- stage A ----
             if (start && !busy) begin
                 busy <= 1'b1;
                 issuing <= 1'b1;
@@ -288,7 +253,6 @@ module mac_engine #(
                 end
             end
 
-            // ---- A -> B ----
             b_valid <= issuing;
             b_first <= (g == 0);
             b_last <= last_g;
@@ -300,7 +264,6 @@ module mac_engine #(
             b_pix <= pix; b_qrow <= qrow; b_chbase <= chbase;
             b_qy <= qy; b_ry <= ry; b_qx <= qx; b_rx <= rx;
 
-            // ---- B -> C (activation read is issued by the top on act_addr) ----
             c_valid <= b_valid;
             c_first <= b_first;
             c_last <= b_last;
@@ -314,7 +277,6 @@ module mac_engine #(
             c_pix <= b_pix; c_qrow <= b_qrow; c_chbase <= b_chbase;
             c_qy <= b_qy; c_ry <= b_ry; c_qx <= b_qx; c_rx <= b_rx;
 
-            // ---- C -> D ----
             d_valid <= c_valid;
             d_first <= c_first;
             d_last <= c_last;
@@ -327,7 +289,6 @@ module mac_engine #(
             d_pix <= c_pix; d_qrow <= c_qrow; d_chbase <= c_chbase;
             d_qy <= c_qy; d_ry <= c_ry; d_qx <= c_qx; d_rx <= c_rx;
 
-            // ---- D: accumulate, add bias on the last group ----
             e_valid <= d_valid && d_last;
             e_final <= d_valid && d_final;
             for (p = 0; p < P; p = p + 1) begin
@@ -342,7 +303,6 @@ module mac_engine #(
             e_pix <= d_pix; e_qrow <= d_qrow; e_chbase <= d_chbase;
             e_qy <= d_qy; e_ry <= d_ry; e_qx <= d_qx; e_rx <= d_rx;
 
-            // ---- E: requantise and present P channels ----
             out_valid <= e_valid;
             out_data <= requant_y;
             for (p = 0; p < P; p = p + 1)
@@ -358,3 +318,4 @@ module mac_engine #(
         end
     end
 endmodule
+

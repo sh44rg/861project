@@ -1,16 +1,9 @@
 `timescale 1ns/1ps
 
-// Gain-free RMSNorm. Learned gains are folded into the next matrix by
-// python/export.py. Mean and integer square root round down.
 module rmsnorm_unit #(
     parameter integer DIM = 8,
     parameter integer NORM_SCALE = 32,
-    // EXTERNAL_X=1: read the vector from x_ext (stable while busy) instead of
-    // a private copy loaded through x_we/x_addr/x_data.
     parameter integer EXTERNAL_X = 0,
-    // OPC elements are normalised per cycle (DIM must be a multiple of OPC).
-    // out_index is then the first element's index, out_data its value, and
-    // out_vec all OPC values (element k in bits [k*8 +: 8]).
     parameter integer OPC = 1
 ) (
     input  wire                      clk,
@@ -19,7 +12,7 @@ module rmsnorm_unit #(
     input  wire                      x_we,
     input  wire [$clog2(DIM)-1:0]    x_addr,
     input  wire signed [7:0]         x_data,
-    input  wire [DIM*8-1:0]          x_ext,   // packed, element i in [i*8 +: 8]
+    input  wire [DIM*8-1:0]          x_ext,
     output reg                       busy,
     output reg                       done,
     output reg                       out_valid,
@@ -72,7 +65,6 @@ module rmsnorm_unit #(
         end
     endfunction
 
-    // OPC parallel divide-and-saturate lanes
     wire [OPC*8-1:0] vec_next;
     genvar gk;
     generate
@@ -127,3 +119,4 @@ module rmsnorm_unit #(
         end
     end
 endmodule
+

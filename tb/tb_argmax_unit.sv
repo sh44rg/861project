@@ -57,3 +57,4 @@ module tb_argmax_unit;
         $fatal(1, "argmax_unit timeout");
     end
 endmodule
+

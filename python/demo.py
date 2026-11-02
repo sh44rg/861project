@@ -22,11 +22,11 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import compile as accel_compile  # noqa: E402
-import datasets  # noqa: E402
-import nets  # noqa: E402
-import qnet  # noqa: E402
-import sim  # noqa: E402
+import compile as accel_compile
+import datasets
+import nets
+import qnet
+import sim
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -91,13 +91,11 @@ def main():
     label = int(test_y[args.index])
     print(f"=== {args.model} on {spec['dataset']} test image {args.index}: label {label} ({classes[label]}) ===\n")
 
-    # 1. PyTorch float
     float_logits = _float_logits(args.model, spec, image)
     float_class = int(np.argmax(float_logits))
     print(f"[1] PyTorch float model   -> class {float_class} ({classes[float_class]})")
     print("    float logits: " + " ".join(f"{v:7.2f}" for v in float_logits))
 
-    # 2. PyTorch INT8 (golden)
     x = datasets.quantise_input(spec["dataset"], image[None])
     logits, outputs = qnet.int_forward(layers, spec, x, collect=True)
     int_class = int(np.argmax(logits[0]))
@@ -108,13 +106,11 @@ def main():
         print("      " + _row(penultimate[start:start + 16]))
     print("    final INT8 logits:\n      " + _row(logits[0]))
 
-    # 3. compile the input
     summary = accel_compile.compile_image(args.model, args.index, args.output, args.lanes, args.par)
     png = _save_png(image, args.output / "input.png")
     print(f"\n[3] compiled {len(summary['layers'])} hardware layers into {_display_path(args.output)}/"
           + (f" (image preview: {_display_path(png)})" if png else ""))
 
-    # 4. hardware behavioural simulation
     import shutil
 
     choice = "xsim" if args.xsim else args.sim
@@ -132,7 +128,6 @@ def main():
         print(f"    layer {item['layer']} {names[item['layer']]:<12} {item['match']:6d}/{item['count']:<6d} match  "
               f"{item['cycles']:8d} cycles  {status}")
 
-    # 5. compare the last two layers with PyTorch
     hw_pen = np.loadtxt(args.output / "hw_penultimate.txt", dtype=np.int64).ravel()
     hw_logits = np.loadtxt(args.output / "hw_logits.txt", dtype=np.int64).ravel()
     same_pen = np.array_equal(hw_pen, penultimate.astype(np.int64))
@@ -151,3 +146,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

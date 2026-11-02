@@ -81,20 +81,15 @@ def main():
             ("pool_fuse", ["rtl/pool_fuse.sv"], {"P": 8}),
             ("pool_fuse", ["rtl/pool_fuse.sv"], {"P": 16}),
             ("pool_fuse", ["rtl/pool_fuse.sv"], {"P": 32})]
-    # pool_engine uses SystemVerilog array ports that Yosys cannot parse; it is
-    # covered by scripts/vivado_synth.tcl.
     if args.gpt:
-        # stories260K geometry: dim 64, hidden 172, vocab 512, head dim 8
         jobs = []
         for lanes in (1, 4, 8, 16, 32, 64):
             jobs.append(("matvec_stream", ["rtl/matvec_stream.sv"],
                          {"MAX_IN": 172, "MAX_OUT": 512, "LANES": lanes, "WEIGHT_AW": 20, "EXTERNAL_X": 1}))
-        # output rows per matvec cycle (G11): 64 lanes with 2 and 4 row slots
         for rows in (2, 4):
             jobs.append(("matvec_stream", ["rtl/matvec_stream.sv"],
                          {"MAX_IN": 172, "MAX_OUT": 512, "LANES": 64, "WEIGHT_AW": 20, "EXTERNAL_X": 1,
                           "ROWS": rows}))
-        # prompt batching (G12): 4 rows, TOKENS prompt tokens through the same weights
         for tokens in (4, 8):
             jobs.append(("matvec_stream", ["rtl/matvec_stream.sv"],
                          {"MAX_IN": 172, "MAX_OUT": 512, "LANES": 64, "WEIGHT_AW": 20, "EXTERNAL_X": 1,
@@ -106,7 +101,6 @@ def main():
         jobs.append(("argmax_unit", ["rtl/argmax_unit.sv"], {"INDEX_WIDTH": 16}))
         jobs.append(("argmax_unit", ["rtl/argmax_unit.sv"], {"INDEX_WIDTH": 16, "WIDTH": 4}))
         jobs.append(("op_sequencer", ["rtl/op_sequencer.sv"], {"N_LAYERS": 5}))
-        # on-chip generation loop: the context-16 build used above, and the full 512-token context
         for seq in (16, 512):
             jobs.append(("generate_ctrl", ["rtl/generate_ctrl.sv"],
                          {"SEQ": seq, "VOCAB": 512, "PROMPT_DEPTH": seq}))
@@ -128,3 +122,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

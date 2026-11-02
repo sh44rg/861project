@@ -1,7 +1,5 @@
 `timescale 1ns/1ps
 
-// Runs the sequencer twice: a full pass (layers, final norm, classifier, argmax)
-// and a skip_head pass that must end right after the last layer.
 module tb_op_sequencer;
     localparam N_LAYERS = 2;
     localparam FULL_OPS = N_LAYERS * 7 + 3;
@@ -56,7 +54,7 @@ module tb_op_sequencer;
                 run = 1;
                 count = 0;
                 skip_head <= 1;
-                start <= 1;       // second pass: skip_head sampled on this start
+                start <= 1;
             end else begin
                 $display("PASS op_sequencer skip_head: %0d operations (no final norm, classifier or argmax)", count);
                 $finish;
@@ -77,3 +75,4 @@ module tb_op_sequencer;
         $fatal(1, "op_sequencer timeout");
     end
 endmodule
+

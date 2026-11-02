@@ -224,3 +224,4 @@ def arithmetic_contract(arith: dict, head_dim: int) -> dict:
     contract["silu_lut"] = silu_lut_table(contract["silu_gate_scale"], contract["silu_amplitude"])
     contract["exp_lut"] = exp_lut_table(contract["exp_tau"])
     return contract
+

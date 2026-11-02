@@ -13,7 +13,7 @@ from pathlib import Path
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from export import load_llama2_checkpoint  # noqa: E402
+from export import load_llama2_checkpoint
 
 
 class TorchLlama:
@@ -66,3 +66,4 @@ class TorchLlama:
             x = x + w["w2"][layer] @ (torch.nn.functional.silu(gate) * (w["w3"][layer] @ xb))
         self.position += 1
         return w["classifier"] @ self._rms(x, w["rms_final"])
+

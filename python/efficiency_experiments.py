@@ -25,9 +25,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import datasets  # noqa: E402
-import fixed  # noqa: E402
-import nets  # noqa: E402
+import datasets
+import fixed
+import nets
 
 
 def load_model():
@@ -50,7 +50,6 @@ def conv_acc(x: np.ndarray, weight: np.ndarray, stride: int, pad: int) -> np.nda
     out_w = (width + 2 * pad - kernel) // stride + 1
     result = np.empty((batch, out_channels, out_h, out_w), dtype=np.int32)
     matrix = weight.reshape(out_channels, -1).astype(np.int32).T
-    # Process one output row at a time to cap the temporary patch matrix size.
     for oy in range(out_h):
         patches = windows[:, :, oy * stride, ::stride, :, :]
         patches = patches.transpose(0, 2, 1, 3, 4).reshape(batch * out_w, -1)
@@ -101,7 +100,6 @@ def predict(layers: list[dict], spec: dict, images: np.ndarray) -> tuple[np.ndar
 
 def validation_sample(count: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
     train_x, train_y, _, _ = datasets.load("cifar10")
-    # Recreate the held-out training split used by train.py (seed 861 by default).
     order = np.random.default_rng(seed).permutation(len(train_x))
     indices = order[:5000]
     take = np.random.default_rng(seed + 1).choice(indices, size=min(count, len(indices)), replace=False)
@@ -183,11 +181,8 @@ def hwc_read_profile(spec: dict, lanes: int = 32) -> list[dict]:
             continue
         channels, _, _ = info["in"]
         k = layer["k"]
-        # Current compiler order is input-channel major, then kernel row/column.
         current = [(ic // lanes, ky, kx)
                    for ic in range(channels) for ky in range(k) for kx in range(k)]
-        # Group taps by spatial position and a contiguous channel tile. A single
-        # HWC word supplies the L adjacent channels for one (tile, ky, kx).
         reordered = [(ic // lanes, ky, kx)
                      for ky in range(k) for kx in range(k) for ic in range(channels)]
 
@@ -259,9 +254,6 @@ def main():
     weight_zero_rates = [float(np.mean(layer["weight"] == 0)) for layer in baseline]
     sparse_layers = []
     for index, (weight_zero, activation_zero) in enumerate(zip(weight_zero_rates, input_zero_rates)):
-        # Independence gives an upper-level opportunity estimate, not an exact
-        # count of pairs: SCNN's compressed execution would need the actual
-        # activation/weight coordinates and their matching logic.
         dense_pair_fraction = (1.0 - weight_zero) * (1.0 - activation_zero)
         fan_in = int(baseline[index]["weight"].reshape(baseline[index]["weight"].shape[0], -1).shape[1])
         index_bits = max(1, int(np.ceil(np.log2(fan_in))))
@@ -327,3 +319,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

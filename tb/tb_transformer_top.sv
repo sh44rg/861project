@@ -1,12 +1,5 @@
 `timescale 1ns/1ps
 
-// Feeds the prompt, then the DUT argmax, and checks every argmax.
-// By default logits are compared after the first token and after the full
-// prompt. With CHECK_ALL_LOGITS=1 every forward's whole INT8 logit vector is
-// compared with logits_all.mem. hw_tokens.txt (token in, token out, cycles)
-// and, with DUMP_LAYERS=1, hw_layers.txt (the residual stream after each of
-// the last two layers plus final logits) are written into MEM_DIR for the
-// demo and check.py.
 module tb_transformer_top #(
     parameter integer DIM = 16,
     parameter integer HIDDEN = 32,
@@ -22,8 +15,6 @@ module tb_transformer_top #(
     parameter integer SILU_SHIFT = 5,
     parameter integer RMS_OPC = 1,
     parameter integer ROWS = 1,
-    // BATCH > 1 builds the batched datapath; this bench still feeds one token per start
-    // (batch_n = 1), which checks that the unused token slots never disturb the result
     parameter integer BATCH = 1,
     parameter integer CHECK_ALL_LOGITS = 0,
     parameter integer DUMP_LAYERS = 0,
@@ -100,9 +91,6 @@ module tb_transformer_top #(
         .token_valid(token_valid), .next_token(next_token)
     );
 
-    // Optional profile: cycles spent per sequencer op (PROFILE=1). Ops are
-    // 0 attn-norm, 1 qkv, 2 attention, 3 out-proj, 4 ffn-norm, 5 up/gate,
-    // 6 down, 8 final norm, 9 classifier, 10 argmax.
     always @(posedge clk) begin
         if (PROFILE && dut.state != 0) begin
             if (dut.state == 1)
@@ -112,8 +100,6 @@ module tb_transformer_top #(
         end
     end
 
-    // Residual stream at each layer boundary: when the next layer's first op
-    // is armed, x_buf still holds the previous layer's output.
     always @(posedge clk) begin
         if (dut.state == 4 && dut.latched_op == 0 && dut.latched_layer >= 1)
             for (sl = 0; sl < DIM; sl = sl + 1)
@@ -223,3 +209,4 @@ module tb_transformer_top #(
         $finish;
     end
 endmodule
+

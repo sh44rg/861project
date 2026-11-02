@@ -88,8 +88,6 @@ def build_verilator(directory: Path) -> Path:
     params = _params(directory)
     mem_dir = _mem_dir(directory)
     key = hashlib.sha1(json.dumps([params, mem_dir]).encode()).hexdigest()[:12]
-    # GNU Make cannot build in a path with spaces, so the object files live in
-    # the system temp directory.
     work = Path(tempfile.gettempdir()) / "cnn_accel_verilator" / key
     binary = work / "Vtb_cnn_accel"
     sources = [ROOT / path for path in RTL + [BENCH]]
@@ -179,3 +177,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

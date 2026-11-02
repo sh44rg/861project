@@ -1,4 +1,3 @@
-# Regenerate post-synthesis SAIF activity and power without repeating synthesis.
 set root [file normalize [file join [file dirname [info script]] ".."]]
 set out [file join $root build vivado_post_synth]
 set project_file [file join $out vivado_project cnn_accel_u250_post_synth.xpr]
@@ -46,3 +45,4 @@ read_saif -strip_path tb_cnn_accel_stream_power/dut \
 report_power -file [file join $out power_post_synth.rpt]
 close_project
 puts "Post-synthesis SAIF power report: [file join $out power_post_synth.rpt]"
+

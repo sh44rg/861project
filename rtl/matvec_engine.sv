@@ -1,8 +1,5 @@
 `timescale 1ns/1ps
 
-// Row-major INT8 matvec with lane-banked weights and per-row requantization.
-// IN_DIM need not be a multiple of LANES; unused lanes in the final cycle are
-// gated off. The supplied memory bank files use flat_index % LANES banking.
 module matvec_engine #(
     parameter integer IN_DIM = 8,
     parameter integer OUT_DIM = 5,
@@ -155,3 +152,4 @@ module matvec_engine #(
         end
     end
 endmodule
+

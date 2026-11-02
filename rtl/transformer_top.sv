@@ -1,11 +1,5 @@
 `timescale 1ns/1ps
 
-// Llama-style top level, sized for the fixed demo geometry. One forward pass per start
-// (BATCH > 1: up to BATCH consecutive tokens per start, see below).
-// One matvec_stream and one rmsnorm_unit are reused; RoPE is applied to Q/K as the matvec streams them out.
-// One attention_unit is instantiated per layer and KV head so each cache stays private.
-// op_sequencer supplies the layer operation list. The host presents one token
-// per start; the KV cache and position survive across starts until reset.
 module transformer_top #(
     parameter integer DIM = 16,
     parameter integer HIDDEN = 32,
@@ -16,26 +10,12 @@ module transformer_top #(
     parameter integer SEQ = 16,
     parameter integer LANES = 4,
     parameter integer CACHE_BITS = 8,
-    // Arithmetic constants. These must match the model's calibrated scales;
-    // the exporter writes the right values (model.json, top_params.json).
     parameter integer NORM_SCALE = 32,
     parameter integer SCORE_DIV = 8,
     parameter integer SILU_SHIFT = 5,
-    // RMSNorm elements normalised per cycle (must divide DIM; 1 = original)
     parameter integer RMS_OPC = 1,
-    // Output rows computed per matvec cycle. 1 = original. ROWS > 1 must be even and
-    // divide every output dimension (DIM, KV_DIM, HIDDEN, VOCAB); it needs the weight
-    // banks packed with the same ROWS (pack_transformer.py --rows).
     parameter integer ROWS = 1,
-    // Prompt batching. BATCH > 1 lets one start carry up to BATCH consecutive tokens
-    // (batch_n of them) through every layer together: the matvec applies each weight
-    // to all BATCH operand vectors at once (BATCH x the multipliers and requantisers,
-    // no extra weight banks), while norm, attention and SiLU run once per token on the
-    // existing units, in order, so every token sees exactly the K/V of the tokens
-    // before it. Results are identical to feeding the tokens one by one. Needs ROWS > 1.
     parameter integer BATCH = 1,
-    // Weight bank b is the file W_PREFIX + b + ".mem" (w.lane0.mem, ...). b = s * LANES + lane
-    // for row slot s; with ROWS = 1 that is just the lane.
     parameter W_PREFIX = "build/demo/top/w.lane",
     parameter MULT_FILE = "build/demo/top/multiplier.mem",
     parameter SHIFT_FILE = "build/demo/top/shift.mem",
@@ -48,17 +28,8 @@ module transformer_top #(
     input  wire               clk,
     input  wire               rst_n,
     input  wire               start,
-    // token_id[t*16 +: 16] is the id of token t of the batch, at position `position` + t.
-    // batch_n (1..BATCH, sampled on start) is how many tokens this start carries. The
-    // head (final norm, classifier, argmax) works on the LAST token of the batch only:
-    // logit_* and next_token are its logits and argmax. A batch of several tokens is
-    // meant for prompt tokens, normally with skip_head = 1 except for the last chunk.
     input  wire [BATCH*16-1:0] token_id,
     input  wire [7:0]         batch_n,
-    // 1 (sampled on start): run the layers only. No final norm, classifier or
-    // argmax: no logits are streamed, next_token is left unchanged and
-    // token_valid stays low. The KV cache and position advance as usual. Use it
-    // for prompt tokens whose output is discarded.
     input  wire               skip_head,
     output wire               busy,
     output reg                done,
@@ -67,7 +38,6 @@ module transformer_top #(
     output reg                logit_valid,
     output reg [15:0]         logit_index,
     output reg signed [7:0]   logit_data,
-    // all ROWS logits of this cycle: logit_index + k is in bits [k*8 +: 8]; logit_data is [7:0]
     output reg [ROWS*8-1:0]   logit_vec,
     output reg                token_valid,
     output reg [15:0]         next_token
@@ -78,7 +48,6 @@ module transformer_top #(
     localparam integer PAIRS = HEAD_DIM / 2;
     localparam integer Q_PER_KV = N_HEADS / N_KV_HEADS;
 
-    // Bank rows hold ceil(in_dim / LANES) chunks; the last chunk is zero padded.
     localparam integer CH_D = (DIM + LANES - 1) / LANES;
     localparam integer CH_H = (HIDDEN + LANES - 1) / LANES;
     localparam integer BW_Q = DIM * CH_D;
@@ -89,9 +58,7 @@ module transformer_top #(
     localparam integer BW_2 = DIM * CH_H;
     localparam integer BW_3 = HIDDEN * CH_D;
     localparam integer LAYER_BANK = BW_Q + BW_K + BW_V + BW_O + BW_1 + BW_2 + BW_3;
-    localparam integer BANK_DEPTH = N_LAYERS * LAYER_BANK + VOCAB * CH_D;   // rows * chunks words in all
-    // ROWS row slots read different rows in the same cycle, so each of the LANES * ROWS banks
-    // holds BANK_DEPTH / ROWS words and every bank uses the same word address.
+    localparam integer BANK_DEPTH = N_LAYERS * LAYER_BANK + VOCAB * CH_D;
     localparam integer NB = LANES * ROWS;
     localparam integer LAYER_BANK_R = LAYER_BANK / ROWS;
     localparam integer BANK_DEPTH_R = BANK_DEPTH / ROWS;
@@ -123,7 +90,6 @@ module transformer_top #(
     reg signed [15:0] rope_sin [0:SEQ*PAIRS-1];
     reg signed [15:0] silu_lut [0:255];
 
-    // Activation buffers, token t at offset t * length (token 0 first, as with BATCH = 1).
     reg signed [7:0] x_buf [0:BATCH*DIM-1];
     reg signed [7:0] norm_buf [0:BATCH*DIM-1];
     reg signed [7:0] q_buf [0:BATCH*DIM-1];
@@ -139,7 +105,7 @@ module transformer_top #(
     reg [2:0] work;
     reg [2:0] phase;
     reg [15:0] tok_q [0:BATCH-1];
-    reg [7:0] bn_q;                  // tokens in this batch
+    reg [7:0] bn_q;
     reg skip_q;
     reg [WEIGHT_AW-1:0] base_w;
     reg [15:0] base_c, cfg_in, cfg_out;
@@ -149,8 +115,7 @@ module transformer_top #(
     reg [7:0] latched_layer;
     integer elem;
     integer kv_i, q_local, attn_phase;
-    integer tok_i;                   // token being handled by the per-token ops (norm, attention, SiLU)
-    // tok_i as an index: a constant 0 when there is a single token, so BATCH = 1 adds no logic
+    integer tok_i;
     wire [15:0] tsel = (BATCH > 1) ? tok_i[15:0] : 16'd0;
 
     reg seq_start, op_ready, engine_done;
@@ -173,7 +138,6 @@ module transformer_top #(
     wire [BATCH*LANES*8-1:0] mv_x_rd_data;
     wire [NB*WEIGHT_AW-1:0] w_addr;
     wire [NB*8-1:0] w_data;
-    // RMSNorm input: the residual of token tok_i (the last token of the batch for the final norm)
     wire [BATCH*DIM*8-1:0] x_all_packed;
     genvar xp;
     generate
@@ -182,19 +146,18 @@ module transformer_top #(
         end
     endgenerate
     wire [15:0] rms_in_tok = (BATCH == 1) ? 16'd0 : (latched_op == OP_FINAL) ? (bn_q - 8'd1) : tsel;
-    wire [15:0] rms_out_tok = (latched_op == OP_FINAL) ? 16'd0 : tsel;   // final norm lands in slot 0
+    wire [15:0] rms_out_tok = (latched_op == OP_FINAL) ? 16'd0 : tsel;
     wire [DIM*8-1:0] x_buf_packed = x_all_packed[rms_in_tok*DIM*8 +: DIM*8];
     wire [ROWS*16-1:0] coeff_addr;
     wire [ROWS*32-1:0] coeff_mult_bus;
     wire [ROWS*8-1:0] coeff_shift_bus;
     wire mv_busy, mv_done, mv_out_valid;
-    wire [$clog2(MAX_MV_OUT)-1:0] mv_out_index;     // first row of the group
+    wire [$clog2(MAX_MV_OUT)-1:0] mv_out_index;
     wire signed [7:0] mv_out_data;
-    wire [BATCH*ROWS*8-1:0] mv_out_vec;             // token t, row mv_out_index + k in bits [(t*ROWS + k)*8 +: 8]
-    wire [ROWS*8-1:0] mv_out_vec0 = mv_out_vec[ROWS*8-1:0];     // token 0: the head and logits use it
+    wire [BATCH*ROWS*8-1:0] mv_out_vec;
+    wire [ROWS*8-1:0] mv_out_vec0 = mv_out_vec[ROWS*8-1:0];
     integer tk;
     integer rj;
-
 
     reg attn_q_we, attn_kv_we, attn_start;
     reg [$clog2(HEAD_DIM)-1:0] attn_index;
@@ -206,8 +169,6 @@ module transformer_top #(
     wire [N_ATTN-1:0] a_done, a_out_valid;
     wire [$clog2(HEAD_DIM)-1:0] a_out_index [0:N_ATTN-1];
     wire signed [7:0] a_out_data [0:N_ATTN-1];
-    // All KV-head units of the active layer run in parallel (they are
-    // independent); each handles Q_PER_KV query heads one after another.
     reg [N_KV_HEADS-1:0] layer_done_bits;
     always @(*)
         for (aj = 0; aj < N_KV_HEADS; aj = aj + 1)
@@ -297,8 +258,6 @@ module transformer_top #(
         end
     endfunction
 
-    // Q1.14 RoPE on one (even, odd) pair, identical to fixed.rope: symmetric
-    // round-half-away shift by 14, saturated to INT8.
     function automatic signed [7:0] rope_sat;
         input signed [31:0] value;
         reg signed [31:0] magnitude, rounded;
@@ -320,15 +279,12 @@ module transformer_top #(
     wire signed [7:0] rot_even = rope_sat(r_even * rc - r_odd * rs);
     wire signed [7:0] rot_odd  = rope_sat(r_even * rs + r_odd * rc);
 
-    // ROWS >= 2 (even): a group holds whole (even, odd) pairs, so they are rotated together,
-    // with the same formula as above. rot_vec[k*8 +: 8] is the rotated element of group row k.
-    // With BATCH > 1 token t sits at position `position` + t, so it has its own cos / sin.
     wire [BATCH*ROWS*8-1:0] rot_vec;
     genvar rp;
     generate
         for (rp = 0; rp < BATCH * (ROWS / 2); rp = rp + 1) begin : rope_pairs
-            localparam integer RT = rp / (ROWS / 2);           // token
-            localparam integer RK = rp % (ROWS / 2);           // pair within the group
+            localparam integer RT = rp / (ROWS / 2);
+            localparam integer RK = rp % (ROWS / 2);
             wire [15:0] row_even = mv_out_index + 2 * RK;
             wire [$clog2(PAIRS)-1:0] pair_idx = (row_even % HEAD_DIM) >> 1;
             wire signed [31:0] cj = rope_cos[(position + RT) * PAIRS + pair_idx];
@@ -373,8 +329,6 @@ module transformer_top #(
         $readmemh(SILU_FILE, silu_lut);
     end
 
-    // Zero-copy matvec input: each lane reads the selected source buffer
-    // directly (the buffers are not written while the matvec runs).
     genvar xi;
     generate
         for (xi = 0; xi < BATCH * LANES; xi = xi + 1) begin : x_read
@@ -432,7 +386,6 @@ module transformer_top #(
         .out_valid(mv_out_valid), .out_index(mv_out_index), .out_data(mv_out_data),
         .out_vec(mv_out_vec)
     );
-
 
     generate
         for (ai = 0; ai < N_ATTN; ai = ai + 1) begin : attn
@@ -516,9 +469,6 @@ module transformer_top #(
                     norm_buf[rms_out_tok * DIM + rms_out_index + aj] <= rms_out_vec[aj*8 +: 8];
             if (mv_out_valid) begin
                 case (dst)
-                    // Q and K are rotated as they stream out: the even element is
-                    // stored raw, and the odd element completes the pair.
-                    // ROWS > 1: the whole group arrives at once, pairs already complete
                     DST_Q: if (ROWS > 1) begin
                         for (tk = 0; tk < BATCH; tk = tk + 1)
                             for (rj = 0; rj < ROWS; rj = rj + 1)
@@ -658,11 +608,9 @@ module transformer_top #(
                     endcase
                 end
                 S_RMS_LOAD: begin
-                    // the norm unit reads x_buf directly: no vector copy
                     rms_start <= 1'b1;
                     state <= S_RMS_RUN;
                 end
-                // one run per token of the batch (the final norm only for its last token)
                 S_RMS_RUN: if (rms_done) begin
                     if (latched_op == OP_FINAL || tok_i + 1 >= bn_q)
                         state <= S_PULSE;
@@ -686,7 +634,7 @@ module transformer_top #(
                         end
                     end
                     if (elem == 0) begin
-                        elem <= 1;      // configuration is registered; start next cycle
+                        elem <= 1;
                     end else begin
                         mv_start <= 1'b1;
                         if (do_argmax)
@@ -724,7 +672,7 @@ module transformer_top #(
                 end
                 S_ATTN: begin
                     case (attn_phase)
-                        0: begin      // append this position's K/V to every KV-head cache at once
+                        0: begin
                             if (elem < HEAD_DIM) begin
                                 attn_kv_we <= 1'b1;
                                 attn_index <= elem[$clog2(HEAD_DIM)-1:0];
@@ -735,7 +683,7 @@ module transformer_top #(
                             end
                         end
                         1: attn_phase <= 2;
-                        2: begin      // load query head q_local of every KV group
+                        2: begin
                             if (elem < HEAD_DIM) begin
                                 attn_q_we <= 1'b1;
                                 attn_index <= elem[$clog2(HEAD_DIM)-1:0];
@@ -759,7 +707,6 @@ module transformer_top #(
                                     elem <= 0;
                                     attn_phase <= 2;
                                 end else if (tok_i + 1 < bn_q) begin
-                                    // next token of the batch: its K/V, then its queries
                                     tok_i <= tok_i + 1;
                                     q_local <= 0;
                                     elem <= 0;
@@ -794,3 +741,4 @@ module transformer_top #(
         end
     end
 endmodule
+

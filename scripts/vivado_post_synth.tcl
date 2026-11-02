@@ -1,10 +1,3 @@
-# Boardless full-core flow: behavioral simulation, synthesis, then a
-# post-synthesis functional simulation with SAIF activity for power estimation.
-# No placement, routing, bitstream generation, or hardware programming.
-#
-#   python3 python/compile.py --model alexnet --index 0 --lanes 32 --par 8
-#   vivado -mode batch -source scripts/vivado_post_synth.tcl -tclargs 4.0
-
 set period [lindex $argv 0]
 if {$period eq ""} { set period 4.0 }
 set run_rel [lindex $argv 1]
@@ -75,14 +68,11 @@ set_property generic $generics $sim_fs
 set_property -dict [list xsim.elaborate.xelab.more_options {-debug typical}] $sim_fs
 set_property xsim.simulate.runtime all $sim_fs
 
-# First exercise the behavioral RTL through the stream interface.
 launch_simulation -mode behavioral
 close_sim
 set behav_log [file join $project_dir cnn_accel_u250_post_synth.sim sim_1 behav xsim simulate.log]
 assert_stream_pass $behav_log "Behavioral"
 
-# Full-core synthesis and reports. The virtual XDC supplies an assumed clock
-# and virtual I/O budgets. We stop after synthesis on purpose (no place/route).
 set_property STEPS.SYNTH_DESIGN.ARGS.FLATTEN_HIERARCHY rebuilt [get_runs synth_1]
 launch_runs synth_1 -jobs 1
 wait_on_run synth_1
@@ -91,9 +81,6 @@ if {$synth_status ne "synth_design Complete!"} {
     error "Vivado synthesis did not complete: $synth_status"
 }
 
-# The optional synth-only mode is useful for quick RAM-inference experiments:
-# it keeps behavioral checking and full-core synthesis, but skips the slower
-# gate-level simulation and SAIF/power stage.
 if {$flow eq "synth-only"} {
     open_run synth_1
     report_utilization -hierarchical -file [file join $out utilization_post_synth.rpt]
@@ -104,8 +91,6 @@ if {$flow eq "synth-only"} {
     exit
 }
 
-# Check the optimized netlist with a functional post-synthesis simulation and
-# collect activity at the testbench top for the power report.
 set_property xsim.simulate.saif $saif_file $sim_fs
 set_property xsim.simulate.saif_scope dut $sim_fs
 set_property xsim.simulate.saif_all_signals true $sim_fs
@@ -117,9 +102,6 @@ if {![file exists $saif_file] || [file size $saif_file] <= 250} {
     error "Post-synthesis XSim SAIF is empty; inspect the simulation log and SAIF scope"
 }
 
-# XSim embeds all overridden top-level generics in the root SAIF INSTANCE
-# name, including escaped commas and parentheses. Vivado's read_saif parser
-# rejects that legal escaped identifier, so normalize only the root scope.
 set saif_fd [open $saif_file r]
 set saif_text [read $saif_fd]
 close $saif_fd
@@ -148,3 +130,4 @@ write_checkpoint -force [file join $out cnn_accel_u250_synth.dcp]
 close_project
 puts "Behavioral and post-synthesis runs complete. Reports: $out"
 puts "Target period: $period ns; virtual I/O budgets are estimates, not card constraints."
+

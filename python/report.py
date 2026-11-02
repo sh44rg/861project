@@ -14,17 +14,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import compile as accel_compile  # noqa: E402
-import nets  # noqa: E402
-import qnet  # noqa: E402
+import compile as accel_compile
+import nets
+import qnet
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 FIGURES = ROOT / "docs" / "figures"
 MODELS = ("mlp", "lenet5", "alexnet")
 TITLES = {"mlp": "MLP 784-128-64-10", "lenet5": "LeNet-5", "alexnet": "AlexNet (CIFAR-10 adaptation)"}
-CLOCK_MHZ = 200  # assumed until the Vivado timing report exists
-# One SLR of the Alveo U250 dynamic region (user-supplied board table).
+CLOCK_MHZ = 200
 SLR = {"LUT": 332_000, "FF": 680_000, "BRAM36": 500, "URAM": 320, "DSP": 2877}
 DEVICE = {"LUT": 1_341_000, "FF": 2_749_000, "BRAM36": 2000, "URAM": 1280, "DSP": 11508}
 MAC_OVERHEAD, POOL_OVERHEAD = 9, 5
@@ -265,3 +264,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

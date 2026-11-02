@@ -66,3 +66,4 @@ module tb_rmsnorm_unit;
         $fatal(1, "rmsnorm_unit timeout");
     end
 endmodule
+

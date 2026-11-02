@@ -1,9 +1,5 @@
 `timescale 1ns/1ps
 
-// Self-checking bench for cnn_accel, for any compiled model and input.
-// When each hardware layer finishes, its whole output buffer is compared with
-// the PyTorch integer reference (exp.mem). The last two layers are written to
-// MEM_DIR/hw_penultimate.txt and hw_logits.txt for the demo.
 module tb_cnn_accel;
     parameter integer L = 32;
     parameter integer P = 32;
@@ -66,7 +62,6 @@ module tb_cnn_accel;
             count = exp_index[2 * layer_index + 1];
             bad = 0;
             for (i = 0; i < count; i = i + 1) begin
-                // layer i writes fm[(i + 1) % 2]
                 got = layer_index[0] ? dut.fm0[i] : dut.fm1[i];
                 if (got !== $signed(expected[offset + i])) begin
                     if (bad < 5)
@@ -131,3 +126,4 @@ module tb_cnn_accel;
         $fatal(1, "cnn_accel timeout");
     end
 endmodule
+

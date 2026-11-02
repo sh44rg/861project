@@ -32,19 +32,15 @@ train:
 	$(PYTHON) python/train.py --model lenet5
 	$(PYTHON) python/train.py --model alexnet
 
-# ---------------------------------------------------------------- demo
-# make demo MODEL=alexnet INDEX=1234
 demo:
 	$(PYTHON) python/demo.py --model $(MODEL) --index $(INDEX) --lanes $(LANES) --par $(PAR)
 
 demo-xsim:
 	$(PYTHON) python/demo.py --model $(MODEL) --index $(INDEX) --lanes $(LANES) --par $(PAR) --xsim
 
-# re-run the simulation of whatever is compiled in build/run
 sim:
 	$(PYTHON) python/sim.py $(BUILD)/run
 
-# ---------------------------------------------------------------- tests
 test: test-py test-units test-accel test-transformer
 
 test-py: transformer
@@ -63,14 +59,12 @@ test-units: | $(BUILD)/sim
 	$(IVERILOG) -g2012 -Ptb_pool_k3.LANES=9 -o $(BUILD)/sim/pool9.vvp rtl/pool_engine.sv tb/tb_pool_k3.sv
 	$(VVP) -n $(BUILD)/sim/pool9.vvp
 
-# one test image per model plus 40 random layer shapes, all bit-exact per layer
 test-accel:
 	$(PYTHON) python/regress.py --model mlp --count 8
 	$(PYTHON) python/regress.py --model lenet5 --count 8
 	$(PYTHON) python/regress.py --model alexnet --count 8
 	$(PYTHON) python/regress.py --random-layers 40
 
-# ---------------------------------------------------------------- results
 regress:
 	$(PYTHON) python/regress.py --model mlp --count 200
 	$(PYTHON) python/regress.py --model lenet5 --count 200
@@ -96,16 +90,12 @@ vivado:
 vivado-synth:
 	vivado -mode batch -source scripts/vivado_synth.tcl
 
-# Behavioral simulation, full-core synthesis, post-synthesis functional
-# simulation, and a SAIF-based post-synthesis power estimate. No place/route.
 vivado-post-synth:
 	vivado -mode batch -source scripts/vivado_post_synth.tcl -tclargs $(or $(PERIOD),4.0) $(or $(RUN_DIR),build/run) $(or $(OUT_DIR),build/vivado_post_synth) $(FLOW)
 
-# Regenerate activity and power report for an already synthesized design.
 vivado-power:
 	vivado -mode batch -source scripts/vivado_power_saif.tcl
 
-# ---------------------------------------------------------------- transformer extension
 transformer:
 	$(PYTHON) python/export.py --demo --output $(BUILD)/demo --lanes 4
 	$(PYTHON) python/ref_int.py --model $(TF_MODEL) --tokens 1,7,3 --new-tokens 4
@@ -175,46 +165,34 @@ test-transformer: transformer | $(BUILD)/sim
 	    --check-all-logits --rows 4 --batch $$b --on-chip-loop --simulator icarus --output $(BUILD)/demo/batch9_$$b || exit 1; \
 	done
 
-# ---------------------------------------------------------------- Tiny GPT (TinyStories-260K)
-# checkpoint + tokenizer + calibration/evaluation text (needs internet once)
 gpt-data:
 	mkdir -p checkpoints data/tinystories
 	test -f checkpoints/stories260K.bin || curl -L -o checkpoints/stories260K.bin $(HF)/stories260K/stories260K.bin
 	test -f checkpoints/tok512.bin || curl -L -o checkpoints/tok512.bin $(HF)/stories260K/tok512.bin
 	test -f data/tinystories/valid.txt || curl -L -o data/tinystories/valid.txt https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt
 
-# calibrate activation scales on TinyStories, export INT8 banks, report quality vs FP32
 gpt-export:
 	$(PYTHON) python/calibrate.py --checkpoint checkpoints/stories260K.bin --tokenizer checkpoints/tok512.bin \
 	  --corpus data/tinystories/valid.txt --output $(BUILD)/gpt/stories260k --lanes $(GPT_LANES) \
 	  --calib-stories 100 --eval-stories 50 --report results/gpt_quality_stories260k.json
 
-# PyTorch FP32 vs INT8 golden model vs RTL, last two layers shown, text decoded
 gpt-demo:
 	$(PYTHON) python/gpt_demo.py --prompt "$(PROMPT)" --new-tokens $(NEW_TOKENS)
 
-# 24 forward passes, every INT8 logit of every step checked against the golden model
 gpt-test:
 	$(PYTHON) python/transformer_sim.py --model $(BUILD)/gpt/stories260k/model.json --prompt 1,403,407,261,378 \
 	  --forwards 24 --context 32 --check-all-logits --output $(BUILD)/gpt/test_run
 
-# 4 output rows per matvec cycle (banks packed for it), host loop and on-chip loop, every logit checked.
-# GPT_ROWS must be 1 or even and divide 64, 32, 172 and 512 (so 1, 2 or 4); the 64-lane export gives the
-# cycle counts in docs/EFFICIENCY_GAINS.md (G11): make gpt-export GPT_LANES=64 first.
 gpt-test-rows:
 	$(PYTHON) python/transformer_sim.py --model $(BUILD)/gpt/stories260k/model.json --prompt 1,403,407,261,378 \
 	  --forwards 24 --context 32 --check-all-logits --rows $(or $(filter-out 1,$(GPT_ROWS)),4) --output $(BUILD)/gpt/test_run_rows
 	$(PYTHON) python/transformer_sim.py --model $(BUILD)/gpt/stories260k/model.json --prompt 1,403,407,261,378 \
 	  --forwards 24 --context 32 --check-all-logits --rows $(or $(filter-out 1,$(GPT_ROWS)),4) --on-chip-loop --output $(BUILD)/gpt/test_run_rows_onchip
 
-# same request with the token loop on chip (rtl/transformer_generate_top.sv): one start per
-# request; every token and every logit checked, plus restart / EOS / rejected-request cases
 gpt-test-onchip:
 	$(PYTHON) python/transformer_sim.py --model $(BUILD)/gpt/stories260k/model.json --prompt 1,403,407,261,378 \
 	  --forwards 24 --context 32 --check-all-logits --on-chip-loop --output $(BUILD)/gpt/test_run_onchip
 
-# Prompt batching on top of 4 output rows: the 5-token prompt goes through the core as one batch
-# (GPT_BATCH tokens per start, default 5); every remaining logit is checked. Needs --on-chip-loop.
 gpt-test-batch:
 	$(PYTHON) python/transformer_sim.py --model $(BUILD)/gpt/stories260k/model.json --prompt 1,403,407,261,378 \
 	  --forwards 24 --context 32 --check-all-logits --rows 4 --batch $(or $(filter-out 1,$(GPT_BATCH)),5) \
@@ -231,3 +209,4 @@ endif
 
 clean:
 	rm -rf $(BUILD)
+

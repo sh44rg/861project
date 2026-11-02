@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "python"))
 DEMO = ROOT / "build/demo"
 HAVE_SIM = shutil.which("iverilog") is not None and shutil.which("vvp") is not None
 HAVE_DEMO = (DEMO / "model.json").is_file()
-LONG_PROMPT = "1,7,3,5,2,9,4,6,8"          # 9 tokens (the demo vocabulary has 32)
+LONG_PROMPT = "1,7,3,5,2,9,4,6,8"
 
 
 def sim(*args, prompt="1,7,3", forwards="6"):
@@ -49,27 +49,24 @@ class BatchFlowTests(unittest.TestCase):
             self.assertNotEqual(done.returncode, 0, batch)
 
     def test_wide_datapath_with_single_token_starts_is_exact(self):
-        # the host loop feeds one token per start, so the extra token slots must stay out of the way
         for rows, batch in ((2, 2), (4, 5)):
             done = sim("--rows", str(rows), "--batch", str(batch))
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
             self.assertRegex(done.stdout, r"(?m)^PASS transformer_top ")
 
     def test_batched_prompt_is_exact_and_uses_fewer_core_starts(self):
-        # prompt of 3: one chunk for BATCH >= 3, two for BATCH = 2 (2 + 1)
         calls = {}
         for batch in (1, 2, 3, 4):
             done = sim("--rows", "4", "--batch", str(batch), "--on-chip-loop")
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
             self.assertRegex(done.stdout, r"(?m)^PASS transformer_generate ")
             requests = starts(done.stdout)
-            skipped = [n for _, skip, n in requests if skip][0]       # first request with skipping
+            skipped = [n for _, skip, n in requests if skip][0]
             calls[batch] = skipped
         self.assertEqual(calls, {1: 6, 2: 5, 3: 4, 4: 4})
 
     def test_prompt_spanning_several_chunks(self):
-        # 9 prompt tokens, 11 passes: 4 + 4 + 1 with BATCH 4, 5 + 4 with BATCH 5
-        expected = {4: 5, 5: 4}                       # core starts of a skip request = chunks + 2 generated
+        expected = {4: 5, 5: 4}
         for batch, want in expected.items():
             done = sim("--rows", "4", "--batch", str(batch), "--on-chip-loop",
                        prompt=LONG_PROMPT, forwards="11")
@@ -90,7 +87,6 @@ class BatchFlowTests(unittest.TestCase):
         self.assertLess(cycles[4], cycles[1])
 
     def test_loop_cost_counts_core_starts(self):
-        # 5 cycles per core start + 2: the bench asserts it for every request, including batched ones
         done = sim("--rows", "4", "--batch", "4", "--on-chip-loop", prompt=LONG_PROMPT, forwards="11")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertNotIn("loop overhead", done.stdout)
@@ -116,7 +112,6 @@ class BatchFlowTests(unittest.TestCase):
                 self.assertRegex(done.stdout, "(?m)" + marker)
 
     def test_tokens_without_external_operands_are_refused(self):
-        # the batched engine reads its operands from the caller's buffers
         with tempfile.TemporaryDirectory() as tmp:
             vvp = Path(tmp) / "bad.vvp"
             tb = Path(tmp) / "bad_tb.sv"
@@ -137,3 +132,4 @@ class BatchFlowTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

@@ -20,14 +20,11 @@ def fc(out, relu=True, dropout=0.0):
 
 
 SPECS = {
-    # Three-layer perceptron on MNIST (the course's suggested first workload).
     "mlp": {
         "dataset": "mnist",
         "input": (1, 28, 28),
         "layers": [fc(128), fc(64), fc(10, relu=False)],
     },
-    # LeNet-5 (LeCun et al., 1998) with ReLU and max-pool. The 2-pixel pad on
-    # conv1 reproduces the original 32x32 input from 28x28 MNIST.
     "lenet5": {
         "dataset": "mnist",
         "input": (1, 28, 28),
@@ -37,9 +34,6 @@ SPECS = {
             fc(120), fc(84), fc(10, relu=False),
         ],
     },
-    # AlexNet topology (Krizhevsky et al., 2012): five convolutions, overlapping
-    # 3x3 stride-2 max-pools after conv1, conv2 and conv5, three FC layers.
-    # Adapted to 32x32 CIFAR-10: 5x5 stride-1 first kernel, widths 64-128-192-192-128.
     "alexnet": {
         "dataset": "cifar10",
         "input": (3, 32, 32),
@@ -179,3 +173,4 @@ def float_forward(folded: list[dict], spec: dict, inputs, collect: bool = False)
         if layer["type"] == "conv" and layer["pool"]:
             current = F.max_pool2d(current, *layer["pool"])
     return (current, outputs) if collect else current
+

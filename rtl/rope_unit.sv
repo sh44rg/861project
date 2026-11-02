@@ -1,6 +1,5 @@
 `timescale 1ns/1ps
 
-// Q1.14 rotary position embedding for one attention head.
 module rope_unit #(
     parameter integer DIM = 8,
     parameter integer FRAC_BITS = 14,
@@ -90,3 +89,4 @@ module rope_unit #(
         end
     end
 endmodule
+

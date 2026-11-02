@@ -22,10 +22,10 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import compile as accel_compile  # noqa: E402
-import datasets  # noqa: E402
-import nets  # noqa: E402
-import sim  # noqa: E402
+import compile as accel_compile
+import datasets
+import nets
+import sim
 
 ROOT = Path(__file__).resolve().parents[1]
 RANDOM_CONFIGS = (
@@ -40,7 +40,6 @@ RANDOM_CONFIGS = (
 
 def _image_job(job):
     model, index, worker, lanes, par, simulator = job
-    # one directory per worker process: jobs are not pinned to workers
     directory = ROOT / "build" / "regress" / f"{model}_{os.getpid()}"
     summary = accel_compile.compile_image(model, index, directory, lanes, par)
     result = sim.run(directory, simulator)
@@ -96,7 +95,6 @@ def main():
 
     if args.random_layers is not None:
         jobs = [(seed, seed % args.workers, args.sim) for seed in range(1, args.random_layers + 1)]
-        # Elaborate each (worker, config) simulator once before going parallel.
         results = _run(_random_job, jobs, args.workers)
         exact = sum(r["bit_exact"] for r in results)
         print(f"random layers: {exact}/{len(results)} bit-exact across {len(RANDOM_CONFIGS)} hardware configurations")
@@ -135,3 +133,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

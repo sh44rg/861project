@@ -1,10 +1,5 @@
 `timescale 1ns/1ps
 
-// Streaming signed-logit argmax. Equal values retain the lower/first index.
-// WIDTH values arrive per valid cycle: in_data[k*8 +: 8] has index in_index + k
-// (in_index is the first one). The best of the group is picked with the same
-// first-wins rule, then compared with the running best. WIDTH = 1 is the
-// original single-value interface.
 module argmax_unit #(
     parameter integer INDEX_WIDTH = 16,
     parameter integer WIDTH = 1
@@ -31,7 +26,6 @@ module argmax_unit #(
     integer k;
 
     always @(*) begin
-        // best of this cycle's group: strictly greater wins, so the first of equals stays
         group_value = $signed(in_data[7:0]);
         group_index = in_index;
         for (k = 1; k < WIDTH; k = k + 1) begin
@@ -80,3 +74,4 @@ module argmax_unit #(
         end
     end
 endmodule
+

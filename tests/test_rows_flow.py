@@ -17,8 +17,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-import export  # noqa: E402
-import pack_transformer  # noqa: E402
+import export
+import pack_transformer
 
 DEMO = ROOT / "build/demo"
 HAVE_SIM = shutil.which("iverilog") is not None and shutil.which("vvp") is not None
@@ -35,20 +35,18 @@ class PackRowsTests(unittest.TestCase):
                 with self.subTest(lanes=lanes, rows=rows), tempfile.TemporaryDirectory() as tmp:
                     out = Path(tmp)
                     export.export_model(out, cfg, arrays, lanes, 1.0 / 32.0)
-                    # pack() rebuilds every matrix from the banks and fails unless it round-trips
                     pack_transformer.pack(out / "model.json", out / "top", [1, 7, 3], 6, rows=rows)
                     files = sorted((out / "top").glob("w.lane*.mem"))
                     self.assertEqual(len(files), lanes * rows)
                     words = {len((f).read_text().split()) for f in files}
                     self.assertEqual(len(words), 1, "all banks have the same depth")
                     depth = words.pop()
-                    total_words = depth * rows           # == rows * chunks summed over all matrices
+                    total_words = depth * rows
                     params = json.loads((out / "top/top_params.json").read_text())
                     self.assertEqual(params["ROWS"], rows)
                     tokens = (out / "top/outputs.mem").read_text()
                     reference = reference or tokens
                     self.assertEqual(tokens, reference, "rows must not change the arithmetic")
-                    # every weight appears exactly once across the banks (no replication)
                     stored = sum(len(f.read_text().split()) for f in files)
                     self.assertEqual(stored, lanes * total_words)
 
@@ -78,11 +76,11 @@ class PackRowsTests(unittest.TestCase):
             self.assertEqual(banks[lane], flat[lane::4].astype(np.int16).tolist())
 
     def test_rows_that_do_not_divide_the_model_are_rejected(self):
-        for rows in (3, 5, 7):      # odd
+        for rows in (3, 5, 7):
             with self.assertRaises(ValueError):
                 pack_transformer.check_rows(STORIES_260K, rows)
         with self.assertRaises(ValueError):
-            pack_transformer.check_rows(STORIES_260K, 8)      # 172 % 8 != 0
+            pack_transformer.check_rows(STORIES_260K, 8)
         with self.assertRaises(ValueError):
             pack_transformer.check_rows(STORIES_260K, 0)
         for rows in (1, 2, 4):
@@ -130,7 +128,7 @@ class RowsRtlTests(unittest.TestCase):
         self.assertRegex(done.stdout, r"skip_prompt_logits skipped_passes=2 cycles_saved=\d+")
 
     def test_invalid_rows_are_refused_before_simulating(self):
-        for rows in ("3", "16"):                 # odd; does not divide the demo's KV dimension (8)
+        for rows in ("3", "16"):
             done = self.sim("--rows", rows)
             self.assertNotEqual(done.returncode, 0)
             self.assertIn("--rows", done.stderr + done.stdout)
@@ -155,3 +153,4 @@ class RowsRtlTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

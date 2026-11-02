@@ -1,7 +1,5 @@
 `timescale 1ns/1ps
 
-// 7x7 image, 3x3 window, stride 2. Values increase with address, so each
-// window max is its bottom-right pixel.
 module tb_pool_k3;
     parameter integer LANES = 1;
     reg clk = 0;
@@ -76,3 +74,4 @@ module tb_pool_k3;
         $fatal(1, "pool_k3 timeout");
     end
 endmodule
+

@@ -32,7 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
-from pack_transformer import check_rows  # noqa: E402
+from pack_transformer import check_rows
 
 CORE_RTL = [
     "rtl/matvec_stream.sv",
@@ -48,7 +48,6 @@ ONCHIP_RTL = CORE_RTL + [
     "rtl/transformer_generate_top.sv",
     "tb/tb_transformer_generate.sv",
 ]
-# Parameters of tb_transformer_generate (it has no layer dump or op profile).
 ONCHIP_PARAMS = {
     "DIM", "HIDDEN", "N_LAYERS", "N_HEADS", "N_KV_HEADS", "VOCAB", "SEQ", "LANES",
     "CACHE_BITS", "NORM_SCALE", "SCORE_DIV", "SILU_SHIFT", "RMS_OPC", "ROWS", "BATCH", "CHECK_ALL_LOGITS",
@@ -198,3 +197,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

@@ -20,12 +20,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import compile as accel_compile  # noqa: E402
-import nets  # noqa: E402
-import sim  # noqa: E402
+import compile as accel_compile
+import nets
+import sim
 
 ROOT = Path(__file__).resolve().parents[1]
-MAC_OVERHEAD = 9   # pipeline fill (5) + load/go/run/next sequencing (4)
+MAC_OVERHEAD = 9
 POOL_OVERHEAD = 5
 
 ABLATION = (
@@ -110,3 +110,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

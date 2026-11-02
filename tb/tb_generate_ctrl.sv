@@ -1,23 +1,5 @@
 `timescale 1ns/1ps
 
-// Unit test of generate_ctrl against a mock core.
-//
-// The mock core behaves like transformer_top at the handshake level: start is
-// accepted only when idle, the answer arrives after a variable latency with a
-// one-cycle hold state after done, and its next token depends on both the
-// input token and the number of passes since reset (so a controller that fails
-// to restart the sequence, feeds the wrong token or runs one pass too many or
-// too few produces visibly wrong tokens). A host-side reference model predicts
-// every token, count, error flag and number of passes; directed cases cover the
-// limits, EOS, rejected requests, ignored start / prompt writes while busy and
-// a reset in the middle of a run, followed by RANDOM_RUNS random runs. With
-// skip_prompt_logits the mock checks that exactly the prompt passes before the
-// last one are marked skip_head, and answers those with a poisoned token that
-// the controller must ignore. With BATCH > 1 and skip_prompt_logits the mock also checks
-// the prompt chunking: every core start must carry the right number of tokens (the
-// remaining prompt, at most BATCH), the right token ids and the right skip flag, and the
-// mock advances its position by the whole chunk, so a controller that drops, repeats or
-// reorders a prompt token, or runs the wrong number of starts, shows in the tokens.
 module tb_generate_ctrl #(
     parameter integer SEQ = 16,
     parameter integer VOCAB = 32,
@@ -66,33 +48,31 @@ module tb_generate_ctrl #(
         .core_busy(core_busy), .core_done(core_done), .core_next_token(core_next_token)
     );
 
-    // ------------------------------------------------------------ mock core
     integer errors = 0;
-    integer latency = 3;          // cycles between start and done
-    integer m_state = 0;          // 0 idle, 1 run, 2 hold
+    integer latency = 3;
+    integer m_state = 0;
     integer m_cnt = 0;
-    integer hold_len = 1;         // cycles busy stays high after done (the real core: 1)
+    integer hold_len = 1;
     integer m_hold = 0;
-    integer m_pos = 0;            // tokens (positions) completed since the last core reset
-    integer m_call = 0;           // core starts since the last core reset
-    integer m_total = 0;          // core starts since time 0
-    integer m_n = 1;              // tokens in the start that is running
-    integer m_tok = 0;            // last token of that start
+    integer m_pos = 0;
+    integer m_call = 0;
+    integer m_total = 0;
+    integer m_n = 1;
+    integer m_tok = 0;
     reg core_done_r = 0;
     reg [15:0] core_next_r = 0;
-    integer rst_low = 0;          // consecutive cycles core_rst_n has been low
+    integer rst_low = 0;
     assign core_busy = (m_state != 0);
     assign core_done = core_done_r;
     assign core_next_token = core_next_r;
 
-    integer skip_en = 0;          // host setting for the next request
+    integer skip_en = 0;
     integer m_skip = 0;
-    // expected core starts (tokens, skip flag), filled by the reference model
     integer exp_call_n [0:SEQ+1];
     integer exp_call_skip [0:SEQ+1];
     integer exp_call_tok [0:(SEQ+2)*BATCH-1];
     integer exp_calls = 0;
-    integer exp_passes = 0;       // tokens (positions) the whole request processes
+    integer exp_passes = 0;
     integer ck;
 
     function integer model_next;
@@ -104,7 +84,6 @@ module tb_generate_ctrl #(
     endfunction
 
     always @(posedge clk) begin
-        // The controller restarts the core with a reset of at least two cycles.
         if (!core_rst_n)
             rst_low = rst_low + 1;
         else begin
@@ -160,8 +139,6 @@ module tb_generate_ctrl #(
                 1: begin
                     if (m_cnt <= 1) begin
                         core_done_r <= 1'b1;
-                        // a skipped pass has no valid output: poison it
-                        // the answer is for the last token of the start, at its position
                         core_next_r <= m_skip ? 16'hFFFF : model_next(m_tok, m_pos + m_n - 1);
                         m_pos <= m_pos + m_n;
                         m_call <= m_call + 1;
@@ -183,7 +160,6 @@ module tb_generate_ctrl #(
         end
     end
 
-    // ------------------------------------------------------------ generated-token capture
     integer got_n;
     integer got_tok [0:SEQ+1];
     integer got_idx [0:SEQ+1];
@@ -203,8 +179,7 @@ module tb_generate_ctrl #(
             got_done = got_done + 1;
     end
 
-    // ------------------------------------------------------------ host side
-    integer ptok [0:PROMPT_DEPTH-1];       // host copy of the prompt buffer
+    integer ptok [0:PROMPT_DEPTH-1];
     integer exp_tok [0:SEQ+1];
     integer exp_n, exp_err, exp_accept;
     integer rnd = 32'h1234abcd;
@@ -270,7 +245,6 @@ module tb_generate_ctrl #(
                 last = 0;
                 stop = 0;
                 while (!stop) begin
-                    // a start carries a chunk of the remaining prompt when batching, else one token
                     left = plen - pass;
                     n = (BATCH > 1 && skipen && pass < plen) ? ((left < BATCH) ? left : BATCH) : 1;
                     bad = 0;
@@ -303,8 +277,6 @@ module tb_generate_ctrl #(
         end
     endtask
 
-    // One complete run with checks. disturb=1 also pulses start and writes the
-    // prompt buffer while the run is in progress; both must be ignored.
     task run_case;
         input integer plen;
         input integer nnew;
@@ -317,7 +289,7 @@ module tb_generate_ctrl #(
         integer do_disturb;
         begin
             if (disturb)
-                write_prompt(PROMPT_DEPTH);   // every slot holds a known host value
+                write_prompt(PROMPT_DEPTH);
             latency = lat;
             compute_expected(plen, nnew, eosen, eostok);
             prev_total = m_total;
@@ -333,23 +305,21 @@ module tb_generate_ctrl #(
             start <= 1'b1;
             @(posedge clk);
             start <= 1'b0;
-            skip_prompt_logits <= ~skip_en[0];  // sampled on the start edge only
-            prompt_len <= 16'd7;           // inputs are sampled on the start edge only
+            skip_prompt_logits <= ~skip_en[0];
+            prompt_len <= 16'd7;
             max_new_tokens <= 16'd9;
             eos_enable <= ~eosen;
             eos_token <= 16'd3;
-            // Every pass takes at least lat + 3 cycles, so the run is still busy
-            // while the disturbance below is applied.
             do_disturb = disturb && exp_accept && (exp_calls * (lat + 3) > PROMPT_DEPTH + 10);
             if (do_disturb) begin
                 repeat (4) @(posedge clk);
-                start <= 1'b1;            // a start while busy must be ignored
+                start <= 1'b1;
                 prompt_len <= 16'd1;
                 max_new_tokens <= 16'd1;
                 @(posedge clk);
                 start <= 1'b0;
                 for (c0 = 0; c0 < PROMPT_DEPTH; c0 = c0 + 1) begin
-                    prompt_we <= 1'b1;     // prompt writes while busy must be ignored
+                    prompt_we <= 1'b1;
                     prompt_addr <= c0;
                     prompt_data <= 16'd1;
                     @(posedge clk);
@@ -412,7 +382,6 @@ module tb_generate_ctrl #(
             end
             run_id = run_id + 1;
             if (do_disturb) begin
-                // prove that the buffer kept the host's prompt, then leave it unchanged
                 for (j = 0; j < PROMPT_DEPTH; j = j + 1)
                     check_prompt_slot(j);
             end
@@ -457,26 +426,21 @@ module tb_generate_ctrl #(
         rst_n <= 1'b1;
         repeat (3) @(posedge clk);
 
-        // basic run, then the same request again without a reset
         plen_i = (PROMPT_DEPTH >= 3) ? 3 : PROMPT_DEPTH;
         nnew_i = (SEQ >= plen_i + 4) ? 5 : (SEQ - plen_i + 1);
         fill_prompt(plen_i);
         run_case(plen_i, nnew_i, 0, 0, 3, 0);
         run_case(plen_i, nnew_i, 0, 0, 3, 0);
         run_case(plen_i, nnew_i, 0, 0, 1, 1);
-        // one pass only
         run_case(1, 1, 0, 0, 2, 0);
-        // the controller must wait for the core to go idle, however long it holds
         hold_len = 5;
         run_case(plen_i, nnew_i, 0, 0, 2, 0);
         hold_len = 1;
-        // skip_prompt_logits: every prompt pass but the last is marked skip_head
         skip_en = 1;
         run_case(plen_i, nnew_i, 0, 0, 3, 0);
-        run_case(1, 1, 0, 0, 2, 0);                    // nothing to skip
-        run_case(1, SEQ, 0, 0, 2, 0);                  // nothing to skip
-        run_case(plen_i, nnew_i, 0, 0, 1, 1);          // with a disturbance
-        // prompt batching: lengths around the chunk boundaries, then bad tokens inside a chunk
+        run_case(1, 1, 0, 0, 2, 0);
+        run_case(1, SEQ, 0, 0, 2, 0);
+        run_case(plen_i, nnew_i, 0, 0, 1, 1);
         if (BATCH > 1) begin
             plist[0] = 1; plist[1] = 2; plist[2] = BATCH - 1; plist[3] = BATCH;
             plist[4] = BATCH + 1; plist[5] = 2 * BATCH; plist[6] = 2 * BATCH + 1;
@@ -486,59 +450,54 @@ module tb_generate_ctrl #(
                     bn = (SEQ - bl + 1 < 3) ? SEQ - bl + 1 : 3;
                     fill_prompt(bl);
                     run_case(bl, bn, 0, 0, 2, 0);
-                    run_case(bl, bn, 1, 1, 2, 0);              // with an EOS that may or may not hit
+                    run_case(bl, bn, 1, 1, 2, 0);
                 end
             end
             if (PROMPT_DEPTH >= 2 * BATCH + 1 && SEQ >= 2 * BATCH + 2) begin
                 fill_prompt(2 * BATCH + 1);
-                ptok[BATCH - 1] = VOCAB;                       // last token of the first chunk
+                ptok[BATCH - 1] = VOCAB;
                 write_prompt(2 * BATCH + 1);
-                run_case(2 * BATCH + 1, 2, 0, 0, 2, 0);        // rejected before any start
+                run_case(2 * BATCH + 1, 2, 0, 0, 2, 0);
                 ptok[BATCH - 1] = 1;
-                ptok[BATCH] = VOCAB + 3;                       // first token of the second chunk
+                ptok[BATCH] = VOCAB + 3;
                 write_prompt(2 * BATCH + 1);
-                run_case(2 * BATCH + 1, 2, 0, 0, 2, 0);        // first chunk runs, then the error
+                run_case(2 * BATCH + 1, 2, 0, 0, 2, 0);
                 ptok[BATCH] = 1;
                 write_prompt(2 * BATCH + 1);
-                run_case(2 * BATCH + 1, 2, 0, 0, 2, 0);        // recovers
+                run_case(2 * BATCH + 1, 2, 0, 0, 2, 0);
             end
         end
         skip_en = 0;
-        // longest prompt with one generated token, and shortest prompt with the most tokens
         fill_prompt(PROMPT_DEPTH);
         if (PROMPT_DEPTH <= SEQ)
             run_case(PROMPT_DEPTH, SEQ - PROMPT_DEPTH + 1, 0, 0, 2, 0);
         run_case(1, SEQ, 0, 0, 4, 0);
-        // EOS: stop at the first generated token equal to eos_token, token included
         if (SEQ >= 4) begin
             fill_prompt(1);
             compute_expected(1, SEQ, 0, 0);
             eos_pick = exp_tok[(exp_n > 2) ? 2 : exp_n - 1];
-            run_case(1, SEQ, 1, eos_pick, 2, 0);       // stops early
-            run_case(1, SEQ, 0, eos_pick, 2, 0);       // eos disabled: runs to the end
+            run_case(1, SEQ, 1, eos_pick, 2, 0);
+            run_case(1, SEQ, 0, eos_pick, 2, 0);
         end
-        // rejected requests: no pass reaches the core
         run_case(0, 3, 0, 0, 2, 0);
         run_case(2, 0, 0, 0, 2, 0);
         run_case(PROMPT_DEPTH + 1, 1, 0, 0, 2, 0);
-        run_case(SEQ, 2, 0, 0, 2, 0);                  // SEQ + 1 passes
-        // out-of-vocabulary prompt token: stops at that pass, flagged
+        run_case(SEQ, 2, 0, 0, 2, 0);
         if (PROMPT_DEPTH >= 3 && SEQ >= 4) begin
             fill_prompt(3);
             ptok[2] = VOCAB + 5;
             write_prompt(3);
             run_case(3, 2, 0, 0, 2, 0);
-            ptok[2] = VOCAB;                           // first illegal id
+            ptok[2] = VOCAB;
             write_prompt(3);
             run_case(3, 2, 0, 0, 2, 0);
-            ptok[2] = VOCAB - 1;                       // last legal id
+            ptok[2] = VOCAB - 1;
             write_prompt(3);
             run_case(3, 2, 0, 0, 2, 0);
             ptok[2] = 1;
             write_prompt(3);
-            run_case(3, 2, 0, 0, 2, 0);                // recovers
+            run_case(3, 2, 0, 0, 2, 0);
         end
-        // reset in the middle of a run, then a normal run
         fill_prompt(plen_i);
         latency = 6;
         compute_expected(plen_i, nnew_i, 0, 0);
@@ -561,15 +520,14 @@ module tb_generate_ctrl #(
         end
         run_case(plen_i, nnew_i, 0, 0, 2, 0);
 
-        // random runs, random mock latency, some invalid
         for (i = 0; i < RANDOM_RUNS; i = i + 1) begin
             r_plen = 1 + next_rand(PROMPT_DEPTH);
             r_new = 1 + next_rand(SEQ);
             r_bad = next_rand(10);
             if (r_bad == 0)
-                r_plen = PROMPT_DEPTH + 1;               // too long
+                r_plen = PROMPT_DEPTH + 1;
             if (r_bad >= 1 && r_bad <= 3 && r_plen + r_new - 1 > SEQ)
-                r_new = SEQ - r_plen + 1;                // mostly valid combinations
+                r_new = SEQ - r_plen + 1;
             r_eosen = next_rand(3) == 0;
             r_eos = next_rand(VOCAB);
             hold_len = 1 + next_rand(5);
@@ -593,3 +551,4 @@ module tb_generate_ctrl #(
         $fatal(1, "generate_ctrl testbench timed out");
     end
 endmodule
+

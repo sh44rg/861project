@@ -161,3 +161,4 @@ def load(name: str) -> tuple[dict, list[dict]]:
     for index in range(len(spec["layers"])):
         layers.append({key: blob[f"l{index}_{key}"] for key in ("weight", "bias", "multiplier", "shift")})
     return spec, layers
+

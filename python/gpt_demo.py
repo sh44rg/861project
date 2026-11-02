@@ -67,7 +67,7 @@ def main():
     parser.add_argument("--model", type=Path, help="exported model.json (default: build/gpt/stories260k)")
     parser.add_argument("--checkpoint", type=Path, default=ROOT / "checkpoints/stories260K.bin")
     parser.add_argument("--tokenizer", type=Path, default=ROOT / "checkpoints/tok512.bin")
-    parser.add_argument("--sim", choices=("auto", "verilator", "icarus"), default="auto")
+    parser.add_argument("--sim", choices=("auto", "verilator", "icarus", "xsim"), default="auto")
     parser.add_argument("--rows", type=int, default=1,
                         help="output rows computed per matvec cycle in the RTL (1, 2 or 4 for stories260K)")
     parser.add_argument("--output", type=Path, default=ROOT / "build/gpt/demo_run")

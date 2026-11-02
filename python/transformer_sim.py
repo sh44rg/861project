@@ -23,7 +23,9 @@ INT8 logit of every step) matches it.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -84,30 +86,133 @@ def _target(on_chip: bool) -> tuple[str, list[str], str, str]:
     return "tb_transformer_top", RTL, "PASS transformer_top", "transformer"
 
 
+def _memory_alias(output: Path) -> Path:
+    """Give simulators a whitespace-free path to the ROM/output directory."""
+
+    alias_root = ROOT / "build" / "verilator"
+    alias_root.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha1(str(output.resolve()).encode()).hexdigest()[:10]
+    alias = alias_root / f"rom_{digest}"
+    if alias.is_symlink():
+        alias.unlink()
+    elif alias.exists():
+        raise RuntimeError(f"refusing to replace non-symlink simulator path: {alias}")
+    alias.symlink_to(output.resolve(), target_is_directory=True)
+    return alias
+
+
+def _simulator_params(params: dict, output: Path, cwd: Path) -> dict:
+    """Use relative ROM paths so simulator command parsers never split spaces."""
+
+    alias = _memory_alias(output)
+    result = dict(params)
+    mem_dir = Path(os.path.relpath(alias, cwd)).as_posix()
+    exp_file = Path(os.path.relpath(alias / "exp.mem", cwd)).as_posix()
+    result["MEM_DIR"] = f'"{mem_dir}/"'
+    result["EXP_FILE"] = f'"{exp_file}"'
+    return result
+
+
 def run_verilator(params: dict, output: Path, on_chip: bool = False) -> str:
     top, files, marker, prefix = _target(on_chip)
-    work = ROOT / "build" / "verilator" / f"{prefix}_{output.name}"
+    safe_name = re.sub(r"[^A-Za-z0-9_.-]+", "_", output.name)
+    work = ROOT / "build" / "verilator" / f"{prefix}_{safe_name}"
     work.mkdir(parents=True, exist_ok=True)
     command = [
         "verilator", "--binary", "--timing", "-j", "0", "-O3",
         "--top-module", top, "-Wno-fatal", "-Wno-lint",
-        "-Wno-style", "--Mdir", str(work), "-o", "transformer_sim",
+        "-Wno-style", "--Mdir", work.relative_to(ROOT).as_posix(), "-o", "transformer_sim",
     ]
-    command.extend(f"-G{name}={value}" for name, value in params.items())
-    command.extend(str(ROOT / name) for name in files)
+    sim_params = _simulator_params(params, output, ROOT)
+    command.extend(f"-G{name}={value}" for name, value in sim_params.items())
+    command.extend(files)
     subprocess.run(command, check=True, cwd=ROOT, stdout=subprocess.DEVNULL)
-    return run_binary([str(work / "transformer_sim")], marker)
+    return run_binary([(work.relative_to(ROOT) / "transformer_sim").as_posix()], marker)
 
 
 def run_icarus(params: dict, output: Path, on_chip: bool = False) -> str:
     top, files, marker, prefix = _target(on_chip)
     binary = ROOT / "build" / "sim" / f"{prefix}_{output.name}.vvp"
     binary.parent.mkdir(parents=True, exist_ok=True)
-    command = ["iverilog", "-g2012", "-s", top, "-o", str(binary)]
-    command.extend(f"-P{top}.{name}={value}" for name, value in params.items())
-    command.extend(str(ROOT / name) for name in files)
+    command = ["iverilog", "-g2012", "-s", top, "-o", binary.relative_to(ROOT).as_posix()]
+    sim_params = _simulator_params(params, output, ROOT)
+    command.extend(f"-P{top}.{name}={value}" for name, value in sim_params.items())
+    command.extend(files)
     subprocess.run(command, check=True, cwd=ROOT)
-    return run_binary(["vvp", "-n", str(binary)], marker)
+    return run_binary(["vvp", "-n", binary.relative_to(ROOT).as_posix()], marker)
+
+
+def run_xsim(params: dict, output: Path, on_chip: bool = False) -> str:
+    """Run the testbench with Vivado xsim and save a focused waveform database."""
+
+    top, files, marker, _ = _target(on_chip)
+    output = output.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    for tool in ("xvlog", "xelab", "xsim"):
+        if shutil.which(tool) is None:
+            raise SystemExit(f"{tool} not found: source Vivado's settings64.sh first")
+
+    sources = [Path(os.path.relpath(ROOT / path, output)).as_posix() for path in files]
+    compile_result = subprocess.run(
+        ["xvlog", "-sv", *sources], cwd=output, capture_output=True, text=True
+    )
+    if compile_result.returncode:
+        sys.stdout.write(compile_result.stdout)
+        sys.stderr.write(compile_result.stderr)
+        raise SystemExit(f"xvlog failed with exit code {compile_result.returncode}")
+
+    snapshot = f"{top}_sim"
+    generics = []
+    sim_params = _simulator_params(params, output, output)
+    for name, value in sim_params.items():
+        generics.extend(["-generic_top", f"{name}={value}"])
+    elaborate = subprocess.run(
+        ["xelab", top, "-s", snapshot, "-timescale", "1ns/1ps", "-debug", "typical", *generics],
+        cwd=output, capture_output=True, text=True,
+    )
+    if elaborate.returncode:
+        sys.stdout.write(elaborate.stdout)
+        sys.stderr.write(elaborate.stderr)
+        raise SystemExit(f"xelab failed with exit code {elaborate.returncode}")
+
+    if top == "tb_transformer_top":
+        observed = (
+            "clk", "rst_n", "start", "busy", "done", "cycle_count", "position",
+            "logit_valid", "logit_index", "logit_data", "next_token", "dut.state",
+            "dut.layer_index", "dut.phase", "dut.op_code", "dut.mv_busy", "dut.rms_busy",
+            "dut.x_buf",
+        )
+    elif top == "tb_transformer_generate":
+        observed = (
+            "clk", "rst_n", "start", "busy", "done", "error", "gen_valid", "gen_index",
+            "gen_token", "gen_count", "total_cycles", "logit_valid", "logit_index",
+            "logit_data", "dut.core_busy", "dut.core_done", "dut.core_start",
+            "dut.ctrl.state", "dut.ctrl.pass",
+        )
+    else:
+        observed = (
+            "clk", "rst_n", "start", "busy", "done", "layer_done", "layer_index",
+            "cycle_count", "class_valid", "class_index", "dut.state", "dut.li",
+            "dut.mac.issuing", "dut.mac.g", "dut.mac.out_valid", "dut.mac.out_data",
+            "dut.fuse_we",
+        )
+    wave_script = output / "capture_wave.tcl"
+    wave_script.write_text("\n".join(
+        [f"log_wave /{top}/{signal}" for signal in observed] + ["run all", "quit", ""]
+    ))
+    waveform = f"{snapshot}.wdb"
+    process = subprocess.run(["xsim", snapshot, "-wdb", waveform, "-tclbatch", wave_script.name],
+                             cwd=output, capture_output=True, text=True)
+    log = process.stdout + process.stderr
+    sys.stdout.write(log)
+    if process.returncode:
+        raise SystemExit(f"xsim failed with exit code {process.returncode}")
+    if not re.search(f"^{re.escape(marker)}", log, re.MULTILINE):
+        raise SystemExit("xsim finished without a PASS marker")
+    if not (output / waveform).is_file():
+        raise SystemExit(f"xsim passed but did not create its waveform database: {output / waveform}")
+    print(f"Vivado waveform saved to {output / waveform}")
+    return log
 
 
 def run_binary(command: list[str], marker: str = "PASS transformer_top") -> str:
@@ -146,7 +251,7 @@ def main() -> None:
     parser.add_argument("--on-chip-loop", action="store_true",
                         help="simulate rtl/transformer_generate_top.sv: the prompt buffer and the token "
                              "loop are on chip, the testbench issues one start per request")
-    parser.add_argument("--simulator", choices=("auto", "verilator", "icarus"), default="auto")
+    parser.add_argument("--simulator", choices=("auto", "verilator", "icarus", "xsim"), default="auto")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
@@ -192,7 +297,12 @@ def main() -> None:
     simulator = args.simulator
     if simulator == "auto":
         simulator = "verilator" if shutil.which("verilator") else "icarus"
-    (run_verilator if simulator == "verilator" else run_icarus)(params, output, args.on_chip_loop)
+    if simulator == "verilator":
+        run_verilator(params, output, args.on_chip_loop)
+    elif simulator == "icarus":
+        run_icarus(params, output, args.on_chip_loop)
+    else:
+        run_xsim(params, output, args.on_chip_loop)
 
 
 if __name__ == "__main__":

@@ -102,6 +102,38 @@ The script prints the PyTorch float output, the PyTorch INT8 penultimate
 layer and logits, simulates the RTL (which checks every layer against
 PyTorch), and compares the last two layers side by side.
 
+## Print and compare PyTorch, RTL, and transformer memory values
+
+`python/compare_outputs.py` runs the three CNN demos and the transformer
+reference/testbench flow, prints their outputs, and checks every generated
+transformer ROM word against the exported INT8 tensors and integer reference:
+
+```sh
+source .venv/bin/activate
+python python/compare_outputs.py
+```
+
+To run both model families in Vivado xsim, source Vivado first:
+
+```sh
+source /home/meesa/Vivado/2026.1/Vivado/settings64.sh
+python python/compare_outputs.py --cnn-simulator xsim --transformer-simulator xsim
+```
+
+The transformer comparison uses the calibrated export at
+`build/gpt/stories260k/model.json`; prepare it with `make gpt-data gpt-export`
+if it is missing. To run only the transformer, use `--only transformer`;
+`--prompt`, `--new-tokens`, and `--rows` select its test case. Outputs and
+readback-checked `.mem` files are kept under `build/output_check/`. The
+transformer hardware is INT8, so its exact-match target is the INT8 reference;
+the run also prints FP32 PyTorch results for context.
+
+When using `xsim`, the runner also saves focused waveform databases beside
+each run, for example `build/output_check/cnn_alexnet/tb_cnn_accel_sim.wdb`
+and `build/output_check/transformer/tb_transformer_top_sim.wdb`. Open a `.wdb`
+in Vivado with **File → Open Waveform Database** to inspect layer boundaries,
+logit streams, state, and cycle signals.
+
 ## Reproducing the results
 
 ```sh

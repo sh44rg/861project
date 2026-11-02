@@ -158,9 +158,25 @@ def run_xsim(directory: Path) -> dict:
     for name, value in params.items():
         generics += ["-generic_top", f"{name}={value}"]
     subprocess.run(["xelab", "tb_cnn_accel", "-s", "tb_cnn_accel_sim", "-timescale", "1ns/1ps",
-                    *generics], cwd=cwd, check=True, stdout=subprocess.DEVNULL)
-    result = subprocess.run(["xsim", "tb_cnn_accel_sim", "-R"], cwd=cwd, capture_output=True, text=True)
-    return _result(directory, result)
+                    "-debug", "typical", *generics], cwd=cwd, check=True, stdout=subprocess.DEVNULL)
+    observed = (
+        "clk", "rst_n", "start", "busy", "done", "layer_done", "layer_index",
+        "cycle_count", "class_valid", "class_index", "dut/state", "dut/li",
+        "dut/mac/issuing", "dut/mac/g", "dut/mac/out_valid", "dut/mac/out_data",
+        "dut/fuse_we",
+    )
+    wave_script = cwd / "capture_wave.tcl"
+    wave_script.write_text("\n".join(
+        [f"log_wave /tb_cnn_accel/{signal}" for signal in observed] + ["run all", "quit", ""]
+    ))
+    waveform = "tb_cnn_accel_sim.wdb"
+    result = subprocess.run(["xsim", "tb_cnn_accel_sim", "-wdb", waveform,
+                             "-tclbatch", str(wave_script)],
+                            cwd=cwd, capture_output=True, text=True)
+    parsed = _result(directory, result)
+    if parsed["passed"] and (cwd / waveform).is_file():
+        print(f"Vivado waveform saved to {cwd / waveform}")
+    return parsed
 
 
 def main():

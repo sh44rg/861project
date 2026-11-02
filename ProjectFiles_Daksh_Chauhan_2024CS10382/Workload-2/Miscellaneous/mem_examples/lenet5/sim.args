@@ -1,0 +1,1 @@
+-Ptb_cnn_accel.L=32 -Ptb_cnn_accel.P=32 -Ptb_cnn_accel.POOL_LANES=9 -Ptb_cnn_accel.MAX_LAYERS=16 -Ptb_cnn_accel.FM_DEPTH=1176 -Ptb_cnn_accel.W_ROWS=73 -Ptb_cnn_accel.T_ROWS=26 -Ptb_cnn_accel.C_ROWS=10 -Ptb_cnn_accel.FM_REPLICAS=0 -Ptb_cnn_accel.ENABLE_FUSE=1 -Ptb_cnn_accel.TIMEOUT_CYCLES=12792 -Ptb_cnn_accel.RW=20 '-Ptb_cnn_accel.MEM_DIR="build/submission_mem_examples/lenet5/"'

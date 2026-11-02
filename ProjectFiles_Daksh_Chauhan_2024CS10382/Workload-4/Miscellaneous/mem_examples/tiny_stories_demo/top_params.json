@@ -1,0 +1,6 @@
+{
+  "NORM_SCALE": 26,
+  "SCORE_DIV": 32,
+  "SILU_SHIFT": 14,
+  "ROWS": 1
+}

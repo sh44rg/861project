@@ -1,0 +1,1 @@
+-generic_top L=32 -generic_top P=32 -generic_top POOL_LANES=9 -generic_top MAX_LAYERS=16 -generic_top FM_DEPTH=1024 -generic_top W_ROWS=110 -generic_top T_ROWS=31 -generic_top C_ROWS=7 -generic_top FM_REPLICAS=0 -generic_top ENABLE_FUSE=1 -generic_top TIMEOUT_CYCLES=10274 -generic_top RW=20

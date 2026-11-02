@@ -1,9 +1,4 @@
 #!/usr/bin/env python3
-"""PyTorch float32 Llama decoder (the "PyTorch model" shown in the GPT demo).
-
-Mirrors python/llama_float.py (which is checked against llama2.c's run.c) using
-torch tensors; tests/test_llama_float.py checks that both agree.
-"""
 
 from __future__ import annotations
 
@@ -66,4 +61,3 @@ class TorchLlama:
             x = x + w["w2"][layer] @ (torch.nn.functional.silu(gate) * (w["w3"][layer] @ xb))
         self.position += 1
         return w["classifier"] @ self._rms(x, w["rms_final"])
-

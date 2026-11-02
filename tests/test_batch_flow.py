@@ -1,8 +1,3 @@
-"""Prompt batching (``BATCH`` prompt tokens per core start): flow, constraints and RTL.
-
-The RTL tests use Icarus Verilog and the demo transformer that ``make transformer`` builds.
-"""
-
 import re
 import shutil
 import subprocess
@@ -31,7 +26,6 @@ def sim(*args, prompt="1,7,3", forwards="6"):
 
 
 def starts(out):
-    """(run id, skip flag, core starts) of every request line the bench prints."""
     return [(int(m[1]), int(m[2]), int(m[3])) for m in
             re.finditer(r"^run (\d+): .* skip=(\d) -> \d+ tokens, (\d+) core starts", out, re.M)]
 
@@ -132,4 +126,3 @@ class BatchFlowTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

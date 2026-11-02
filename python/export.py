@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Export llama2.c or deterministic demo weights to bit-exact INT8 files."""
 
 from __future__ import annotations
 
@@ -128,8 +127,6 @@ def write_hex(path: Path, values: np.ndarray, bits: int):
 
 
 def pad_columns(weights: np.ndarray, lanes: int) -> np.ndarray:
-    """Zero-pad each row to a multiple of ``lanes`` (the final chunk is masked in RTL)."""
-
     weights = np.asarray(weights, dtype=np.int8)
     if weights.ndim != 2:
         return weights
@@ -262,4 +259,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

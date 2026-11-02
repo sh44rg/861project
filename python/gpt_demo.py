@@ -1,16 +1,4 @@
 #!/usr/bin/env python3
-"""One-command Tiny GPT demo: PyTorch vs the integer golden model vs the RTL.
-
-    python3 python/gpt_demo.py --prompt "Once upon a time" --new-tokens 24
-
-Steps (mirroring python/demo.py for the CNNs):
-  [1] tokenise the prompt (software pre-processing, as the brief allows)
-  [2] PyTorch FP32 model: greedy continuation and final logits
-  [3] INT8 golden model (python/ref_int.py): every token, logit and layer output
-  [4] behavioural simulation of rtl/transformer_top.sv; the testbench itself
-      fails unless every token and every INT8 logit of every step matches [3]
-  [5] last two layers and final logits, golden model vs hardware, plus text
-"""
 
 from __future__ import annotations
 
@@ -172,4 +160,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

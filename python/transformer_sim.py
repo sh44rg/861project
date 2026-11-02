@@ -1,24 +1,4 @@
 #!/usr/bin/env python3
-"""Pack a Transformer test case and run its RTL (Verilator, or Icarus Verilog).
-
-Single token (the original behaviour):
-    python3 python/transformer_sim.py --model build/gpt/stories260k/model.json --output build/gpt/run
-
-Prompt plus generated tokens, every logit vector of every step checked:
-    python3 python/transformer_sim.py --model ... --prompt 1,403,407 --forwards 24 \
-        --check-all-logits --dump-layers --output build/gpt/run
-
-Same request, but the token loop runs on chip (rtl/transformer_generate_top.sv):
-the testbench writes the prompt buffer, pulses start once and reads the generated
-tokens back. Every token, every logit, restart / EOS / rejected-request cases are
-checked, and the loop overhead is reported:
-    python3 python/transformer_sim.py --model ... --prompt 1,403,407 --forwards 24 \
-        --check-all-logits --on-chip-loop --output build/gpt/run_onchip
-
-The reference (python/ref_int.py) decides what the hardware must produce; the
-testbench fails unless every generated token (and, with --check-all-logits, every
-INT8 logit of every step) matches it.
-"""
 
 from __future__ import annotations
 
@@ -80,15 +60,12 @@ def build_params(meta: dict, output: Path, prompt: list[int], forwards: int, con
 
 
 def _target(on_chip: bool) -> tuple[str, list[str], str, str]:
-    """(testbench top, RTL files, PASS marker, build-name prefix)"""
     if on_chip:
         return "tb_transformer_generate", ONCHIP_RTL, "PASS transformer_generate", "transformer_generate"
     return "tb_transformer_top", RTL, "PASS transformer_top", "transformer"
 
 
 def _memory_alias(output: Path) -> Path:
-    """Give simulators a whitespace-free path to the ROM/output directory."""
-
     alias_root = ROOT / "build" / "verilator"
     alias_root.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha1(str(output.resolve()).encode()).hexdigest()[:10]
@@ -102,8 +79,6 @@ def _memory_alias(output: Path) -> Path:
 
 
 def _simulator_params(params: dict, output: Path, cwd: Path) -> dict:
-    """Use relative ROM paths so simulator command parsers never split spaces."""
-
     alias = _memory_alias(output)
     result = dict(params)
     mem_dir = Path(os.path.relpath(alias, cwd)).as_posix()
@@ -143,8 +118,6 @@ def run_icarus(params: dict, output: Path, on_chip: bool = False) -> str:
 
 
 def run_xsim(params: dict, output: Path, on_chip: bool = False) -> str:
-    """Run the testbench with Vivado xsim and save a focused waveform database."""
-
     top, files, marker, _ = _target(on_chip)
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -307,4 +280,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

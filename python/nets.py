@@ -1,10 +1,3 @@
-"""Network definitions shared by training, quantisation, and the hardware compiler.
-
-Each model is a list of layer specs. The same list builds the PyTorch training
-network, drives integer quantisation, and is compiled into the accelerator's
-layer-descriptor ROM, so the three can never disagree about the topology.
-"""
-
 from __future__ import annotations
 
 import numpy as np
@@ -58,8 +51,6 @@ def pool_out(size: int, k: int, stride: int) -> int:
 
 
 def geometry(spec: dict) -> list[dict]:
-    """Input/output shapes of every layer, after its optional pool."""
-
     channels, height, width = spec["input"]
     shapes = []
     for layer in spec["layers"]:
@@ -95,8 +86,6 @@ def count_weights(spec: dict) -> int:
 
 
 def build_torch(spec: dict):
-    """Float training network: conv/fc, BatchNorm, ReLU, max-pool, dropout."""
-
     import torch.nn as nn
 
     modules = []
@@ -129,8 +118,6 @@ def build_torch(spec: dict):
 
 
 def fold_batchnorm(model, spec: dict) -> list[dict]:
-    """Fold each BatchNorm into the preceding conv/linear: float weight and bias."""
-
     import torch.nn as nn
 
     folded = []
@@ -152,8 +139,6 @@ def fold_batchnorm(model, spec: dict) -> list[dict]:
 
 
 def float_forward(folded: list[dict], spec: dict, inputs, collect: bool = False):
-    """Float inference on BN-folded weights (torch tensors, float64)."""
-
     import torch
     import torch.nn.functional as F
 
@@ -173,4 +158,3 @@ def float_forward(folded: list[dict], spec: dict, inputs, collect: bool = False)
         if layer["type"] == "conv" and layer["pool"]:
             current = F.max_pool2d(current, *layer["pool"])
     return (current, outputs) if collect else current
-

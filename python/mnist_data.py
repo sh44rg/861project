@@ -1,5 +1,3 @@
-"""MNIST IDX file loader."""
-
 from __future__ import annotations
 
 import gzip
@@ -48,4 +46,3 @@ def load_mnist(directory: Path):
     if len(data[0]) != len(data[1]) or len(data[2]) != len(data[3]):
         raise ValueError("MNIST image and label counts do not match")
     return data
-

@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""Batch verification: many random test images, or many random layer shapes.
-
-    python3 python/regress.py --model alexnet --count 200
-    python3 python/regress.py --random-layers 200
-
-Every run checks every hardware layer against the PyTorch integer model.
-Results are written to results/.
-"""
 
 from __future__ import annotations
 
@@ -133,4 +125,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Estimate Transformer lane/cache trade-offs anchored to an RTL cycle run."""
 
 from __future__ import annotations
 
@@ -81,4 +80,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

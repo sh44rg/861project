@@ -23,8 +23,6 @@ except ImportError:
 
 
 def _slow_layer(x, params, layer):
-    """Loop-level conv/fc + requant + ReLU + pool: an independent golden model."""
-
     weight = params["weight"].astype(np.int64)
     if layer["type"] == "fc":
         acc = weight.reshape(weight.shape[0], -1) @ x.reshape(-1).astype(np.int64) + params["bias"]
@@ -200,4 +198,3 @@ class AcceleratorSimulationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

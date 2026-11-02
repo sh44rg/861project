@@ -1,22 +1,4 @@
 #!/usr/bin/env python3
-"""Activation calibration and quality evaluation for the Tiny GPT INT8 export.
-
-The RTL fixes a handful of arithmetic constants (RMSNorm output scale, softmax
-table, SiLU table and shift, score divisor). Everything else is data: every
-matrix carries per-row multiplier/shift pairs, so each activation tensor can
-have its own scale. This module
-
-1. runs the FP32 model (llama_float.py) over real TinyStories text and records
-   activation ranges,
-2. derives one consistent scale plan (``make_plan``),
-3. exports the INT8 model with it (export.export_model(..., plan=...)), and
-4. measures token agreement and perplexity of the integer model against FP32.
-
-Usage:
-    python3 python/calibrate.py --checkpoint checkpoints/stories260K.bin \
-        --tokenizer checkpoints/tok512.bin --corpus data/tinystories/valid.txt \
-        --output build/gpt/stories260k --lanes 4 --eval-tokens 3000
-"""
 
 from __future__ import annotations
 
@@ -39,8 +21,6 @@ DEFAULT_PERCENTILES = {"res": 98.5, "act": 99.9, "score": 99.0, "logit": 99.99, 
 
 def load_sequences(corpus: Path, tokenizer: Tokenizer, seq_len: int, stories: slice,
                    max_len: int) -> list[list[int]]:
-    """Tokenised stories (BOS-prefixed, truncated to max_len and the model context)."""
-
     text = Path(corpus).read_text(encoding="utf-8", errors="replace")
     pieces = [part.strip() for part in text.split("<|endoftext|>") if part.strip()]
     limit = min(max_len, seq_len)
@@ -67,8 +47,6 @@ def _pct(stats: dict[str, np.ndarray], names: list[str], percentile: float) -> f
 
 def make_plan(stats: dict[str, np.ndarray], cfg: dict, percentiles: dict | None = None,
               silu_shift: int | None = None, logit_mode: str = "all") -> dict:
-    """Derive the per-tensor scales and RTL constants from activation statistics."""
-
     pc = dict(DEFAULT_PERCENTILES)
     pc.update(percentiles or {})
     layers = cfg["n_layers"]
@@ -128,8 +106,6 @@ def make_plan(stats: dict[str, np.ndarray], cfg: dict, percentiles: dict | None 
 
 def evaluate(checkpoint: Path, model_json: Path, sequences: list[list[int]],
              cache_bits: int = 8) -> dict:
-    """Teacher-forced token agreement and perplexity: FP32 vs integer model."""
-
     meta = json.loads(model_json.read_text())
     plan = meta["arithmetic"].get("plan")
     logit_scale = plan["logit_scale"] if plan else meta["arithmetic"]["activation_scale"]
@@ -175,8 +151,6 @@ def build(checkpoint: Path, stats: dict, output: Path, lanes: int, percentiles: 
 
 
 def _top1_stat(checkpoint: Path, sequences: list[list[int]], stats: dict):
-    """Per-position top-1 logit magnitude (used by --logit-mode top1)."""
-
     tops: list[float] = []
 
     def probe(name: str, value: np.ndarray):
@@ -242,7 +216,6 @@ def main():
     if args.sweep:
         def values(text):
             return [float(v) for v in text.split(",")]
-
         grid = []
         for p_res in values(args.grid_res):
             for p_act in values(args.grid_act):
@@ -276,4 +249,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

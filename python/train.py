@@ -1,9 +1,4 @@
 #!/usr/bin/env python3
-"""Train a model from nets.SPECS in PyTorch, fold BatchNorm, and quantise to INT8.
-
-    python3 python/train.py --model lenet5
-    python3 python/train.py --model alexnet --epochs 40
-"""
 
 from __future__ import annotations
 
@@ -38,8 +33,6 @@ def _device():
 
 
 def _augment(batch, dataset: str):
-    """Random 4-pixel-pad crop and horizontal flip for CIFAR-10; none for MNIST."""
-
     import torch
     import torch.nn.functional as F
 
@@ -208,4 +201,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

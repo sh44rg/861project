@@ -19,20 +19,10 @@ an integer PyTorch/NumPy reference over multi-token generation, with calibrated
 INT8 scales (90% top-1 agreement with FP32, perplexity 3.66 vs 3.45 on held-out
 stories) and 5,099 cycles/token at 64 lanes (1,985 with 4 output rows per matvec cycle, `ROWS` = 4,
 G11). `rtl/transformer_generate_top.sv` adds an on-chip
-token loop (prompt buffer, `max_new_tokens`, optional EOS stop): the host starts a
-request once instead of once per token, at a cost of 5 cycles per token + 2, and can skip the
-classifier on prompt passes (`skip_prompt_logits`, 540 cycles per skipped pass at 64 lanes) and carry the
-prompt through the core in batches (`BATCH`, G12: a 40-token prompt request takes 33% fewer cycles, for far more
-multipliers). See
-[docs/EFFICIENCY_GAINS.md](docs/EFFICIENCY_GAINS.md) (G9).
-
-* Measured results (accuracy, bit-exact counts, ablation, sweep, resources): [docs/RESULTS.md](docs/RESULTS.md)
-* Decisions vs optimisations, and limitations: [docs/DESIGN.md](docs/DESIGN.md)
-* First-pass pruning, mixed-precision, HWC and sparse-execution screens: [docs/EFFICIENCY_EXPERIMENTS.md](docs/EFFICIENCY_EXPERIMENTS.md)
-* Consolidated efficiency, validation, optimization, paper, and work-log reports: [reports/README.md](reports/README.md)
-* Demo runbook (Icarus, Verilator and Vivado): [docs/VIVADO_DEMO.md](docs/VIVADO_DEMO.md)
-* Report draft and presentation plan with Q&A: [docs/REPORT_DRAFT.md](docs/REPORT_DRAFT.md),
-  [docs/PRESENTATION.md](docs/PRESENTATION.md)
+token loop, optional classifier skip on prompt passes, row-parallel matvec, and
+prompt batching. See [REPORT.md](REPORT.md) for model specifications, all
+measured performance/resource results, optimization outcomes, research papers,
+and remaining validation limits.
 
 ## Tiny GPT quick start
 
@@ -141,15 +131,15 @@ make regress          # 200 random test images per model, every layer checked
 make regress-random   # 200 random layer shapes across 6 array configurations
 make sweep            # ablation and L x P sweep (LeNet-5, AlexNet)
 make synth            # per-module Yosys synthesis for UltraScale+
-make results          # all of the above, then docs/RESULTS.md and docs/figures/
+make results          # all of the above, update REPORT.md
 make vivado-synth     # Vivado out-of-context synthesis (lab machine)
 make vivado-post-synth # Full-core synthesis, behavioral/post-synth simulation, SAIF power
 make vivado-power      # Refresh SAIF and power estimate after synthesis
 ```
 
 The full-core flow expects compiled memories in `build/run/`. It targets the
-U250 part with virtual I/O timing budgets; see [docs/U250_IMPLEMENTATION.md](docs/U250_IMPLEMENTATION.md)
-for the host-stream boundary, board-shell limits, and report interpretation.
+U250 part with virtual I/O timing budgets; see [REPORT.md](REPORT.md) for the
+measured profiles and board-level limitations.
 
 ## Layout
 
@@ -162,9 +152,6 @@ for the host-stream boundary, board-shell limits, and report interpretation.
   (`sim.py`, `demo.py`), verification and measurement (`regress.py`,
   `sweep.py`, `synth.py`, `report.py`), transformer flow
 * `models/` trained float (`model.pt`) and INT8 (`quantized.npz`) models with metrics
-* `results/` raw measurement data behind docs/RESULTS.md (regressions, sweeps, synthesis)
-* `mem_examples/` (in the submission zip only) compiled memory-initialisation files for
-  test image 0 of each model; copy one into `build/run/` to simulate `tb_cnn_accel`
-  without Python, e.g. `mkdir -p build/run && cp mem_examples/alexnet/* build/run/`
+* `results/` raw measurement data used by [REPORT.md](REPORT.md) (regressions, sweeps, synthesis)
 * `scripts/` Vivado project and synthesis scripts, `package.sh` for the submission zip
 * `tests/` Python unit tests

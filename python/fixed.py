@@ -1,5 +1,3 @@
-"""Bit-exact fixed-point operators shared by export and reference code."""
-
 from __future__ import annotations
 
 import math
@@ -17,13 +15,6 @@ def clip_int8(x: np.ndarray | int) -> np.ndarray:
 
 
 def round_shift_scalar(value: int, shift: int) -> int:
-    """Round |value| half-up, then restore sign.
-
-    This definition is intentionally explicit: Python/NumPy bankers rounding
-    and implementation-defined signed shifts must not leak into the golden
-    model.
-    """
-
     value = int(value)
     if shift < 0:
         return value << -shift
@@ -46,8 +37,6 @@ def requantize(acc: np.ndarray, multiplier: np.ndarray, shift: np.ndarray) -> np
 
 
 def choose_multiplier(real_scale: np.ndarray, max_shift: int = 30) -> Tuple[np.ndarray, np.ndarray]:
-    """Approximate positive scales as M / 2**S with signed 31-bit M."""
-
     scales = np.asarray(real_scale, dtype=np.float64)
     if not isinstance(max_shift, (int, np.integer)) or not 0 <= max_shift <= 63:
         raise ValueError("max_shift must be an integer in 0..63")
@@ -100,12 +89,6 @@ def integer_sqrt(value: int) -> int:
 
 
 def rmsnorm(vector: np.ndarray, norm_scale: int = 32) -> np.ndarray:
-    """Hardware-friendly gain-free RMS normalization.
-
-    RMSNorm gains are folded into the next matrix. Mean and square root both
-    round down, matching ``rtl/rmsnorm_unit.sv``.
-    """
-
     x = np.asarray(vector, dtype=np.int64)
     mean_square = int(np.sum(x * x)) // int(x.size)
     rms = max(1, integer_sqrt(mean_square))
@@ -135,12 +118,6 @@ def rope(vector: np.ndarray, cos_q14: np.ndarray, sin_q14: np.ndarray) -> np.nda
 
 
 def silu_lut_table(gate_scale: float = 1.0 / 16.0, amplitude: float = 16.0) -> np.ndarray:
-    """256-entry INT16 table of ``amplitude * silu(g * gate_scale)`` for INT8 g.
-
-    The defaults (1/16, 16) are the original table ``g / (1 + exp(-g / 16))``.
-    Entries round half away from zero, matching ``rtl/transformer_top.sv``.
-    """
-
     entries = []
     for x in range(-128, 128):
         value = (amplitude * gate_scale * x) / (1.0 + math.exp(-x * gate_scale))
@@ -154,11 +131,6 @@ def silu_lut_table(gate_scale: float = 1.0 / 16.0, amplitude: float = 16.0) -> n
 
 def silu_gate(up: np.ndarray, gate: np.ndarray, lut: np.ndarray | None = None,
               shift: int = 5) -> np.ndarray:
-    """INT8 SiLU(gate) * up using an exact 256-entry integer LUT.
-
-    ``out = round_half_away(up * lut[gate] / 2**shift)``, saturated to INT8.
-    """
-
     up64 = np.asarray(up, dtype=np.int64)
     gate_i8 = np.asarray(gate, dtype=np.int8)
     table = silu_lut_table() if lut is None else np.asarray(lut)
@@ -173,16 +145,12 @@ def residual_add(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 
 def exp_lut_table(tau: float = 1.0 / 16.0) -> np.ndarray:
-    """Q0.16 table of ``exp(-d * tau)`` for score differences d = 0..255."""
-
     return np.array([int(math.floor(math.exp(-d * tau) * 65535.0 + 0.5)) for d in range(256)],
                     dtype=np.int64)
 
 
 def softmax_weighted_value(scores: np.ndarray, values: np.ndarray,
                            exp_lut: np.ndarray | None = None) -> np.ndarray:
-    """Integer softmax with Q0.16 exponent weights."""
-
     scores64 = np.asarray(scores, dtype=np.int64)
     values64 = np.asarray(values, dtype=np.int64)
     delta = np.clip(scores64 - int(np.max(scores64)), -255, 0)
@@ -202,12 +170,6 @@ def softmax_weighted_value(scores: np.ndarray, values: np.ndarray,
 
 
 def arithmetic_contract(arith: dict, head_dim: int) -> dict:
-    """Resolve the hardware arithmetic constants stored in model.json.
-
-    Models exported before calibration support lack these keys; the defaults
-    reproduce the original hard-wired behaviour bit for bit.
-    """
-
     silu = arith.get("silu", {})
     contract = {
         "norm_scale": int(arith.get("norm_scale", 32)),
@@ -224,4 +186,3 @@ def arithmetic_contract(arith: dict, head_dim: int) -> dict:
     contract["silu_lut"] = silu_lut_table(contract["silu_gate_scale"], contract["silu_amplitude"])
     contract["exp_lut"] = exp_lut_table(contract["exp_tau"])
     return contract
-

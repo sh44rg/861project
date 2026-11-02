@@ -1,9 +1,3 @@
-"""On-chip generation loop (rtl/generate_ctrl.sv, rtl/transformer_generate_top.sv).
-
-These tests simulate the RTL with Icarus Verilog. They need the demo transformer
-that ``make transformer`` builds (``make test-py`` depends on it).
-"""
-
 import re
 import shutil
 import subprocess
@@ -128,4 +122,3 @@ class GenerateTopTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

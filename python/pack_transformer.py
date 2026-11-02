@@ -1,13 +1,4 @@
 #!/usr/bin/env python3
-"""Pack the demo transformer into the memories read by rtl/transformer_top.sv.
-
-Weight layout (``--rows R``): bank ``s * lanes + l`` holds lane ``l`` of the rows with
-``row % R == s``; its word ``base + g * chunks + c`` is ``weight[g * R + s][c * lanes + l]``
-(columns zero-padded to ``chunks * lanes``). With ``R = 1`` this is the original layout
-(bank = lane, word = row * chunks + chunk). R rows are then read in the same cycle from R
-different banks at one common word address, without duplicating any weight, and the file
-count is ``lanes * R``. ``R`` must be 1 or even and divide every output dimension.
-"""
 
 from __future__ import annotations
 
@@ -62,8 +53,6 @@ def _chunks(in_dim: int, lanes: int) -> int:
 
 
 def check_rows(cfg: dict, rows: int) -> None:
-    """ROWS must be 1 or even and divide every output dimension (DIM, KV_DIM, HIDDEN, VOCAB)."""
-
     if rows < 1 or (rows > 1 and rows % 2):
         raise ValueError("--rows must be 1 or an even number")
     dims = {"dim": int(cfg["dim"]), "kv_dim": int(cfg["dim"]) * int(cfg["n_kv_heads"]) // int(cfg["n_heads"]),
@@ -74,9 +63,6 @@ def check_rows(cfg: dict, rows: int) -> None:
 
 
 def _pack_matrix(weight: np.ndarray, lanes: int, rows: int = 1) -> list[list[int]]:
-    """Banks of a matrix: bank[s * lanes + lane][group * chunks + chunk] = weight[group * rows + s]
-    [chunk * lanes + lane] (zero-padded columns). rows = 1: bank[lane][row * chunks + chunk]."""
-
     padded = pad_columns(weight, lanes)
     if padded.shape[0] % rows:
         raise ValueError("output dimension is not a multiple of --rows")
@@ -89,8 +75,6 @@ def _pack_matrix(weight: np.ndarray, lanes: int, rows: int = 1) -> list[list[int
 
 def _rebuild(banks: list[list[int]], base: int, out_dim: int, in_dim: int,
              lanes: int, rows: int = 1) -> np.ndarray:
-    """Inverse of _pack_matrix; ``base`` is the first word of the matrix in each bank."""
-
     chunks = _chunks(in_dim, lanes)
     rebuilt = np.zeros((out_dim, chunks * lanes), dtype=np.int8)
     for row in range(out_dim):
@@ -229,4 +213,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

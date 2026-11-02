@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""Float32 Llama reference model and llama2.c tokenizer (no external deps).
-
-This is the "FP32 baseline" for the Tiny GPT flow. It follows llama2.c's
-``run.c`` operation for operation (RMSNorm eps 1e-5, adjacent-pair RoPE,
-grouped-query attention, SwiGLU) and is cross-checked against ``run.c`` greedy
-output in tests/test_llama_float.py. The calibration code in calibrate.py
-attaches a ``probe`` callback to record activation statistics.
-"""
 
 from __future__ import annotations
 
@@ -25,8 +17,6 @@ BOS, EOS = 1, 2
 
 
 class Tokenizer:
-    """Port of llama2.c's tokenizer.bin reader, encoder, and decoder."""
-
     def __init__(self, path: Path, vocab_size: int):
         self.vocab: list[bytes] = []
         self.scores: list[float] = []
@@ -90,8 +80,6 @@ class Tokenizer:
 
 
 class FloatLlama:
-    """FP32 incremental decoder with a KV cache."""
-
     def __init__(self, checkpoint: Path, probe: Callable[[str, np.ndarray], None] | None = None):
         self.cfg, source = load_llama2_checkpoint(Path(checkpoint))
         self.w = {key: value.astype(np.float32) for key, value in source.items()}
@@ -183,8 +171,6 @@ class FloatLlama:
         return logits
 
     def generate(self, prompt: list[int], new_tokens: int) -> list[int]:
-        """Greedy decoding; returns prompt + generated tokens."""
-
         self.reset()
         tokens = list(prompt)
         logits = None
@@ -214,4 +200,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

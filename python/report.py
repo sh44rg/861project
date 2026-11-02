@@ -1,9 +1,4 @@
 #!/usr/bin/env python3
-"""Collect measured results into docs/RESULTS.md and docs/figures/*.png.
-
-Inputs (all produced by `make results`): models/*/metrics.json,
-results/regress_*.json, sweep_*.json, synth_yosys.json.
-"""
 
 from __future__ import annotations
 
@@ -20,7 +15,6 @@ import qnet
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
-FIGURES = ROOT / "docs" / "figures"
 MODELS = ("mlp", "lenet5", "alexnet")
 TITLES = {"mlp": "MLP 784-128-64-10", "lenet5": "LeNet-5", "alexnet": "AlexNet (CIFAR-10 adaptation)"}
 CLOCK_MHZ = 200
@@ -39,8 +33,6 @@ def _pct(value, total):
 
 
 def memory_plan(lanes: int, par: int, model: str = "alexnet") -> dict:
-    """Map the compiled ROMs of one model onto U250 URAM/BRAM primitives."""
-
     spec, layers = qnet.load(model)
     design = accel_compile.build(spec, layers, lanes, par)
     weight_bits = par * lanes * 8
@@ -59,69 +51,6 @@ def memory_plan(lanes: int, par: int, model: str = "alexnet") -> dict:
         "feature_bytes": fm,
         "feature_bram36_per_copy": math.ceil(fm * 9 / 36864),
     }
-
-
-def figures(sweeps: dict):
-    try:
-        import matplotlib
-
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
-    except ImportError:
-        return []
-    FIGURES.mkdir(parents=True, exist_ok=True)
-    made = []
-    colours = {"mlp": "#6a994e", "lenet5": "#2a6f97", "alexnet": "#c8553d"}
-
-    fig, ax = plt.subplots(figsize=(6.4, 3.2))
-    for offset, (model, data) in enumerate(sweeps.items()):
-        rows = data["ablation"]
-        xs = [i + (offset - 0.5) * 0.38 for i in range(len(rows))]
-        ax.bar(xs, [r["cycles"] for r in rows], width=0.36, color=colours.get(model, "#555"), label=TITLES[model])
-        for x, r in zip(xs, rows):
-            ax.text(x, r["cycles"] * 1.15, f"{r['speedup_vs_scalar']:.0f}x", ha="center", fontsize=7)
-    ax.set_yscale("log")
-    ax.set_xticks(range(len(rows)))
-    ax.set_xticklabels([r["tag"] for r in rows])
-    ax.set_ylabel("cycles per image (log)")
-    ax.set_title("Ablation: each step adds one optimisation (same RTL)")
-    ax.legend(frameon=False, fontsize=8)
-    ax.spines[["top", "right"]].set_visible(False)
-    fig.tight_layout()
-    path = FIGURES / "ablation.png"
-    fig.savefig(path, dpi=160)
-    plt.close(fig)
-    made.append(path)
-
-    fig, ax = plt.subplots(figsize=(6.4, 3.2))
-    for model, data in sweeps.items():
-        colour = colours.get(model, "#555")
-        by_size = {}
-        for r in data["sweep"]:
-            by_size.setdefault(r["multipliers"], []).append(r)
-        sizes = sorted(by_size)
-        best = [min(by_size[s], key=lambda r: r["cycles"]) for s in sizes]
-        ax.plot(sizes, [r["cycles"] for r in best], "o-", color=colour, label=TITLES[model])
-        for size in sizes:
-            ranked = sorted(by_size[size], key=lambda r: r["cycles"])
-            for rank, r in enumerate(ranked):
-                if rank:
-                    ax.plot([size], [r["cycles"]], "o", mfc="none", color=colour)
-                ax.annotate(f"{r['lanes']}x{r['par']}", (size, r["cycles"]), fontsize=6, color=colour,
-                            textcoords="offset points", xytext=(4, -9 if rank == 0 else 4))
-    ax.set_xscale("log", base=2)
-    ax.set_yscale("log")
-    ax.set_xlabel("multipliers (L lanes x P channels)")
-    ax.set_ylabel("cycles per image")
-    ax.set_title("MAC-array sweep of the final design")
-    ax.legend(frameon=False, fontsize=8)
-    ax.spines[["top", "right"]].set_visible(False)
-    fig.tight_layout()
-    path = FIGURES / "sweep.png"
-    fig.savefig(path, dpi=160)
-    plt.close(fig)
-    made.append(path)
-    return made
 
 
 def layer_profile(model: str, lanes: int = 32, par: int = 32) -> list[dict]:
@@ -252,16 +181,20 @@ def main():
                       "fused-pool read-modify-writes per cycle). The last column is the cost of the simplest "
                       "physical mapping, one BRAM copy per read lane per buffer: it grows with L, which is why "
                       "the default array is 32 x 32 rather than 64 x 16 (same multipliers, half the copies). "
-                      "A channel-last wide-word buffer would remove the replication; see docs/DESIGN.md, "
+                      "A channel-last wide-word buffer would remove the replication; see REPORT.md, "
                       "'Limitations'."]
 
-    made = figures(sweeps) if sweeps else []
-    if made:
-        lines += ["", "## Figures", ""] + [f"![{p.stem}](figures/{p.name})" for p in made]
-    (ROOT / "docs" / "RESULTS.md").write_text("\n".join(lines) + "\n")
-    print(f"wrote docs/RESULTS.md and {len(made)} figures")
+    report_path = ROOT / "REPORT.md"
+    marker = "## Generated CNN measurement appendix"
+    existing = report_path.read_text()
+    prefix, found, _old_appendix = existing.partition(marker)
+    if not found:
+        raise RuntimeError(f"{report_path} is missing the generated appendix heading")
+    appendix_lines = lines[2:]
+    appendix = "\n".join(appendix_lines).replace("\n## ", "\n### ")
+    report_path.write_text(prefix.rstrip() + "\n\n" + marker + "\n\n" + appendix.strip() + "\n")
+    print(f"updated {report_path.name} from the retained result JSONs")
 
 
 if __name__ == "__main__":
     main()
-

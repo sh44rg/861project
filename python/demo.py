@@ -1,16 +1,4 @@
 #!/usr/bin/env python3
-"""One-command demo: PyTorch output, then the hardware behavioural simulation.
-
-    python3 python/demo.py --model alexnet --index 1234
-    python3 python/demo.py --model lenet5 --random
-    python3 python/demo.py --model mlp --index 7 --xsim     # Vivado simulator
-    python3 python/demo.py --model mlp --index 7 --sim icarus
-
-Steps: (1) the trained PyTorch float network, (2) the PyTorch INT8 network
-(the bit-exact golden model), (3) compile the image into accelerator memory
-files, (4) behavioural simulation of rtl/cnn_accel.sv, which checks every layer,
-(5) a side-by-side compare of the last two layers.
-"""
 
 from __future__ import annotations
 
@@ -146,4 +134,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

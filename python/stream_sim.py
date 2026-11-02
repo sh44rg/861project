@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Run the one-image AXI-stream wrapper testbench for a compiled CNN input."""
 
 from __future__ import annotations
 
@@ -54,4 +53,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

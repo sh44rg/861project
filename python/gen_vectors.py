@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Generate deterministic bit-exact vectors for RTL unit tests."""
 
 from __future__ import annotations
 
@@ -109,4 +108,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

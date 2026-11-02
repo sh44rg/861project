@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""First-pass AlexNet efficiency experiments; NumPy-only inference.
-
-This script keeps experimental results under build/efficiency. It evaluates
-structured output-channel pruning and post-training mixed weight precision
-against the checked-in INT8 model. It also compares activation word-read counts
-for CHW and channel-grouped HWC tap orderings. The HWC result is an analytical
-memory-port estimate, not synthesized RTL or an energy measurement.
-
-Example:
-    python3 python/efficiency_experiments.py --count 256
-"""
 
 from __future__ import annotations
 
@@ -41,7 +30,6 @@ def load_model():
 
 
 def conv_acc(x: np.ndarray, weight: np.ndarray, stride: int, pad: int) -> np.ndarray:
-    """Exact int32 convolution accumulation, in NCHW and OIHW order."""
     batch, channels, height, width = x.shape
     out_channels, _, kernel, _ = weight.shape
     padded = np.pad(x.astype(np.int32), ((0, 0), (0, 0), (pad, pad), (pad, pad)))
@@ -78,7 +66,6 @@ def requant(acc: np.ndarray, params: dict, relu: bool) -> np.ndarray:
 
 
 def predict(layers: list[dict], spec: dict, images: np.ndarray) -> tuple[np.ndarray, list[float], list[float]]:
-    """Run the integer model without PyTorch and return predictions and zero rates."""
     x = datasets.quantise_input(spec["dataset"], images)
     if x.ndim == 3:
         x = x[None]
@@ -141,11 +128,6 @@ def prune_conv2(layers: list[dict], spec: dict, keep_count: int) -> tuple[list[d
 
 
 def quantize_weight_bits(layers: list[dict], metrics: dict, bitwidths: list[int]) -> list[dict]:
-    """Re-quantize dequantized INT8 weights to per-layer 4/6/8-bit weights.
-
-    Activations stay INT8. Existing quantized weights approximate the original
-    floating weights, so this is a post-training screening sweep.
-    """
     scales = metrics["output_scales"]
     input_scale = float(metrics["input_scale"])
     result = []
@@ -174,7 +156,6 @@ def quantize_weight_bits(layers: list[dict], metrics: dict, bitwidths: list[int]
 
 
 def hwc_read_profile(spec: dict, lanes: int = 32) -> list[dict]:
-    """Estimate distinct activation words per cycle under three tap orderings."""
     rows = []
     for index, (layer, info) in enumerate(zip(spec["layers"], nets.geometry(spec))):
         if layer["type"] != "conv":
@@ -189,7 +170,6 @@ def hwc_read_profile(spec: dict, lanes: int = 32) -> list[dict]:
         def profile(terms):
             counts = [len(set(terms[start:start + lanes])) for start in range(0, len(terms), lanes)]
             return {"mean": float(np.mean(counts)), "max": int(max(counts))}
-
         rows.append({"layer": f"conv{index + 1}", "input_channels": channels,
                      "kernel": k, "chw_read_words_per_cycle": lanes,
                      "hwc_current_order": profile(current),
@@ -319,4 +299,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

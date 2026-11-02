@@ -1,13 +1,4 @@
 #!/usr/bin/env python3
-"""Build and run the tb_cnn_accel behavioural simulation for a compiled directory.
-
-    python3 python/sim.py build/run                  # Verilator if installed, else Icarus
-    python3 python/sim.py build/run --sim icarus     # force Icarus Verilog
-    python3 python/sim.py build/run --xsim           # Vivado xsim
-
-The simulator is elaborated once per parameter set and reused for every input
-compiled into the same directory.
-"""
 
 from __future__ import annotations
 
@@ -83,8 +74,6 @@ def parse(log: str, returncode: int = 0) -> dict:
 
 
 def build_verilator(directory: Path) -> Path:
-    """Compile the same RTL and bench with Verilator (about 100x faster than Icarus)."""
-
     params = _params(directory)
     mem_dir = _mem_dir(directory)
     key = hashlib.sha1(json.dumps([params, mem_dir]).encode()).hexdigest()[:12]
@@ -111,8 +100,6 @@ def run_verilator(directory: Path) -> dict:
 
 
 def run(directory: Path, simulator: str = "auto") -> dict:
-    """auto: Verilator when installed, otherwise Icarus Verilog."""
-
     if simulator not in ("auto", "icarus", "verilator", "xsim"):
         raise ValueError(f"unknown simulator {simulator}")
     if simulator == "xsim":
@@ -140,12 +127,6 @@ def _result(directory: Path, process: subprocess.CompletedProcess) -> dict:
 
 
 def run_xsim(directory: Path) -> dict:
-    """Vivado behavioural simulation (xvlog/xelab/xsim) run inside the compiled directory.
-
-    FLAT_MEM makes the RTL open bare file names, so no string generic is needed;
-    only the numeric memory sizes are passed with -generic_top.
-    """
-
     for tool in ("xvlog", "xelab", "xsim"):
         if shutil.which(tool) is None:
             raise SystemExit(f"{tool} not found: source Vivado's settings64.sh first")
@@ -193,4 +174,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

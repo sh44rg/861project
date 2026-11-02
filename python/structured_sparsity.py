@@ -1,9 +1,4 @@
 #!/usr/bin/env python3
-"""Small Network Slimming fine-tune for AlexNet conv2 channel pruning.
-
-The output is an experimental checkpoint and JSON report under build/efficiency;
-the checked-in baseline model files are never overwritten.
-"""
 
 from __future__ import annotations
 
@@ -171,4 +166,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

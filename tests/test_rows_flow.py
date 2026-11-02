@@ -1,8 +1,3 @@
-"""Row-parallel matvec (``ROWS`` output rows per cycle): weight layout, packer and RTL flow.
-
-The RTL tests use Icarus Verilog and the demo transformer that ``make transformer`` builds.
-"""
-
 import json
 import re
 import shutil
@@ -153,4 +148,3 @@ class RowsRtlTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

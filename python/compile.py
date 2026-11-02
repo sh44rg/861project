@@ -1,14 +1,4 @@
 #!/usr/bin/env python3
-"""Compile a quantised network and one input into cnn_accel memory files.
-
-    python3 python/compile.py --model alexnet --index 1234
-    python3 python/compile.py --random-layer 7 --output build/rand7
-
-The output directory holds everything tb_cnn_accel needs: the layer-descriptor
-ROM, tap table, weight rows, coefficients, the INT8 image, and the expected
-INT8 output of every hardware layer. sim.args carries the matching iverilog
-parameter overrides; xsim.args carries the same for xelab.
-"""
 
 from __future__ import annotations
 
@@ -84,8 +74,6 @@ def _validate(spec: dict, layers: list[dict], lanes: int, par: int, pool_lanes: 
 
 
 def _reduction(layer: dict, info: dict):
-    """(ic, ky, kx, offset) of every reduction term, in PyTorch weight order."""
-
     if layer["type"] == "conv":
         channels, height, width = info["in"]
         k = layer["k"]
@@ -101,8 +89,6 @@ def _reduction(layer: dict, info: dict):
 def build(spec: dict, layers: list[dict], lanes: int, par: int,
           fuse: bool = True, flatten: bool = True, pool_lanes: int = 9,
           fm_replicas: int = 0) -> dict:
-    """Lay out every hardware layer. Returns descriptor words and ROM contents."""
-
     geometry = _validate(spec, layers, lanes, par, pool_lanes)
     if fm_replicas:
         _check(fm_replicas == lanes and par == 1 and not fuse and pool_lanes == 1,
@@ -144,7 +130,6 @@ def build(spec: dict, layers: list[dict], lanes: int, par: int,
             out = np.full(n_ocg * par, fill, dtype=np.int64)
             out[:out_c] = values
             return out.reshape(n_ocg, par)
-
         bias.append(padded(params["bias"], 0))
         mult.append(padded(params["multiplier"], 0))
         shift.append(padded(params["shift"], 1))
@@ -224,8 +209,6 @@ def build(spec: dict, layers: list[dict], lanes: int, par: int,
 
 
 def reference_outputs(spec: dict, layers: list[dict], x_int8: np.ndarray) -> list[dict]:
-    """INT8 output of every spec layer before and after its pool (PyTorch)."""
-
     import torch
     import torch.nn.functional as F
 
@@ -252,8 +235,6 @@ def reference_outputs(spec: dict, layers: list[dict], x_int8: np.ndarray) -> lis
 
 
 def _hex_rows(rows: np.ndarray, digits: int) -> str:
-    """One memory word per row; element 0 of each row is the least significant."""
-
     mask = (1 << (digits * 4)) - 1
     lines = []
     for row in rows:
@@ -352,8 +333,6 @@ def compile_image(name: str, index: int, output: Path, lanes: int = 32, par: int
 
 
 def random_layer(seed: int):
-    """A random conv(+pool) followed by FC: exercises kernel, stride, pad, and pool corners."""
-
     rng = np.random.default_rng(seed)
     channels = int(rng.integers(1, 9))
     size = int(rng.integers(5, 20))
@@ -429,4 +408,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

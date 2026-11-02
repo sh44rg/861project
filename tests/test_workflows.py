@@ -141,4 +141,3 @@ if {[catch {source $env(SOURCE_SCRIPT)} message]} {puts stderr $message; exit 1}
 
 if __name__ == "__main__":
     unittest.main()
-

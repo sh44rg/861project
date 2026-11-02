@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""Ablation study and MAC-array sweep, measured in behavioural simulation.
-
-    python3 python/sweep.py --model alexnet
-
-Ablation: each row adds one optimisation to the previous one, on the same RTL
-(only parameters and compiler options change). Sweep: the final design at
-several array sizes. Each configuration is simulated on the same test image
-and must stay bit-exact. Configurations whose run would exceed --max-sim
-cycles are not simulated; their cycles come from the exact cycle model, which
-is checked against every simulated configuration first.
-"""
 
 from __future__ import annotations
 
@@ -110,4 +99,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

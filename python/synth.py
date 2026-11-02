@@ -1,13 +1,4 @@
 #!/usr/bin/env python3
-"""Out-of-context synthesis of each engine with Yosys (UltraScale+ cell library).
-
-    python3 python/synth.py                 # default engine configurations
-    python3 python/synth.py --mac 32x32 64x16
-
-These are Yosys estimates for xcup (UltraScale+, the U250's family), used for
-per-module resource numbers and the extrapolation in docs/RESULTS.md. Use
-scripts/vivado_synth.tcl on the lab machine for the Vivado numbers in the report.
-"""
 
 from __future__ import annotations
 
@@ -23,8 +14,6 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _parse(log: str, top: str) -> dict:
-    """Cell counts from the flattened module's statistics block."""
-
     block = log[log.rfind(f"=== {top} ==="):]
     block = block[:block.find("=== design hierarchy")] if "=== design hierarchy" in block else block
     counts = {}
@@ -122,4 +111,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

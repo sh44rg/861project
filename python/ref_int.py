@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Integer-only Llama-style transformer reference model."""
 
 from __future__ import annotations
 
@@ -199,4 +198,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

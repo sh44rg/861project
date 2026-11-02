@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""Run CNN/Transformer reference comparisons and audit the Transformer ROM images.
-
-Run from the project root:
-    python python/compare_outputs.py
-    python python/compare_outputs.py --cnn-simulator xsim --transformer-simulator xsim
-
-The CNN demos compare all layer outputs and final logits to PyTorch INT8. The
-Transformer demo compares FP32 PyTorch, the integer reference and RTL. After
-that, this runner reads every packed Transformer memory word back and checks it
-against the exported INT8 tensors and arithmetic tables used by the reference.
-"""
 
 from __future__ import annotations
 
@@ -24,15 +13,13 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from fixed import arithmetic_contract  # noqa: E402
-from llama_float import Tokenizer  # noqa: E402
-from pack_transformer import _pack_matrix, _rope_table, _shapes  # noqa: E402
-from ref_int import IntegerTransformer  # noqa: E402
+from fixed import arithmetic_contract
+from llama_float import Tokenizer
+from pack_transformer import _pack_matrix, _rope_table, _shapes
+from ref_int import IntegerTransformer
 
 
 def read_hex(path: Path, bits: int, signed: bool = True) -> np.ndarray:
-    """Read a $readmemh-style one-word-per-line file, with explicit signedness."""
-
     if not path.is_file():
         raise SystemExit(f"required memory image is missing: {path}")
     mask = (1 << bits) - 1
@@ -82,8 +69,6 @@ def _integer_trace(model_json: Path, prompt_ids: list[int], forwards: int) -> tu
 
 def audit_transformer_images(model_json: Path, output: Path, prompt_ids: list[int],
                               forwards: int, rows: int) -> None:
-    """Read all packed ROM files back and compare every word with its INT8 source."""
-
     meta = json.loads(model_json.read_text())
     cfg = meta["config"]
     lanes = int(meta["memory"]["lanes"])
@@ -155,8 +140,6 @@ def audit_transformer_images(model_json: Path, output: Path, prompt_ids: list[in
     _same("silu.mem", contract["silu_lut"], read_hex(output / "silu.mem", 16))
     _same("exp.mem", contract["exp_lut"], read_hex(output / "exp.mem", 16, signed=False))
 
-    # The RTL testbench reads these expected-output ROMs too. Recompute them
-    # independently from the integer reference to catch stale/corrupt vectors.
     predicted, all_logits = _integer_trace(model_json, prompt_ids, forwards)
     _same("prompt.mem", prompt_ids, read_hex(output / "prompt.mem", 16))
     _same("outputs.mem", predicted, read_hex(output / "outputs.mem", 16))

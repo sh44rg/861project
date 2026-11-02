@@ -1,15 +1,3 @@
-"""INT8 quantisation and the bit-exact PyTorch integer model (the golden reference).
-
-Arithmetic contract, identical in this file and in rtl/mac_engine.sv:
-
-    acc  = sum(int8 activation * int8 weight) + int32 bias      (fits in int32)
-    y    = clamp(sign(acc*M) * ((|acc*M| + 2^(S-1)) >> S), -128, 127)
-    y    = max(y, 0) for ReLU layers, then the optional integer max-pool
-
-Weights use one symmetric scale per output channel; activations use one static
-scale per tensor chosen on training images.
-"""
-
 from __future__ import annotations
 
 import json
@@ -34,8 +22,6 @@ def _round_half_away(values: np.ndarray) -> np.ndarray:
 
 
 def calibrate(folded, spec, images: np.ndarray, percentile: float) -> list[float]:
-    """Static output scale of every layer from float activations on training images."""
-
     import torch
 
     peaks = [[] for _ in spec["layers"]]
@@ -79,8 +65,6 @@ def quantise(folded, spec, out_scales: list[float]) -> list[dict]:
 
 
 def check_accumulator_bound(layers: list[dict]):
-    """Prove that no accumulator can leave int32 for any INT8 input."""
-
     for index, layer in enumerate(layers):
         weight = layer["weight"].reshape(layer["weight"].shape[0], -1).astype(np.int64)
         worst = np.abs(weight).sum(axis=1) * 128 + np.abs(layer["bias"].astype(np.int64))
@@ -89,8 +73,6 @@ def check_accumulator_bound(layers: list[dict]):
 
 
 def requant(acc, multiplier, shift, relu: bool):
-    """Integer requantisation on int64 torch tensors, channel axis 1."""
-
     import torch
 
     view = (1, -1) + (1,) * (acc.dim() - 2)
@@ -103,13 +85,6 @@ def requant(acc, multiplier, shift, relu: bool):
 
 
 def int_forward(layers: list[dict], spec: dict, x_int8: np.ndarray, collect: bool = False):
-    """Bit-exact INT8 inference in PyTorch.
-
-    Integer tensors are carried in float64 for conv/linear: every partial sum is
-    an integer below 2^31, so float64 arithmetic is exact. Returns the logits, and
-    with ``collect`` the INT8 output of every layer (after its pool).
-    """
-
     import torch
     import torch.nn.functional as F
 
@@ -161,4 +136,3 @@ def load(name: str) -> tuple[dict, list[dict]]:
     for index in range(len(spec["layers"])):
         layers.append({key: blob[f"l{index}_{key}"] for key in ("weight", "bias", "multiplier", "shift")})
     return spec, layers
-

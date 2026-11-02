@@ -1,9 +1,3 @@
-"""Dataset loading, download, and the software pre-processing for every model.
-
-Pre-processing (normalisation and INT8 input quantisation) runs in software,
-as the project rules allow. The hardware receives the INT8 tensor directly.
-"""
-
 from __future__ import annotations
 
 import pickle
@@ -73,8 +67,6 @@ def _cifar_batch(path: Path):
 
 
 def load_cifar10(directory: Path = DATA / "cifar10"):
-    """Return uint8 NCHW train/test images and int64 labels."""
-
     root = directory / "cifar-10-batches-py"
     parts = [_cifar_batch(root / f"data_batch_{index}") for index in range(1, 6)]
     train_x = np.concatenate([part[0] for part in parts])
@@ -84,8 +76,6 @@ def load_cifar10(directory: Path = DATA / "cifar10"):
 
 
 def load(dataset: str):
-    """uint8 NCHW images and labels: (train_x, train_y, test_x, test_y)."""
-
     if dataset == "mnist":
         train_x, train_y, test_x, test_y = load_mnist(DATA / "mnist")
         return (
@@ -104,8 +94,6 @@ def class_names(dataset: str) -> tuple[str, ...]:
 
 
 def normalise(dataset: str, images: np.ndarray) -> np.ndarray:
-    """uint8 NCHW to the float input the network was trained on."""
-
     values = np.asarray(images, dtype=np.float32) / 255.0
     if dataset == "cifar10":
         values = (values - CIFAR_MEAN.reshape(1, 3, 1, 1)) / CIFAR_STD.reshape(1, 3, 1, 1)
@@ -113,8 +101,6 @@ def normalise(dataset: str, images: np.ndarray) -> np.ndarray:
 
 
 def input_scale(dataset: str) -> float:
-    """Static INT8 scale of the network input; covers the full normalised range."""
-
     if dataset == "cifar10":
         peak = float(np.max(np.abs((np.array([0.0, 1.0])[:, None] - CIFAR_MEAN) / CIFAR_STD)))
         return peak / 127.0
@@ -122,9 +108,6 @@ def input_scale(dataset: str) -> float:
 
 
 def quantise_input(dataset: str, images: np.ndarray) -> np.ndarray:
-    """uint8 NCHW to the INT8 tensor written into the accelerator."""
-
     scaled = normalise(dataset, images).astype(np.float64) / input_scale(dataset)
     rounded = np.floor(np.abs(scaled) + 0.5) * np.sign(scaled)
     return np.clip(rounded, -128, 127).astype(np.int8)
-

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Compare one real-checkpoint token in FP32 and the project's INT8 reference."""
 
 from __future__ import annotations
 
@@ -18,8 +17,6 @@ from ref_int import IntegerTransformer
 
 
 def fp32_one_token(cfg: dict, weights: dict[str, np.ndarray], token: int) -> np.ndarray:
-    """Llama-style FP32 forward for position zero, where RoPE is identity."""
-
     dim = cfg["dim"]
     heads = cfg["n_heads"]
     kv_heads = cfg["n_kv_heads"]
@@ -112,4 +109,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

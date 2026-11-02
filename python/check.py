@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Compare simulated token IDs against integer-reference output."""
 
 from __future__ import annotations
 
@@ -42,4 +41,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

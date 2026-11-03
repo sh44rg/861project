@@ -71,7 +71,7 @@ def main():
     head_dim = int(cfg["dim"]) // int(cfg["n_heads"])
     lanes = int(integer.meta["memory"]["lanes"])
     kv_cache_bytes = (
-        int(cfg["n_layers"]) * int(cfg["n_heads"]) * int(cfg["seq_len"])
+        int(cfg["n_layers"]) * int(cfg["n_kv_heads"]) * int(cfg["seq_len"])
         * head_dim * 2 * args.cache_bits // 8
     )
     stored_int8_values = sum(int(np.asarray(value).size) for key, value in weights.items()

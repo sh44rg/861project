@@ -153,14 +153,20 @@ def run_xsim(params: dict, output: Path, on_chip: bool = False) -> str:
             "clk", "rst_n", "start", "busy", "done", "cycle_count", "position",
             "logit_valid", "logit_index", "logit_data", "next_token", "dut.state",
             "dut.layer_index", "dut.phase", "dut.op_code", "dut.mv_busy", "dut.rms_busy",
+            "dut.rms_start", "dut.rms_out_valid", "dut.rms_out_index", "dut.rms_out_vec",
+            "dut.rms_x_we", "dut.mv_x_we", "dut.mv_x_rd_idx", "dut.mv_x_rd_data",
+            "dut.mv_out_valid", "dut.mv_out_index", "dut.mv_out_vec", "dut.rot_vec",
+            "dut.arg_feed", "dut.arg_result_valid", "dut.arg_result_index",
             "dut.x_buf",
         )
     elif top == "tb_transformer_generate":
         observed = (
-            "clk", "rst_n", "start", "busy", "done", "error", "gen_valid", "gen_index",
-            "gen_token", "gen_count", "total_cycles", "logit_valid", "logit_index",
-            "logit_data", "dut.core_busy", "dut.core_done", "dut.core_start",
-            "dut.ctrl.state", "dut.ctrl.pass",
+            "clk", "rst_n", "start", "prompt_len", "max_new_tokens", "prompt_we",
+            "prompt_addr", "prompt_data", "skip_prompt_logits", "busy", "done", "error",
+            "gen_valid", "gen_index", "gen_token", "gen_count", "total_cycles",
+            "logit_valid", "logit_index", "logit_data", "dut.core_busy", "dut.core_done",
+            "dut.core_start", "dut.core_token_id", "dut.core_batch_n", "dut.core_skip_head",
+            "dut.ctrl.state", "dut.ctrl.pass", "dut.ctrl.prompt_mem",
         )
     else:
         observed = (
@@ -170,8 +176,12 @@ def run_xsim(params: dict, output: Path, on_chip: bool = False) -> str:
             "dut.fuse_we",
         )
     wave_script = output / "capture_wave.tcl"
+    top_signals = [signal for signal in observed if not signal.startswith("dut.")]
+    dut_signals = [signal[4:].replace(".", "/") for signal in observed if signal.startswith("dut.")]
     wave_script.write_text("\n".join(
-        [f"log_wave /{top}/{signal}" for signal in observed] + ["run all", "quit", ""]
+        [f"log_wave /*/{signal}" for signal in top_signals]
+        + [f"log_wave /dut/{signal}" for signal in dut_signals]
+        + ["run all", "quit", ""]
     ))
     waveform = f"{snapshot}.wdb"
     process = subprocess.run(["xsim", snapshot, "-wdb", waveform, "-tclbatch", wave_script.name],

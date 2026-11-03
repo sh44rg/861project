@@ -51,7 +51,7 @@ def main() -> None:
             parser.error(f"{lanes} lanes do not divide the total matvec work")
         cycles = fixed_cycles + macs // lanes
         for bits in cache_values:
-            cache_bytes = (int(cfg["n_layers"]) * int(cfg["n_heads"])
+            cache_bytes = (int(cfg["n_layers"]) * int(cfg["n_kv_heads"])
                            * int(cfg["seq_len"]) * head_dim * 2 * bits // 8)
             rows.append({
                 "lanes": lanes,
@@ -69,7 +69,7 @@ def main() -> None:
         "fixed_non_matvec_cycles": fixed_cycles,
         "cycle_method": "direct RTL cycle count where supplied; otherwise measured lane-independent overhead plus exact matrix MAC work divided by lane count",
         "rows": rows,
-        "limits": "cycle measurements exercise one token at position zero only; cache bytes are declared full-context bit capacity and assume per-query-head cache copies",
+        "limits": "cycle measurements exercise one token at position zero only; cache bytes are declared full-context K/V capacity shared per KV head, excluding other attention storage and memory-mapping overhead",
     }
     encoded = json.dumps(report, indent=2) + "\n"
     if args.output:

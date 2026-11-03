@@ -140,16 +140,28 @@ def run_xsim(directory: Path) -> dict:
         generics += ["-generic_top", f"{name}={value}"]
     subprocess.run(["xelab", "tb_cnn_accel", "-s", "tb_cnn_accel_sim", "-timescale", "1ns/1ps",
                     "-debug", "typical", *generics], cwd=cwd, check=True, stdout=subprocess.DEVNULL)
-    observed = (
-        "clk", "rst_n", "start", "busy", "done", "layer_done", "layer_index",
-        "cycle_count", "class_valid", "class_index", "dut/state", "dut/li",
-        "dut/mac/issuing", "dut/mac/g", "dut/mac/out_valid", "dut/mac/out_data",
-        "dut/fuse_we",
-    )
     wave_script = cwd / "capture_wave.tcl"
-    wave_script.write_text("\n".join(
-        [f"log_wave /tb_cnn_accel/{signal}" for signal in observed] + ["run all", "quit", ""]
-    ))
+    # xsim scopes the parameterized top as a name that includes its generic
+    # values, so /tb_cnn_accel/<signal> does not resolve reliably. Match the
+    # testbench signals under the elaborated top, then log the selected DUT
+    # datapath/controller signals from their stable relative scopes.
+    wave_script.write_text("\n".join([
+        "log_wave -r /*/clk",
+        "log_wave -r /*/rst_n",
+        "log_wave -r /*/start",
+        "log_wave -r /*/busy",
+        "log_wave -r /*/done",
+        "log_wave -r /*/layer_done",
+        "log_wave -r /*/layer_index",
+        "log_wave -r /*/cycle_count",
+        "log_wave -r /*/class_valid",
+        "log_wave -r /*/class_index",
+        "log_wave /dut/state /dut/li /dut/mac/issuing /dut/mac/g "
+        "/dut/mac/out_valid /dut/mac/out_data /dut/fuse_we",
+        "run all",
+        "quit",
+        "",
+    ]))
     waveform = "tb_cnn_accel_sim.wdb"
     result = subprocess.run(["xsim", "tb_cnn_accel_sim", "-wdb", waveform,
                              "-tclbatch", str(wave_script)],

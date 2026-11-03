@@ -1,7 +1,9 @@
 set project_dir [lindex $argv 0]
 set sim_top [lindex $argv 1]
+set mem_rel [lindex $argv 2]
 if {$project_dir eq ""} { set project_dir "build/vivado" }
 if {$sim_top eq ""} { set sim_top "tb_cnn_accel" }
+if {$mem_rel eq ""} { set mem_rel "build/run" }
 
 set root [file normalize [file join [file dirname [info script]] ".."]]
 create_project -force cnn_accel_u250 [file join $root $project_dir] -part xcu250-figd2104-2L-e
@@ -14,7 +16,7 @@ add_files -fileset sim_1 -norecurse [file join $root tb tb_cnn_accel.sv]
 add_files -fileset sim_1 -norecurse [file join $root tb tb_pool_engine.sv]
 add_files -fileset sim_1 -norecurse [file join $root tb tb_pool_k3.sv]
 
-set mem_dir [file join $root build run]
+set mem_dir [file normalize [file join $root $mem_rel]]
 set params_file [file join $mem_dir params.tcl]
 if {![file exists $params_file]} {
     error "Missing build/run/params.tcl; run python/compile.py first"
@@ -38,6 +40,6 @@ update_compile_order -fileset sources_1
 update_compile_order -fileset sim_1
 
 puts "Created [current_project] for part [get_property PART [current_project]]"
-puts "Simulation top: $sim_top (reads build/run/*.mem)"
+puts "Simulation top: $sim_top (reads $mem_dir/*.mem)"
 puts "Syntax check: Flow Navigator > RTL Analysis > Open Elaborated Design"
 

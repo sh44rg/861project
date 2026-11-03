@@ -3,7 +3,8 @@
 module tb_argmax_vec #(
     parameter integer WIDTH = 4,
     parameter integer MAX_GROUPS = 16,
-    parameter integer RUNS = 400
+    parameter integer RUNS = 400,
+    parameter integer SEED = 32'h2468ace1
 );
     reg clk = 0;
     reg rst_n = 0;
@@ -17,7 +18,7 @@ module tb_argmax_vec #(
     wire signed [7:0] result_value;
     integer errors = 0;
     integer results = 0;
-    integer rnd = 32'h2468ace1;
+    integer rnd = SEED;
     integer run, g, k, groups, gap, narrow, best_i;
     integer values [0:MAX_GROUPS*WIDTH-1];
     reg signed [7:0] best_v;

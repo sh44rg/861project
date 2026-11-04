@@ -54,7 +54,7 @@ Zoom into the first `dut.rms_start` pulse. Show `dut.rms_busy`,
 
 - Scalar: indices 0,1,...,63, with one byte per valid cycle.
 - Wide: indices 0,8,...,56, with eight bytes per valid cycle.
-- Packed vectors are hexadecimal; each byte represents one signed INT8 value.
+- Packed arithmetic vectors appear as groups of signed-decimal INT8 lanes. Expand the group to see each byte; lane 0 is bits `[7:0]`.
 
 Expected console messages:
 
@@ -197,11 +197,26 @@ each requests four generated tokens. Argmax cases use the same bench with a
 different `SEED` and 400 randomized trials each. Always compare matching case
 suffixes when comparing optimization variants.
 
-The simulation script recreates `<project_name>.wdb` and `<project_name>.wcfg` in each variant's
-folder, for example `transformer_rmsnorm_8wide_case0.wdb`. After running, use **File → Open Waveform Database** to open its
-`<project_name>.wdb`; the matching `<project_name>.wcfg` supplies the saved signal layout/radix.
-These files do not exist immediately after cleanup. Opening a saved waveform
-only displays a recording; open the unified project and select its simulation set to execute the test again.
+All 15 demo recordings are saved in:
+
+```text
+/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/test waveform outputs/
+```
+
+Each case has a matching `<simulation_set>.wdb` recording and
+`<simulation_set>.wcfg` layout, for example
+`transformer_rmsnorm_8wide_case0.wdb` and
+`transformer_rmsnorm_8wide_case0.wcfg`. Open the WDB using
+**File → Open Waveform Database**, then load the matching WCFG if it does not
+open automatically. A saved recording displays a completed run; select the
+simulation set in the project to execute it again.
+
+Arithmetic outputs are **signed decimal**. Packed output vectors are grouped
+into individual signed 8-bit lanes, rather than displayed as one large packed
+integer. Expand the group to see lane values; lane 0 is bits `[7:0]`. Counters,
+indices, token IDs, and class IDs remain unsigned. Masks retain hexadecimal.
+The capture uses exact scopes so child-module clocks and starts are not added
+as duplicate-looking signals.
 
 Before the demo, save 2–3 different-input waveforms per listed scenario.
 Prepare the printed scenario list with names/entry numbers, scenario, type,
@@ -319,7 +334,7 @@ demo because the full project also enables pooling fusion.
 In each project, select a simulation set with **Make Active**, then **Run
 Behavioral Simulation**. The first set is already active. Waveforms and Run All
 are automatic. Output logs are in `<project>/<project>.sim/<set>/behav/xsim/`;
-waveform files are directly in that project's folder. CNN reference memories
+waveform files go under `test waveform outputs/<project_name>/`. CNN reference memories
 remain in `build/demo_gui/<variant>_<case>/`.
 
 ## Recreate the four model projects

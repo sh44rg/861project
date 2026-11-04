@@ -12,6 +12,10 @@ project setup. The additional prompt cases and module resource comparisons
 are results from the earlier verified runs, not newly executed measurements
 for this document.
 
+Fresh demo recordings use `test waveform outputs/`. Arithmetic outputs are
+shown in signed decimal; packed vectors expand into individual signed INT8
+lanes. Indices and token/class IDs remain unsigned.
+
 Cycle reductions are `(baseline − optimized) / baseline`. Cycle-based speedup
 is `baseline / optimized`, assuming the same clock frequency. Neither is a
 measurement of software wall time or a guarantee of FPGA timing closure.

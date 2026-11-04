@@ -3,62 +3,51 @@
 Read [DEMO_TEST_EXPLANATIONS.md](DEMO_TEST_EXPLANATIONS.md) for why each test
 is useful and the limits of its claims. This file is the practical checklist.
 
-## After cleanup
+## Open the single project and choose a simulation set
 
-The 24 project configurations and their required memory inputs are retained.
-Old waveforms, waveform layouts, simulation caches, HDL output dumps, logs,
-synthesis checkpoints, and generated reports have been removed. You will
-create new ones by running the tests. The numbers below are expected results
-from the previously verified runs, not a claim that fresh outputs already exist.
-
-Keep `build/demo_gui/` and `build/gpt/stories260k/`: despite their location under
-`build`, they contain the prepared demo inputs and calibrated transformer export.
-`Final Submission/` is preserved separately and is not used by these projects.
-
-## Open a project from the desktop icon
-
-1. Double-click the **Vivado 2026.1** desktop icon.
-2. Click **Open Project**, or **File → Open Project**.
-3. Browse to the project listed below. Every project is named `demo.xpr`;
-   the parent folder identifies the variant and input case.
-4. Under **Sources → Simulation Sources**, confirm the listed testbench is
-   the simulation top. Parameters and memory files are already configured.
-5. Click **Flow Navigator → Simulation → Run Simulation → Run Behavioral
-   Simulation**. The first run after cleanup recompiles the design.
-6. The configured script automatically adds the selected signals, sets their
-   radix, records the waveforms, and runs to completion.
-7. Read the **Tcl Console** for PASS. No commands need to be typed there.
-8. Click **Zoom Fit** in the waveform window, then zoom into the relevant event.
-9. To compare another variant, close the simulation, save the waveform
-   configuration if prompted, then close the project and open the next one.
-
-The project-folder base is:
+1. Launch **Vivado 2026.1** from its desktop icon.
+2. Choose **File → Open Project** and open:
 
 ```text
-/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/demo_gui/
+/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/vivado_demos/optimization_demos.xpr
 ```
 
-Append one of these paths in the Open Project file picker:
+3. In **Sources → Simulation Sources**, right-click the desired simulation
+   set below and select **Make Active**. The default is
+   `transformer_rmsnorm_8wide_case0`.
+4. Click **Run Simulation → Run Behavioral Simulation**. The selected set
+   supplies its testbench, parameters, input memories, and waveform script.
+5. Signals are added automatically and the simulation runs to completion.
+   Read the Tcl Console for **PASS**, then use **Zoom Fit** and zoom into events.
+6. To switch demonstrations, **close the simulation**, make another set active,
+   and launch Behavioral Simulation again. Keep the same project open.
 
-| Test | Baseline project | Optimized / request project | Testbench |
-|---|---|---|---|
-| 1. RMSNorm | `rms_scalar_0/project/demo.xpr` | `rms_wide_0/project/demo.xpr` | `tb_transformer_top` |
-| 2. Pool fusion | `pool_unfused_0/project/demo.xpr` | `pool_fused_0/project/demo.xpr` | `tb_cnn_accel` |
-| 3. Prompt/generation | — | `prompt_0/project/demo.xpr` | `tb_transformer_generate` |
-| 4. Flattened reduction | `flatten_off_0/project/demo.xpr` | `flatten_on_0/project/demo.xpr` | `tb_cnn_accel` |
-| 5. Integrated argmax | — | `rms_wide_0/project/demo.xpr` | `tb_transformer_top` |
-| 5. Additional argmax unit test | — | `argmax_0/project/demo.xpr` | `tb_argmax_vec` |
+| Optimized demo | Simulation set |
+|---|---|
+| RMSNorm and integrated argmax | `transformer_rmsnorm_8wide_case0` |
+| LeNet pooling | `lenet_pooling_fused_case0` |
+| Prompt generation | `transformer_prompt_generation_case0` |
+| AlexNet flattened reduction | `alexnet_reduction_flattened_case0` |
+| Standalone vector argmax | `streaming_vector_argmax_case0` |
 
-For example, the complete first project path is:
+Replace `case0` with `case1` or `case2` for another input. The unified project
+contains only **15 optimized simulation sets**. No baseline sets are included.
+No manual parameter changes are needed.
 
-```text
-/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/demo_gui/rms_scalar_0/project/demo.xpr
-```
+The shorter names used below identify input folders under `build/demo_gui/`:
+`rms_wide_0`, `pool_fused_0`, `prompt_0`, `flatten_on_0`, and `argmax_0`
+correspond to the optimized sets above. Selecting a simulation set selects
+its input folder automatically. The old single-case and module projects have been removed. Use this combined
+project or one of the four complete-model projects listed below.
+
+Keep `build/demo_gui/`, `build/gpt/stories260k/`, and `build/vivado_demos/`.
+They contain the prepared inputs, transformer export, and unified project.
+`Final Submission/` is preserved separately. Expected measurements below
+are reference results; launch simulation to produce your own fresh outputs.
 
 ## Test 1: eight-output RMSNorm
 
-Run `rms_scalar_0`, then `rms_wide_0`. Only `RMS_OPC=1` versus `8` changes;
-keep the same input suffix on both projects.
+Run `transformer_rmsnorm_8wide_case0` (`RMS_OPC=8`). Scalar results below are historical comparisons; no baseline run is required.
 
 Zoom into the first `dut.rms_start` pulse. Show `dut.rms_busy`,
 `dut.rms_out_valid`, `dut.rms_out_index`, and `dut.rms_out_vec`.
@@ -80,8 +69,7 @@ connect the optimization to the final model outputs. The bench checks all logits
 
 ## Test 2: CNN fused pooling
 
-Run `pool_unfused_0`, then `pool_fused_0`. Both use LeNet and MNIST image 0
-with the same 32×32 array and flattened reductions.
+Run `lenet_pooling_fused_case0`: LeNet/MNIST image 0, a 32×32 array, flattened reductions, and fused pooling. Unfused measurements below are historical references.
 
 In the unfused run show `dut.pool_start`, `dut.pool_busy`, `dut.pool_we`,
 and `layer_done`: pooling runs as separate operations. In the fused run show
@@ -144,12 +132,11 @@ successes and rejections were all correct.
 
 ## Test 4: flattened channel × kernel reduction
 
-Run `flatten_off_0`, then `flatten_on_0`. Both use AlexNet/CIFAR-10, `L=32`,
-`P=32`, and fusion disabled. Only reduction packing changes.
+Run `alexnet_reduction_flattened_case0`. This targeted demo uses AlexNet/CIFAR-10, `L=32`, `P=32`, and fusion disabled to show flattened reduction. The separate `alexnet_full` project enables both flattening and fusion. Unflattened measurements below are historical references.
 
 Show `dut.mac.cfg_groups`, `dut.mac.g`, `dut.mac.issuing`, `dut.mac.c_mask`,
 `layer_index`, and `cycle_count`. In the third convolution (descriptor index
-4 in these unfused projects), group count falls from 128 to 36. Choose an
+4 in these fusion-disabled configurations), group count falls from 128 to 36. Choose an
 interior pixel when explaining lane masks, because padding also masks lanes.
 
 Expected results:
@@ -164,7 +151,7 @@ behavioral simulation; synthesizing the same MAC module alone does not show it.
 
 ## Test 5: streaming vector argmax
 
-The primary demonstration uses the `rms_wide_0` transformer project/waveform.
+The primary demonstration uses the `transformer_rmsnorm_8wide_case0` simulation set/waveform.
 Show `dut.mv_out_valid`, `dut.mv_out_vec`, `dut.arg_feed`,
 `dut.arg_result_valid`, `dut.arg_result_index`, and `next_token`.
 Argmax consumes four classifier logits together as they arrive. The
@@ -193,8 +180,8 @@ rather than replaces the integrated transformer demonstration.
 
 ## Prepare three input cases and save fresh waveforms
 
-Replace `_0` in any variant folder with `_1` or `_2` and run it again.
-Always compare the same suffix on baseline and optimized projects.
+Select the corresponding `case1` or `case2` simulation set and run it again.
+Always compare the same case suffix on baseline and optimized simulation sets.
 
 | Suffix | CNN image | Transformer prompt | Argmax seed |
 |---|---|---|---|
@@ -202,11 +189,19 @@ Always compare the same suffix on baseline and optimized projects.
 | `_1` | Test image 1 | A little dog | `0x13579bdf` |
 | `_2` | Test image 2 | The sun was shining | `0x10203040` |
 
-The simulation script recreates `demo.wdb` and `demo.wcfg` in each variant's
-folder. After running, use **File → Open Waveform Database** to open its
-`demo.wdb`; the matching `demo.wcfg` supplies the saved signal layout/radix.
+The suffix selects the input case, not a different testbench source. Within a
+variant, the RTL and trained weights are unchanged. CNN cases use different
+images and expected outputs. Transformer cases use 5, 6, and 9 prompt tokens
+(including the start token), with `N_FORWARD=8`, `9`, and `12` respectively;
+each requests four generated tokens. Argmax cases use the same bench with a
+different `SEED` and 400 randomized trials each. Always compare matching case
+suffixes when comparing optimization variants.
+
+The simulation script recreates `<project_name>.wdb` and `<project_name>.wcfg` in each variant's
+folder, for example `transformer_rmsnorm_8wide_case0.wdb`. After running, use **File → Open Waveform Database** to open its
+`<project_name>.wdb`; the matching `<project_name>.wcfg` supplies the saved signal layout/radix.
 These files do not exist immediately after cleanup. Opening a saved waveform
-only displays a recording; open the `.xpr` to execute the test again.
+only displays a recording; open the unified project and select its simulation set to execute the test again.
 
 Before the demo, save 2–3 different-input waveforms per listed scenario.
 Prepare the printed scenario list with names/entry numbers, scenario, type,
@@ -225,9 +220,8 @@ Old synthesis outputs were deleted. Generate new module reports as follows:
 /home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/scripts/vivado_selected_modules.tcl
 ```
 
-4. Wait for all four module variants to finish. The script recreates
-   `build/demo_modules/`, containing `rms_scalar`, `rms_wide`, `argmax_scalar`,
-   and `argmax_vector` folders.
+4. Wait for both optimized module variants to finish. The script recreates
+   `build/demo_modules/`, containing `rms_wide` and `argmax_vector` folders.
 5. Choose **File → Checkpoint → Open** and select the desired folder's
    `synthesized.dcp`. For example, after synthesis:
 
@@ -237,7 +231,7 @@ Old synthesis outputs were deleted. Generate new module reports as follows:
 
 6. Use **Reports → Report Utilization** and **Reports → Timing → Report
    Timing Summary**. Inspect the synthesized hierarchy/Schematic if useful.
-7. Compare against the scalar checkpoint. Alternatively, open the regenerated
+7. Inspect the optimized resources. Alternatively, open the regenerated
    `utilization.rpt` and `timing.rpt` with a graphical text editor.
 
 The script synthesizes RTL modules, not testbenches. Historical resource and
@@ -250,13 +244,15 @@ actual values, use the desktop file manager and a graphical text editor.
 
 For CNNs, open `reference.json` in the variant folder and locate `logits` and
 `penultimate`. After simulation, compare these with the newly written files
-under that variant's:
+under the unified project's simulation-set directory:
 
 ```text
-project/demo.sim/sim_1/behav/xsim/hw_logits.txt
-project/demo.sim/sim_1/behav/xsim/hw_penultimate.txt
-project/demo.sim/sim_1/behav/xsim/simulate.log
+build/vivado_demos/optimization_demos.sim/<simulation_set>/behav/xsim/hw_logits.txt
+build/vivado_demos/optimization_demos.sim/<simulation_set>/behav/xsim/hw_penultimate.txt
+build/vivado_demos/optimization_demos.sim/<simulation_set>/behav/xsim/simulate.log
 ```
+
+For example, `<simulation_set>` is `lenet_pooling_fused_case0`.
 
 For RMSNorm transformer runs, new `hw_layers.txt` and `hw_tokens.txt` are
 written directly in the variant folder. Compare scalar/wide outputs;
@@ -267,26 +263,77 @@ For the prompt controller, compare `gen_token` with the expected sequence
 above, and show the integrated bench's PASS. For the standalone argmax bench,
 show the actual and expected index/value signals together.
 
-No stored HDL output dumps or comparison logs remain after cleanup. These
-steps show freshly simulated HDL against prepared Python reference values;
+These steps show freshly simulated HDL against prepared Python reference values;
 Vivado does not launch a new PyTorch execution. CNN references use PyTorch
 integer arithmetic, while transformer exact references use NumPy integer
 arithmetic. FP32 PyTorch outputs need not match INT8 bit for bit.
 
-## If a project configuration needs recreating
+## If the unified project needs recreating
 
-The existing `.xpr` files are retained, so this is normally unnecessary.
-In a fresh Vivado GUI, use **Tools → Run Tcl Script** and select the variant's
-`create_project.tcl`, for example:
+Close the project. In Vivado choose **Tools → Run Tcl Script** and select:
 
 ```text
-/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/demo_gui/rms_scalar_0/create_project.tcl
+/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/scripts/create_vivado_demo_suite.tcl
 ```
 
-This recreates its project using the retained source and memory files. Then
-click Run Behavioral Simulation. No terminal or typed Tcl command is needed.
+The script rebuilds the project and all 15 optimized simulation sets from the retained
+`build/demo_gui/*/config.tcl` files and memories. No terminal is needed.
 
 If the waveform looks like a solid block, zoom into a start/valid event.
-If a run is paused without PASS, inspect the console for errors and use the
-simulation toolbar's Run All control. Check the variant folder and input
-suffix first if the count differs from the expected result.
+If a run is paused without PASS, inspect the console for errors and use
+**Run All**. Check the active simulation set and input case if counts differ.
+
+## Separate complete-model projects
+
+Open these projects from **File → Open Project**. All paths are under:
+
+```text
+/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/vivado_projects/
+```
+
+| Model | Project | Simulation sets |
+|---|---|---|
+| Transformer | `transformer_full/transformer_full.xpr` | `transformer_prompt_generation_case0/1/2`, `transformer_rmsnorm_8wide_case0/1/2` |
+| MLP | `mlp_full/mlp_full.xpr` | `mlp_optimized_case0/1/2` |
+| LeNet | `lenet_full/lenet_full.xpr` | `lenet_pooling_fused_case0/1/2` |
+| AlexNet | `alexnet_full/alexnet_full.xpr` | `alexnet_optimized_case0/1/2` |
+
+The transformer runs the complete exported TinyStories260K network, with
+attention, KV cache, residual layers, classifier, and automatic generation.
+MLP and LeNet use MNIST; AlexNet uses CIFAR-10. The three CNN-accelerator
+workloads share RTL but have different weights, descriptors, and inputs.
+MLP is a fully connected network, not a convolutional model.
+The full CNN projects enable flattened reductions and fusion where applicable.
+
+Expected case-0 CNN console results (all layer values must match):
+
+| Full-model project | Class | Expected cycles |
+|---|---:|---:|
+| `mlp_full` | 7 | 137 |
+| `lenet_full` | 7 | 1396 |
+| `alexnet_full` | 3 | 88206 |
+
+The AlexNet full-model cycle count differs from the 110423-cycle flattened-only
+demo because the full project also enables pooling fusion.
+
+In each project, select a simulation set with **Make Active**, then **Run
+Behavioral Simulation**. The first set is already active. Waveforms and Run All
+are automatic. Output logs are in `<project>/<project>.sim/<set>/behav/xsim/`;
+waveform files are directly in that project's folder. CNN reference memories
+remain in `build/demo_gui/<variant>_<case>/`.
+
+## Recreate the four model projects
+
+Close the open project, then choose **Tools → Run Tcl Script** and select:
+
+```text
+/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/scripts/create_vivado_project_catalog.tcl
+```
+
+The retained `build/vivado_projects/create_projects.tcl` and model memory
+inputs are required. The generator `python/vivado_project_catalog.py` rebuilds
+those configurations and inputs if needed. The combined project's separate
+recreation script is listed above.
+
+Only five `.xpr` projects are retained: the four complete models and the
+combined demo project. No separate module or per-input projects are needed.

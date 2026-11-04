@@ -1,13 +1,11 @@
-# Module-only resource comparisons for the selected demos. No testbench is synthesized.
+# Optimized module-only synthesis for the selected demos. No testbench is synthesized.
 # vivado -mode batch -source scripts/vivado_selected_modules.tcl
 set root [file normalize [file join [file dirname [info script]] ..]]
 set out [file join $root build demo_modules]
 file mkdir $out
 set part xcu250-figd2104-2L-e
 set runs {
-    {rms_scalar rmsnorm_unit {DIM=64 EXTERNAL_X=1 OPC=1}}
     {rms_wide rmsnorm_unit {DIM=64 EXTERNAL_X=1 OPC=8}}
-    {argmax_scalar argmax_unit {INDEX_WIDTH=16 WIDTH=1}}
     {argmax_vector argmax_unit {INDEX_WIDTH=16 WIDTH=4}}
 }
 set summary [open [file join $out summary.csv] w]

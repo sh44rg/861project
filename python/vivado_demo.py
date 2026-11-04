@@ -18,8 +18,27 @@ from pack_transformer import pack
 from ref_int import IntegerTransformer
 
 ROOT = Path(__file__).resolve().parents[1]
+WAVE_OUTPUT = ROOT / "test waveform outputs"
 DEMOS = ("rms_scalar", "rms_wide", "pool_unfused", "pool_fused", "prompt",
-         "flatten_off", "flatten_on", "argmax")
+         "flatten_off", "flatten_on", "argmax", "mlp_full", "alexnet_full")
+PROJECT_NAMES = {
+    "mlp_full": "mlp_optimized",
+    "alexnet_full": "alexnet_optimized",
+    "rms_scalar": "transformer_rmsnorm_scalar",
+    "rms_wide": "transformer_rmsnorm_8wide",
+    "pool_unfused": "lenet_pooling_unfused",
+    "pool_fused": "lenet_pooling_fused",
+    "prompt": "transformer_prompt_generation",
+    "flatten_off": "alexnet_reduction_unflattened",
+    "flatten_on": "alexnet_reduction_flattened",
+    "argmax": "streaming_vector_argmax",
+}
+
+
+def project_name(name: str, case: int) -> str:
+    return f"{PROJECT_NAMES[name]}_case{case}"
+
+
 PROMPTS = (
     ("Once upon a time", [1, 403, 407, 261, 378], 8),
     ("A little dog", [1, 410, 447, 376, 400, 428], 9),
@@ -39,43 +58,55 @@ def tcl_list(values) -> str:
     return "[list " + " ".join(tcl_word(value) for value in values) + "]"
 
 
-def observed(top: str) -> list[tuple[str, str]]:
+def observed(top: str, demo_name: str = "") -> list[tuple[str, str]]:
+    # Exact names relative to the testbench scope: /*/clk also matches child clocks.
     groups = [("unsigned", "clk rst_n start")]
     if top == "tb_cnn_accel":
-        groups += [
-            ("unsigned", "busy done layer_done layer_index cycle_count class_valid class_index"),
-            ("unsigned", "dut.state dut.li dut.fuse dut.pool_start dut.pool_busy dut.pool_we "
-             "dut.mac.issuing dut.mac.g dut.mac.cfg_groups dut.mac.out_valid"),
-            ("hex", "dut.mac.c_mask dut.mac.out_data dut.fuse_we dut.fuse_addr dut.fuse_wdata"),
-        ]
+        groups += [("unsigned", "busy done cycle_count layer_index layer_done class_valid class_index")]
+        if demo_name.startswith("flatten_"):
+            groups += [("unsigned", "dut.mac.cfg_groups dut.mac.g dut.mac.issuing dut.mac.out_valid"),
+                       ("hex", "dut.mac.c_mask dut.mac.out_data")]
+        elif demo_name == "mlp_full":
+            groups += [("unsigned", "dut.mac.out_valid"), ("hex", "dut.mac.out_data")]
+        else:
+            groups += [("unsigned", "dut.fuse dut.pool_start dut.pool_busy dut.pool_we dut.mac.out_valid"),
+                       ("hex", "dut.fuse_we dut.fuse_addr dut.fuse_wdata dut.mac.out_data")]
+            if demo_name == "alexnet_full":
+                groups += [("unsigned", "dut.mac.cfg_groups dut.mac.g dut.mac.issuing"),
+                           ("hex", "dut.mac.c_mask")]
     elif top == "tb_transformer_top":
-        groups += [
-            ("unsigned", "busy done cycle_count position logit_valid logit_index next_token "
-             "dut.state dut.layer_index dut.op_code dut.rms_start dut.rms_busy "
-             "dut.rms_out_valid dut.rms_out_index dut.mv_out_valid dut.mv_out_index "
-             "dut.arg_feed dut.arg_result_valid dut.arg_result_index"),
-            ("dec", "logit_data"),
-            ("hex", "dut.rms_out_vec logit_vec dut.mv_out_vec dut.rot_vec"),
-        ]
+        groups += [("unsigned", "done cycle_count logit_valid logit_index next_token "
+                    "dut.rms_start dut.rms_busy dut.rms_out_valid dut.rms_out_index "
+                    "dut.mv_out_valid dut.arg_feed dut.arg_result_valid dut.arg_result_index"),
+                   ("hex", "logit_vec dut.rms_out_vec dut.mv_out_vec"), ("dec", "logit_data")]
     elif top == "tb_transformer_generate":
-        groups += [
-            ("unsigned", "prompt_we prompt_addr prompt_data prompt_len max_new_tokens "
-             "skip_prompt_logits eos_enable eos_token busy done error gen_valid gen_index "
-             "gen_token gen_count total_cycles out_rd_addr out_rd_data logit_valid logit_index "
-             "dut.core_start dut.core_done dut.core_token_id dut.core_skip_head dut.ctrl.state"),
-            ("dec", "logit_data"), ("hex", "logit_vec"),
-        ]
+        groups += [("unsigned", "busy done error total_cycles prompt_we prompt_addr prompt_data "
+                    "prompt_len max_new_tokens skip_prompt_logits logit_valid gen_valid gen_index "
+                    "gen_token gen_count out_rd_addr out_rd_data dut.core_start dut.core_done "
+                    "dut.core_token_id dut.core_skip_head"), ("dec", "logit_data")]
     else:
-        groups += [
-            ("unsigned", "run in_valid in_index in_last result_valid result_index best_i results"),
-            ("dec", "result_value best_v"), ("hex", "in_data"),
-        ]
-    signals = []
-    for radix, names in groups:
-        for name in names.split():
-            path = "/" + name.replace(".", "/") if name.startswith("dut.") else "/*/" + name
-            signals.append((path, radix))
-    return signals
+        groups += [("unsigned", "run in_valid in_index in_last result_valid result_index best_i"),
+                   ("dec", "result_value best_v"), ("hex", "in_data")]
+    return [(name.replace(".", "/"), radix) for radix, names in groups for name in names.split()]
+
+
+def waveform_script(top: str, name: str, case: int, output: Path) -> str:
+    project_id = project_name(name, case)
+    packed_lanes = {"logit_vec": 4, "dut/rms_out_vec": 8, "dut/mv_out_vec": 4,
+                    "dut/mac/out_data": 32, "dut/fuse_wdata": 128, "in_data": 4}
+    lines = ["# Exact testbench scope; packed arithmetic outputs use signed INT8 lanes.",
+             f"source {tcl_word(ROOT / 'scripts/vivado_wave_helpers.tcl')}",
+             f"file mkdir {tcl_word(WAVE_OUTPUT)}", f"create_wave_config {project_id}"]
+    for path, radix in observed(top, name):
+        lines += [f"set objects [get_objects -quiet {tcl_word(path)}]",
+                  f'if {{[llength $objects] != 1}} {{error "Expected one demo signal: {path}"}}',
+                  "log_wave $objects"]
+        if path in packed_lanes:
+            lines += [f"add_int8_wave [lindex $objects 0] {tcl_word(path)} {packed_lanes[path]}"]
+        else:
+            lines += [f"add_wave -radix {radix} $objects"]
+    lines += ["run all", f"save_wave_config {tcl_word(WAVE_OUTPUT / f'{project_id}.wcfg')}"]
+    return "\n".join(lines) + "\n"
 
 
 def prepare(name: str, case: int) -> Path:
@@ -83,10 +114,10 @@ def prepare(name: str, case: int) -> Path:
     output.mkdir(parents=True, exist_ok=True)
     defines = []
     expected_cycles = None
-    if name.startswith(("pool_", "flatten_")):
-        model = "lenet5" if name.startswith("pool_") else "alexnet"
+    if name.startswith(("pool_", "flatten_")) or name in ("mlp_full", "alexnet_full"):
+        model = "mlp" if name == "mlp_full" else "lenet5" if name.startswith("pool_") else "alexnet"
         summary = accel_compile.compile_image(model, case, output, lanes=32, par=32,
-                    pool_lanes=9, fuse=name == "pool_fused", flatten=name != "flatten_off")
+                    pool_lanes=9, fuse=name in ("pool_fused", "mlp_full", "alexnet_full"), flatten=name != "flatten_off")
         top, design_top = "tb_cnn_accel", "cnn_accel"
         rtl, bench = sim.RTL, sim.BENCH
         params = summary["params"]
@@ -128,35 +159,37 @@ def prepare(name: str, case: int) -> Path:
         })
         if onchip:
             design_params["PROMPT_DEPTH"] = 16
-    config = {"demo": name, "case": case, "top": top, "design_top": design_top,
-              "params": params, "expected_cycles": expected_cycles, "marker": marker}
+    project_id = project_name(name, case)
+    config = {"project_name": project_id, "demo": name, "case": case, "top": top, "design_top": design_top,
+              "params": params, "design_params": design_params, "rtl": rtl, "bench": bench, "defines": defines, "expected_cycles": expected_cycles, "marker": marker}
     (output / "demo_config.json").write_text(json.dumps(config, indent=2) + "\n")
-    waves = ["# Loaded automatically by Vivado before the first clock edge.",
-             "create_wave_config demo"]
-    for path, radix in observed(top):
-        waves += [f"set objects [get_objects -quiet {tcl_word(path)}]",
-                  f'if {{![llength $objects]}} {{error "Missing demo signal: {path}"}}',
-                  "log_wave $objects", f"add_wave -radix {radix} $objects"]
-    waves += ["run all", f"save_wave_config {tcl_word(output / 'demo.wcfg')}"]
-    (output / "waves.tcl").write_text("\n".join(waves) + "\n")
+    (output / "waves.tcl").write_text(waveform_script(top, name, case, output))
     settings = {
-        "demo_root": tcl_word(ROOT), "demo_out": tcl_word(output),
+        "demo_name": tcl_word(project_id), "demo_root": tcl_word(ROOT), "demo_out": tcl_word(output),
         "demo_top": tcl_word(top), "demo_design_top": tcl_word(design_top),
         "demo_rtl": tcl_list(ROOT / p for p in rtl), "demo_bench": tcl_word(ROOT / bench),
         "demo_generics": tcl_list(f"{k}={v}" for k, v in params.items()),
         "demo_design_generics": tcl_list(f"{k}={v}" for k, v in design_params.items()),
         "demo_defines": tcl_list(defines), "demo_marker": tcl_word(marker),
     }
+    configuration = output / "config.tcl"
+    configuration.write_text("\n".join(f"set {k} {v}" for k, v in settings.items()) + "\n")
     project = output / "create_project.tcl"
-    project.write_text("\n".join(f"set {k} {v}" for k, v in settings.items()) + "\n"
+    project.write_text(f"source {tcl_word(configuration)}\n"
                        + f"source {tcl_word(ROOT / 'scripts/create_vivado_demo_project.tcl')}\n")
     print(f"Prepared {name} case {case}: {project}", flush=True)
     return project
 
 
-def verify(output: Path, show_values: bool = False) -> dict:
+def verify(output: Path, show_values: bool = False, unified: bool = False) -> dict:
     config = json.loads((output / "demo_config.json").read_text())
-    simulation_dir = output / "project/demo.sim/sim_1/behav/xsim"
+    project_id = config["project_name"]
+    simulation_dir = output / "project" / f"{project_id}.sim/sim_1/behav/xsim"
+    project_file = output / f"project/{project_id}.xpr"
+    if unified:
+        project_folder = ROOT / "build/vivado_demos"
+        project_file = project_folder / "optimization_demos.xpr"
+        simulation_dir = project_folder / "optimization_demos.sim" / project_id / "behav/xsim"
     # Read the latest GUI run as well as runs launched by the batch helper.
     shutil.copyfile(simulation_dir / "simulate.log", output / "simulation.log")
     if config["top"] == "tb_cnn_accel":
@@ -240,8 +273,9 @@ def verify(output: Path, show_values: bool = False) -> dict:
             print("Fresh NumPy INT8 reference generated IDs:", generated)
             print("Compare these with gen_token at gen_valid in the first request; the bench checks this sequence and skip-on/off equivalence.")
         result.update(generated_ids=generated, checked_requests=15)
-    for filename in ("demo.wdb", "demo.wcfg", "project/demo.xpr"):
-        assert (output / filename).stat().st_size > 0, filename
+    assert project_file.stat().st_size > 0, project_file
+    for filename in (f"{project_id}.wdb", f"{project_id}.wcfg"):
+        assert (WAVE_OUTPUT / filename).stat().st_size > 0, filename
     (output / "verified.json").write_text(json.dumps(result, indent=2) + "\n")
     print("VERIFIED " + json.dumps(result), flush=True)
     return result
@@ -254,11 +288,14 @@ def main() -> None:
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument("--run", action="store_true", help="create projects and run native Vivado behavioral simulation")
     actions.add_argument("--check-only", action="store_true", help="read the latest GUI outputs and check fresh Python references; do not rerun HDL")
+    parser.add_argument("--unified", action="store_true", help="with --check-only, read the single-project simulation sets")
     args = parser.parse_args()
+    if args.unified and not args.check_only:
+        parser.error("--unified requires --check-only; create the project using scripts/create_vivado_demo_suite.tcl")
     if args.check_only:
         for name in args.demo:
             for case in args.cases:
-                verify(ROOT / "build/demo_gui" / f"{name}_{case}", show_values=True)
+                verify(ROOT / "build/demo_gui" / f"{name}_{case}", show_values=True, unified=args.unified)
         return
     projects = [prepare(name, case) for name in args.demo for case in args.cases]
     if args.run:

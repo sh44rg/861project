@@ -3,7 +3,7 @@ foreach configuration $argv {
     source $configuration
     launch_simulation -mode behavioral
     close_sim -force
-    set simulation_dir [file join $demo_out project demo.sim sim_1 behav xsim]
+    set simulation_dir [file join $demo_out project ${demo_name}.sim sim_1 behav xsim]
     set log_file [file join $simulation_dir simulate.log]
     set stream [open $log_file r]
     set log [read $stream]

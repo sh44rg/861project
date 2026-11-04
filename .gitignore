@@ -21,3 +21,5 @@ third_party/
 *.hw/
 *.ip_user_files/
 results/*.log
+
+/test waveform outputs/

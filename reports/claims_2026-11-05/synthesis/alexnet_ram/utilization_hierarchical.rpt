@@ -1,0 +1,43 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Thu Nov  5 23:32:17 2026
+| Host         : IDKLinux running 64-bit CachyOS
+| Command      : report_utilization -hierarchical -file /home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/reports/claims_2026-11-05/synthesis/alexnet_ram/utilization_hierarchical.rpt
+| Design       : cnn_accel_stream_top
+| Device       : xcu250-figd2104-2L-e
+| Speed File   : -2L
+| Design State : Synthesized
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++------------------------------------------+-----------------------+------------+------------+---------+------+------+--------+--------+------+------------+
+|                 Instance                 |         Module        | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | URAM | DSP Blocks |
++------------------------------------------+-----------------------+------------+------------+---------+------+------+--------+--------+------+------------+
+| cnn_accel_stream_top                     |                 (top) |     221815 |      57925 |  163840 |   50 | 1147 |    386 |      2 |    0 |          8 |
+|   (cnn_accel_stream_top)                 |                 (top) |          8 |          8 |       0 |    0 |   32 |      0 |      0 |    0 |          0 |
+|   core                                   |             cnn_accel |     221807 |      57917 |  163840 |   50 | 1115 |    386 |      2 |    0 |          8 |
+|     (core)                               |             cnn_accel |         58 |         58 |       0 |    0 |  285 |    386 |      2 |    0 |          0 |
+|     mac                                  |            mac_engine |      22110 |      22060 |       0 |   50 |  713 |      0 |      0 |    0 |          4 |
+|       (mac)                              |            mac_engine |      21796 |      21746 |       0 |   50 |  713 |      0 |      0 |    0 |          0 |
+|       rq[0].unit                         |          requant_relu |        314 |        314 |       0 |    0 |    0 |      0 |      0 |    0 |          4 |
+|     pool                                 |           pool_engine |        575 |        575 |       0 |    0 |   53 |      0 |      0 |    0 |          4 |
+|     replicated_fm_reads.mac_read[0].copy |   feature_ram_replica |      25046 |       4566 |   20480 |    0 |    8 |      0 |      0 |    0 |          0 |
+|     replicated_fm_reads.mac_read[1].copy | feature_ram_replica_0 |      24874 |       4394 |   20480 |    0 |    8 |      0 |      0 |    0 |          0 |
+|     replicated_fm_reads.mac_read[2].copy | feature_ram_replica_1 |      24872 |       4392 |   20480 |    0 |    8 |      0 |      0 |    0 |          0 |
+|     replicated_fm_reads.mac_read[3].copy | feature_ram_replica_2 |      24872 |       4392 |   20480 |    0 |    8 |      0 |      0 |    0 |          0 |
+|     replicated_fm_reads.mac_read[4].copy | feature_ram_replica_3 |      24872 |       4392 |   20480 |    0 |    8 |      0 |      0 |    0 |          0 |
+|     replicated_fm_reads.mac_read[5].copy | feature_ram_replica_4 |      24872 |       4392 |   20480 |    0 |    8 |      0 |      0 |    0 |          0 |
+|     replicated_fm_reads.mac_read[6].copy | feature_ram_replica_5 |      24872 |       4392 |   20480 |    0 |    8 |      0 |      0 |    0 |          0 |
+|     replicated_fm_reads.mac_read[7].copy | feature_ram_replica_6 |      24872 |       4392 |   20480 |    0 |    8 |      0 |      0 |    0 |          0 |
++------------------------------------------+-----------------------+------------+------------+---------+------+------+--------+--------+------+------------+
+
+

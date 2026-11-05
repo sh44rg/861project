@@ -1,0 +1,15 @@
+{
+  "tag": "gpt_controller_ctx512_b1",
+  "status": "completed",
+  "returncode": 0,
+  "seconds": 68.0,
+  "reason": "",
+  "LUT": 180.0,
+  "FF": 187.0,
+  "DSP": 0.0,
+  "BRAM_tiles": 1.0,
+  "URAM": 0.0,
+  "worst_constrained_slack_ns": 2.946,
+  "period_ns": 5.0,
+  "tool": 2026.1
+}

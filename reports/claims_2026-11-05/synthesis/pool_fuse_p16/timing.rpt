@@ -1,0 +1,866 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version      : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date              : Thu Nov  5 22:20:52 2026
+| Host              : IDKLinux running 64-bit CachyOS
+| Command           : report_timing_summary -report_unconstrained -max_paths 10 -file /home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/reports/claims_2026-11-05/synthesis/pool_fuse_p16/timing.rpt
+| Design            : pool_fuse
+| Device            : xcu250-figd2104
+| Speed File        : -2L  PRODUCTION 1.28 03-30-2022
+| Design State      : Synthesized
+| Temperature Grade : E
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Summary Report
+
+------------------------------------------------------------------------------------------------
+| Timer Settings
+| --------------
+------------------------------------------------------------------------------------------------
+
+  Enable Multi Corner Analysis               :  Yes
+  Enable Pessimism Removal                   :  Yes
+  Pessimism Removal Resolution               :  Nearest Common Node
+  Enable Input Delay Default Clock           :  No
+  Enable Preset / Clear Arcs                 :  No
+  Disable Flight Delays                      :  No
+  Ignore I/O Paths                           :  No
+  Timing Early Launch at Borrowing Latches   :  No
+  Borrow Time for Max Delay Exceptions       :  Yes
+  Merge Timing Exceptions                    :  Yes
+  Inter-SLR Compensation                     :  Conservative
+
+  Corner  Analyze    Analyze    
+  Name    Max Paths  Min Paths  
+  ------  ---------  ---------  
+  Slow    Yes        Yes        
+  Fast    Yes        Yes        
+
+
+------------------------------------------------------------------------------------------------
+| Report Methodology
+| ------------------
+------------------------------------------------------------------------------------------------
+
+No report available as report_methodology has not been run prior. Run report_methodology on the current design for the summary of methodology violations.
+
+
+
+check_timing report
+
+Table of Contents
+-----------------
+1. checking no_clock (0)
+2. checking constant_clock (0)
+3. checking pulse_width_clock (0)
+4. checking unconstrained_internal_endpoints (0)
+5. checking no_input_delay (0)
+6. checking no_output_delay (0)
+7. checking multiple_clock (0)
+8. checking generated_clocks (0)
+9. checking loops (0)
+10. checking partial_input_delay (772)
+11. checking partial_output_delay (1664)
+12. checking latch_loops (0)
+
+1. checking no_clock (0)
+------------------------
+ There are 0 register/latch pins with no clock.
+
+
+2. checking constant_clock (0)
+------------------------------
+ There are 0 register/latch pins with constant_clock.
+
+
+3. checking pulse_width_clock (0)
+---------------------------------
+ There are 0 register/latch pins which need pulse_width check
+
+
+4. checking unconstrained_internal_endpoints (0)
+------------------------------------------------
+ There are 0 pins that are not constrained for maximum delay.
+
+ There are 0 pins that are not constrained for maximum delay due to constant clock.
+
+
+5. checking no_input_delay (0)
+------------------------------
+ There are 0 input ports with no input delay specified.
+
+ There are 0 input ports with no input delay but user has a false path constraint.
+
+
+6. checking no_output_delay (0)
+-------------------------------
+ There are 0 ports with no output delay specified.
+
+ There are 0 ports with no output delay but user has a false path constraint
+
+ There are 0 ports with no output delay but with a timing clock defined on it or propagating through it
+
+
+7. checking multiple_clock (0)
+------------------------------
+ There are 0 register/latch pins with multiple clocks.
+
+
+8. checking generated_clocks (0)
+--------------------------------
+ There are 0 generated clocks that are not connected to a clock source.
+
+
+9. checking loops (0)
+---------------------
+ There are 0 combinational loops in the design.
+
+
+10. checking partial_input_delay (772)
+--------------------------------------
+ There are 772 input ports with partial input delay specified. (HIGH)
+
+
+11. checking partial_output_delay (1664)
+----------------------------------------
+ There are 1664 ports with partial output delay specified. (HIGH)
+
+
+12. checking latch_loops (0)
+----------------------------
+ There are 0 combinational latch loops in the design through latch input
+
+
+
+------------------------------------------------------------------------------------------------
+| Design Timing Summary
+| ---------------------
+------------------------------------------------------------------------------------------------
+
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+    -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+      1.708        0.000                      0                 1664           NA           NA                     NA                   NA           NA           NA                      NA                    NA  
+
+
+All user specified timing constraints are met.
+
+
+------------------------------------------------------------------------------------------------
+| Clock Summary
+| -------------
+------------------------------------------------------------------------------------------------
+
+Clock      Waveform(ns)         Period(ns)      Frequency(MHz)
+-----      ------------         ----------      --------------
+claim_clk  {0.000 2.500}        5.000           200.000         
+
+
+------------------------------------------------------------------------------------------------
+| Intra Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+-----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+claim_clk           1.708        0.000                      0                 1664                                                                                                                                                
+
+
+------------------------------------------------------------------------------------------------
+| Inter Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| Other Path Groups Table
+| -----------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------    ----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| User Ignored Path Table
+| -----------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock    
+----------    ----------    --------    
+
+
+------------------------------------------------------------------------------------------------
+| Unconstrained Path Table
+| ------------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock    
+----------    ----------    --------    
+
+
+------------------------------------------------------------------------------------------------
+| Timing Details
+| --------------
+------------------------------------------------------------------------------------------------
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  claim_clk
+  To Clock:  claim_clk
+
+Setup :            0  Failing Endpoints,  Worst Slack        1.708ns,  Total Violation        0.000ns
+Hold  :           NA  Failing Endpoints,  Worst Slack           NA  ,  Total Violation           NA
+PW    :           NA  Failing Endpoints,  Worst Slack           NA  ,  Total Violation           NA
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             1.708ns  (required time - arrival time)
+  Source:                 plane[0]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            addr[237]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        2.267ns  (logic 0.847ns (37.362%)  route 1.420ns (62.638%))
+  Logic Levels:           10  (CARRY8=5 LUT1=1 LUT2=2 LUT3=1 LUT4=1)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 r  plane[0]
+                         net (fo=75, unset)           0.000     0.500    plane[0]
+                         LUT2 (Prop_LUT2_I0_O)        0.053     0.553 r  addr[952]_INST_0_i_31/O
+                         net (fo=1, unplaced)         0.185     0.738    addr[952]_INST_0_i_31_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[2])
+                                                      0.058     0.796 r  addr[952]_INST_0_i_25/O[2]
+                         net (fo=2, unplaced)         0.185     0.981    addr[952]_INST_0_i_25_n_13
+                         LUT3 (Prop_LUT3_I2_O)        0.038     1.019 r  addr[238]_INST_0_i_14/O
+                         net (fo=2, unplaced)         0.185     1.204    addr[238]_INST_0_i_14_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     1.242 r  addr[238]_INST_0_i_20/O
+                         net (fo=1, unplaced)         0.187     1.429    addr[238]_INST_0_i_20_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[4])
+                                                      0.149     1.578 r  addr[238]_INST_0_i_1/O[4]
+                         net (fo=7, unplaced)         0.208     1.786    addr[238]_INST_0_i_1_n_11
+                         LUT2 (Prop_LUT2_I0_O)        0.038     1.824 r  addr[204]_INST_0_i_4/O
+                         net (fo=1, unplaced)         0.095     1.919    addr[204]_INST_0_i_4_n_0
+                         CARRY8 (Prop_CARRY8_S[4]_CO[7])
+                                                      0.163     2.082 r  addr[204]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     2.087    addr[204]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     2.173 f  addr[212]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     2.356    addr[216]
+                         LUT1 (Prop_LUT1_I0_O)        0.037     2.393 r  addr[230]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     2.580    addr[230]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[7])
+                                                      0.187     2.767 r  addr[230]_INST_0/O[7]
+                         net (fo=0)                   0.000     2.767    addr[237]
+                                                                      r  addr[237]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -2.767    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  1.708    <hidden>
+
+Slack (MET) :             1.708ns  (required time - arrival time)
+  Source:                 plane[0]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            addr[781]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        2.267ns  (logic 0.847ns (37.362%)  route 1.420ns (62.638%))
+  Logic Levels:           10  (CARRY8=5 LUT1=1 LUT2=2 LUT3=1 LUT4=1)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 r  plane[0]
+                         net (fo=75, unset)           0.000     0.500    plane[0]
+                         LUT2 (Prop_LUT2_I0_O)        0.053     0.553 r  addr[807]_INST_0_i_55/O
+                         net (fo=1, unplaced)         0.185     0.738    addr[807]_INST_0_i_55_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[2])
+                                                      0.058     0.796 r  addr[807]_INST_0_i_28/O[2]
+                         net (fo=2, unplaced)         0.185     0.981    addr[807]_INST_0_i_28_n_13
+                         LUT3 (Prop_LUT3_I2_O)        0.038     1.019 r  addr[782]_INST_0_i_14/O
+                         net (fo=2, unplaced)         0.185     1.204    addr[782]_INST_0_i_14_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     1.242 r  addr[782]_INST_0_i_20/O
+                         net (fo=1, unplaced)         0.187     1.429    addr[782]_INST_0_i_20_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[4])
+                                                      0.149     1.578 r  addr[782]_INST_0_i_1/O[4]
+                         net (fo=7, unplaced)         0.208     1.786    addr[782]_INST_0_i_1_n_11
+                         LUT2 (Prop_LUT2_I0_O)        0.038     1.824 r  addr[748]_INST_0_i_4/O
+                         net (fo=1, unplaced)         0.095     1.919    addr[748]_INST_0_i_4_n_0
+                         CARRY8 (Prop_CARRY8_S[4]_CO[7])
+                                                      0.163     2.082 r  addr[748]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     2.087    addr[748]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     2.173 f  addr[756]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     2.356    addr[760]
+                         LUT1 (Prop_LUT1_I0_O)        0.037     2.393 r  addr[774]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     2.580    addr[774]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[7])
+                                                      0.187     2.767 r  addr[774]_INST_0/O[7]
+                         net (fo=0)                   0.000     2.767    addr[781]
+                                                                      r  addr[781]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -2.767    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  1.708    <hidden>
+
+Slack (MET) :             1.709ns  (required time - arrival time)
+  Source:                 plane[1]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            addr[1053]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        2.266ns  (logic 0.891ns (39.320%)  route 1.375ns (60.680%))
+  Logic Levels:           10  (CARRY8=5 LUT1=2 LUT2=1 LUT3=1 LUT4=1)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  plane[1]
+                         net (fo=51, unset)           0.000     0.500    plane[1]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     0.538 r  addr[1079]_INST_0_i_43/O
+                         net (fo=1, unplaced)         0.140     0.678    addr[1079]_INST_0_i_43_n_0
+                         CARRY8 (Prop_CARRY8_S[1]_O[2])
+                                                      0.117     0.795 r  addr[1079]_INST_0_i_28/O[2]
+                         net (fo=2, unplaced)         0.185     0.980    addr[1079]_INST_0_i_28_n_13
+                         LUT3 (Prop_LUT3_I2_O)        0.038     1.018 r  addr[1054]_INST_0_i_15/O
+                         net (fo=2, unplaced)         0.185     1.203    addr[1054]_INST_0_i_15_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     1.241 r  addr[1054]_INST_0_i_22/O
+                         net (fo=1, unplaced)         0.187     1.428    addr[1054]_INST_0_i_22_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[4])
+                                                      0.149     1.577 r  addr[1054]_INST_0_i_2/O[4]
+                         net (fo=7, unplaced)         0.208     1.785    addr3[4]
+                         LUT2 (Prop_LUT2_I0_O)        0.038     1.823 r  addr[1020]_INST_0_i_4/O
+                         net (fo=1, unplaced)         0.095     1.918    addr[1020]_INST_0_i_4_n_0
+                         CARRY8 (Prop_CARRY8_S[4]_CO[7])
+                                                      0.163     2.081 r  addr[1020]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     2.086    addr[1020]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     2.172 f  addr[1028]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     2.355    addr[1032]
+                         LUT1 (Prop_LUT1_I0_O)        0.037     2.392 r  addr[1046]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     2.579    addr[1046]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[7])
+                                                      0.187     2.766 r  addr[1046]_INST_0/O[7]
+                         net (fo=0)                   0.000     2.766    addr[1053]
+                                                                      r  addr[1053]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -2.766    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  1.709    <hidden>
+
+Slack (MET) :             1.709ns  (required time - arrival time)
+  Source:                 plane[1]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            addr[509]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        2.266ns  (logic 0.891ns (39.320%)  route 1.375ns (60.680%))
+  Logic Levels:           10  (CARRY8=5 LUT1=2 LUT2=1 LUT3=1 LUT4=1)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  plane[1]
+                         net (fo=51, unset)           0.000     0.500    plane[1]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     0.538 r  addr[535]_INST_0_i_43/O
+                         net (fo=1, unplaced)         0.140     0.678    addr[535]_INST_0_i_43_n_0
+                         CARRY8 (Prop_CARRY8_S[1]_O[2])
+                                                      0.117     0.795 r  addr[535]_INST_0_i_28/O[2]
+                         net (fo=2, unplaced)         0.185     0.980    addr[535]_INST_0_i_28_n_13
+                         LUT3 (Prop_LUT3_I2_O)        0.038     1.018 r  addr[510]_INST_0_i_14/O
+                         net (fo=2, unplaced)         0.185     1.203    addr[510]_INST_0_i_14_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     1.241 r  addr[510]_INST_0_i_20/O
+                         net (fo=1, unplaced)         0.187     1.428    addr[510]_INST_0_i_20_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[4])
+                                                      0.149     1.577 r  addr[510]_INST_0_i_1/O[4]
+                         net (fo=7, unplaced)         0.208     1.785    addr[510]_INST_0_i_1_n_11
+                         LUT2 (Prop_LUT2_I0_O)        0.038     1.823 r  addr[476]_INST_0_i_4/O
+                         net (fo=1, unplaced)         0.095     1.918    addr[476]_INST_0_i_4_n_0
+                         CARRY8 (Prop_CARRY8_S[4]_CO[7])
+                                                      0.163     2.081 r  addr[476]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     2.086    addr[476]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     2.172 f  addr[484]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     2.355    addr[488]
+                         LUT1 (Prop_LUT1_I0_O)        0.037     2.392 r  addr[502]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     2.579    addr[502]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[7])
+                                                      0.187     2.766 r  addr[502]_INST_0/O[7]
+                         net (fo=0)                   0.000     2.766    addr[509]
+                                                                      r  addr[509]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -2.766    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  1.709    <hidden>
+
+Slack (MET) :             1.711ns  (required time - arrival time)
+  Source:                 plane[0]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            addr[235]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        2.264ns  (logic 0.844ns (37.279%)  route 1.420ns (62.721%))
+  Logic Levels:           10  (CARRY8=5 LUT1=1 LUT2=2 LUT3=1 LUT4=1)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 r  plane[0]
+                         net (fo=75, unset)           0.000     0.500    plane[0]
+                         LUT2 (Prop_LUT2_I0_O)        0.053     0.553 r  addr[952]_INST_0_i_31/O
+                         net (fo=1, unplaced)         0.185     0.738    addr[952]_INST_0_i_31_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[2])
+                                                      0.058     0.796 r  addr[952]_INST_0_i_25/O[2]
+                         net (fo=2, unplaced)         0.185     0.981    addr[952]_INST_0_i_25_n_13
+                         LUT3 (Prop_LUT3_I2_O)        0.038     1.019 r  addr[238]_INST_0_i_14/O
+                         net (fo=2, unplaced)         0.185     1.204    addr[238]_INST_0_i_14_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     1.242 r  addr[238]_INST_0_i_20/O
+                         net (fo=1, unplaced)         0.187     1.429    addr[238]_INST_0_i_20_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[4])
+                                                      0.149     1.578 r  addr[238]_INST_0_i_1/O[4]
+                         net (fo=7, unplaced)         0.208     1.786    addr[238]_INST_0_i_1_n_11
+                         LUT2 (Prop_LUT2_I0_O)        0.038     1.824 r  addr[204]_INST_0_i_4/O
+                         net (fo=1, unplaced)         0.095     1.919    addr[204]_INST_0_i_4_n_0
+                         CARRY8 (Prop_CARRY8_S[4]_CO[7])
+                                                      0.163     2.082 r  addr[204]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     2.087    addr[204]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     2.173 f  addr[212]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     2.356    addr[216]
+                         LUT1 (Prop_LUT1_I0_O)        0.037     2.393 r  addr[230]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     2.580    addr[230]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[5])
+                                                      0.184     2.764 r  addr[230]_INST_0/O[5]
+                         net (fo=0)                   0.000     2.764    addr[235]
+                                                                      r  addr[235]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -2.764    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  1.711    <hidden>
+
+Slack (MET) :             1.711ns  (required time - arrival time)
+  Source:                 plane[0]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            addr[779]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        2.264ns  (logic 0.844ns (37.279%)  route 1.420ns (62.721%))
+  Logic Levels:           10  (CARRY8=5 LUT1=1 LUT2=2 LUT3=1 LUT4=1)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 r  plane[0]
+                         net (fo=75, unset)           0.000     0.500    plane[0]
+                         LUT2 (Prop_LUT2_I0_O)        0.053     0.553 r  addr[807]_INST_0_i_55/O
+                         net (fo=1, unplaced)         0.185     0.738    addr[807]_INST_0_i_55_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[2])
+                                                      0.058     0.796 r  addr[807]_INST_0_i_28/O[2]
+                         net (fo=2, unplaced)         0.185     0.981    addr[807]_INST_0_i_28_n_13
+                         LUT3 (Prop_LUT3_I2_O)        0.038     1.019 r  addr[782]_INST_0_i_14/O
+                         net (fo=2, unplaced)         0.185     1.204    addr[782]_INST_0_i_14_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     1.242 r  addr[782]_INST_0_i_20/O
+                         net (fo=1, unplaced)         0.187     1.429    addr[782]_INST_0_i_20_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[4])
+                                                      0.149     1.578 r  addr[782]_INST_0_i_1/O[4]
+                         net (fo=7, unplaced)         0.208     1.786    addr[782]_INST_0_i_1_n_11
+                         LUT2 (Prop_LUT2_I0_O)        0.038     1.824 r  addr[748]_INST_0_i_4/O
+                         net (fo=1, unplaced)         0.095     1.919    addr[748]_INST_0_i_4_n_0
+                         CARRY8 (Prop_CARRY8_S[4]_CO[7])
+                                                      0.163     2.082 r  addr[748]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     2.087    addr[748]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     2.173 f  addr[756]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     2.356    addr[760]
+                         LUT1 (Prop_LUT1_I0_O)        0.037     2.393 r  addr[774]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     2.580    addr[774]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[5])
+                                                      0.184     2.764 r  addr[774]_INST_0/O[5]
+                         net (fo=0)                   0.000     2.764    addr[779]
+                                                                      r  addr[779]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -2.764    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  1.711    <hidden>
+
+Slack (MET) :             1.712ns  (required time - arrival time)
+  Source:                 plane[1]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            addr[1051]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        2.263ns  (logic 0.888ns (39.240%)  route 1.375ns (60.760%))
+  Logic Levels:           10  (CARRY8=5 LUT1=2 LUT2=1 LUT3=1 LUT4=1)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  plane[1]
+                         net (fo=51, unset)           0.000     0.500    plane[1]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     0.538 r  addr[1079]_INST_0_i_43/O
+                         net (fo=1, unplaced)         0.140     0.678    addr[1079]_INST_0_i_43_n_0
+                         CARRY8 (Prop_CARRY8_S[1]_O[2])
+                                                      0.117     0.795 r  addr[1079]_INST_0_i_28/O[2]
+                         net (fo=2, unplaced)         0.185     0.980    addr[1079]_INST_0_i_28_n_13
+                         LUT3 (Prop_LUT3_I2_O)        0.038     1.018 r  addr[1054]_INST_0_i_15/O
+                         net (fo=2, unplaced)         0.185     1.203    addr[1054]_INST_0_i_15_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     1.241 r  addr[1054]_INST_0_i_22/O
+                         net (fo=1, unplaced)         0.187     1.428    addr[1054]_INST_0_i_22_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[4])
+                                                      0.149     1.577 r  addr[1054]_INST_0_i_2/O[4]
+                         net (fo=7, unplaced)         0.208     1.785    addr3[4]
+                         LUT2 (Prop_LUT2_I0_O)        0.038     1.823 r  addr[1020]_INST_0_i_4/O
+                         net (fo=1, unplaced)         0.095     1.918    addr[1020]_INST_0_i_4_n_0
+                         CARRY8 (Prop_CARRY8_S[4]_CO[7])
+                                                      0.163     2.081 r  addr[1020]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     2.086    addr[1020]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     2.172 f  addr[1028]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     2.355    addr[1032]
+                         LUT1 (Prop_LUT1_I0_O)        0.037     2.392 r  addr[1046]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     2.579    addr[1046]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[5])
+                                                      0.184     2.763 r  addr[1046]_INST_0/O[5]
+                         net (fo=0)                   0.000     2.763    addr[1051]
+                                                                      r  addr[1051]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -2.763    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  1.712    <hidden>
+
+Slack (MET) :             1.712ns  (required time - arrival time)
+  Source:                 plane[1]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            addr[507]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        2.263ns  (logic 0.888ns (39.240%)  route 1.375ns (60.760%))
+  Logic Levels:           10  (CARRY8=5 LUT1=2 LUT2=1 LUT3=1 LUT4=1)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  plane[1]
+                         net (fo=51, unset)           0.000     0.500    plane[1]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     0.538 r  addr[535]_INST_0_i_43/O
+                         net (fo=1, unplaced)         0.140     0.678    addr[535]_INST_0_i_43_n_0
+                         CARRY8 (Prop_CARRY8_S[1]_O[2])
+                                                      0.117     0.795 r  addr[535]_INST_0_i_28/O[2]
+                         net (fo=2, unplaced)         0.185     0.980    addr[535]_INST_0_i_28_n_13
+                         LUT3 (Prop_LUT3_I2_O)        0.038     1.018 r  addr[510]_INST_0_i_14/O
+                         net (fo=2, unplaced)         0.185     1.203    addr[510]_INST_0_i_14_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     1.241 r  addr[510]_INST_0_i_20/O
+                         net (fo=1, unplaced)         0.187     1.428    addr[510]_INST_0_i_20_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[4])
+                                                      0.149     1.577 r  addr[510]_INST_0_i_1/O[4]
+                         net (fo=7, unplaced)         0.208     1.785    addr[510]_INST_0_i_1_n_11
+                         LUT2 (Prop_LUT2_I0_O)        0.038     1.823 r  addr[476]_INST_0_i_4/O
+                         net (fo=1, unplaced)         0.095     1.918    addr[476]_INST_0_i_4_n_0
+                         CARRY8 (Prop_CARRY8_S[4]_CO[7])
+                                                      0.163     2.081 r  addr[476]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     2.086    addr[476]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     2.172 f  addr[484]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     2.355    addr[488]
+                         LUT1 (Prop_LUT1_I0_O)        0.037     2.392 r  addr[502]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     2.579    addr[502]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[5])
+                                                      0.184     2.763 r  addr[502]_INST_0/O[5]
+                         net (fo=0)                   0.000     2.763    addr[507]
+                                                                      r  addr[507]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -2.763    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  1.712    <hidden>
+
+Slack (MET) :             1.723ns  (required time - arrival time)
+  Source:                 plane[0]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            addr[236]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        2.252ns  (logic 0.832ns (36.945%)  route 1.420ns (63.055%))
+  Logic Levels:           10  (CARRY8=5 LUT1=1 LUT2=2 LUT3=1 LUT4=1)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 r  plane[0]
+                         net (fo=75, unset)           0.000     0.500    plane[0]
+                         LUT2 (Prop_LUT2_I0_O)        0.053     0.553 r  addr[952]_INST_0_i_31/O
+                         net (fo=1, unplaced)         0.185     0.738    addr[952]_INST_0_i_31_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[2])
+                                                      0.058     0.796 r  addr[952]_INST_0_i_25/O[2]
+                         net (fo=2, unplaced)         0.185     0.981    addr[952]_INST_0_i_25_n_13
+                         LUT3 (Prop_LUT3_I2_O)        0.038     1.019 r  addr[238]_INST_0_i_14/O
+                         net (fo=2, unplaced)         0.185     1.204    addr[238]_INST_0_i_14_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     1.242 r  addr[238]_INST_0_i_20/O
+                         net (fo=1, unplaced)         0.187     1.429    addr[238]_INST_0_i_20_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[4])
+                                                      0.149     1.578 r  addr[238]_INST_0_i_1/O[4]
+                         net (fo=7, unplaced)         0.208     1.786    addr[238]_INST_0_i_1_n_11
+                         LUT2 (Prop_LUT2_I0_O)        0.038     1.824 r  addr[204]_INST_0_i_4/O
+                         net (fo=1, unplaced)         0.095     1.919    addr[204]_INST_0_i_4_n_0
+                         CARRY8 (Prop_CARRY8_S[4]_CO[7])
+                                                      0.163     2.082 r  addr[204]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     2.087    addr[204]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     2.173 f  addr[212]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     2.356    addr[216]
+                         LUT1 (Prop_LUT1_I0_O)        0.037     2.393 r  addr[230]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     2.580    addr[230]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[6])
+                                                      0.172     2.752 r  addr[230]_INST_0/O[6]
+                         net (fo=0)                   0.000     2.752    addr[236]
+                                                                      r  addr[236]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -2.752    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  1.723    <hidden>
+
+Slack (MET) :             1.723ns  (required time - arrival time)
+  Source:                 plane[0]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            addr[780]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        2.252ns  (logic 0.832ns (36.945%)  route 1.420ns (63.055%))
+  Logic Levels:           10  (CARRY8=5 LUT1=1 LUT2=2 LUT3=1 LUT4=1)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 r  plane[0]
+                         net (fo=75, unset)           0.000     0.500    plane[0]
+                         LUT2 (Prop_LUT2_I0_O)        0.053     0.553 r  addr[807]_INST_0_i_55/O
+                         net (fo=1, unplaced)         0.185     0.738    addr[807]_INST_0_i_55_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[2])
+                                                      0.058     0.796 r  addr[807]_INST_0_i_28/O[2]
+                         net (fo=2, unplaced)         0.185     0.981    addr[807]_INST_0_i_28_n_13
+                         LUT3 (Prop_LUT3_I2_O)        0.038     1.019 r  addr[782]_INST_0_i_14/O
+                         net (fo=2, unplaced)         0.185     1.204    addr[782]_INST_0_i_14_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     1.242 r  addr[782]_INST_0_i_20/O
+                         net (fo=1, unplaced)         0.187     1.429    addr[782]_INST_0_i_20_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[4])
+                                                      0.149     1.578 r  addr[782]_INST_0_i_1/O[4]
+                         net (fo=7, unplaced)         0.208     1.786    addr[782]_INST_0_i_1_n_11
+                         LUT2 (Prop_LUT2_I0_O)        0.038     1.824 r  addr[748]_INST_0_i_4/O
+                         net (fo=1, unplaced)         0.095     1.919    addr[748]_INST_0_i_4_n_0
+                         CARRY8 (Prop_CARRY8_S[4]_CO[7])
+                                                      0.163     2.082 r  addr[748]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     2.087    addr[748]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     2.173 f  addr[756]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     2.356    addr[760]
+                         LUT1 (Prop_LUT1_I0_O)        0.037     2.393 r  addr[774]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     2.580    addr[774]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[6])
+                                                      0.172     2.752 r  addr[774]_INST_0/O[6]
+                         net (fo=0)                   0.000     2.752    addr[780]
+                                                                      r  addr[780]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -2.752    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  1.723    <hidden>
+
+
+
+
+
+

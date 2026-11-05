@@ -1,0 +1,9 @@
+{
+  "tag": "gpt_matvec_l64_r4_b5",
+  "status": "failed",
+  "returncode": -15,
+  "seconds": 478.1,
+  "reason": "stopped before exhausting available physical memory",
+  "scope_review_closed": true,
+  "review_decision": "No retry needed for the revised claims; no complete area/timing result asserted"
+}

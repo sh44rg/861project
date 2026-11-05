@@ -1,0 +1,7 @@
+{
+  "tag": "cnn_mac_l128_p32_pack1",
+  "status": "stopped_after_review",
+  "reason": "Array scaling is supported by the fresh 23,281-cycle behavioral run. No measured 128x32 area or achieved clock claim is made.",
+  "scope_review_closed": true,
+  "completed_synthesis": false
+}

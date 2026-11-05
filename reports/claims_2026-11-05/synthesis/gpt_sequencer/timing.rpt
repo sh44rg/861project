@@ -1,0 +1,2174 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version      : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date              : Thu Nov  5 22:56:47 2026
+| Host              : IDKLinux running 64-bit CachyOS
+| Command           : report_timing_summary -report_unconstrained -max_paths 10 -file /home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/reports/claims_2026-11-05/synthesis/gpt_sequencer/timing.rpt
+| Design            : op_sequencer
+| Device            : xcu250-figd2104
+| Speed File        : -2L  PRODUCTION 1.28 03-30-2022
+| Design State      : Synthesized
+| Temperature Grade : E
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Summary Report
+
+------------------------------------------------------------------------------------------------
+| Timer Settings
+| --------------
+------------------------------------------------------------------------------------------------
+
+  Enable Multi Corner Analysis               :  Yes
+  Enable Pessimism Removal                   :  Yes
+  Pessimism Removal Resolution               :  Nearest Common Node
+  Enable Input Delay Default Clock           :  No
+  Enable Preset / Clear Arcs                 :  No
+  Disable Flight Delays                      :  No
+  Ignore I/O Paths                           :  No
+  Timing Early Launch at Borrowing Latches   :  No
+  Borrow Time for Max Delay Exceptions       :  Yes
+  Merge Timing Exceptions                    :  Yes
+  Inter-SLR Compensation                     :  Conservative
+
+  Corner  Analyze    Analyze    
+  Name    Max Paths  Min Paths  
+  ------  ---------  ---------  
+  Slow    Yes        Yes        
+  Fast    Yes        Yes        
+
+
+------------------------------------------------------------------------------------------------
+| Report Methodology
+| ------------------
+------------------------------------------------------------------------------------------------
+
+No report available as report_methodology has not been run prior. Run report_methodology on the current design for the summary of methodology violations.
+
+
+
+check_timing report
+
+Table of Contents
+-----------------
+1. checking no_clock (0)
+2. checking constant_clock (0)
+3. checking pulse_width_clock (0)
+4. checking unconstrained_internal_endpoints (0)
+5. checking no_input_delay (1)
+6. checking no_output_delay (0)
+7. checking multiple_clock (0)
+8. checking generated_clocks (0)
+9. checking loops (0)
+10. checking partial_input_delay (4)
+11. checking partial_output_delay (10)
+12. checking latch_loops (0)
+
+1. checking no_clock (0)
+------------------------
+ There are 0 register/latch pins with no clock.
+
+
+2. checking constant_clock (0)
+------------------------------
+ There are 0 register/latch pins with constant_clock.
+
+
+3. checking pulse_width_clock (0)
+---------------------------------
+ There are 0 register/latch pins which need pulse_width check
+
+
+4. checking unconstrained_internal_endpoints (0)
+------------------------------------------------
+ There are 0 pins that are not constrained for maximum delay.
+
+ There are 0 pins that are not constrained for maximum delay due to constant clock.
+
+
+5. checking no_input_delay (1)
+------------------------------
+ There are 0 input ports with no input delay specified.
+
+ There is 1 input port with no input delay but user has a false path constraint. (MEDIUM)
+
+
+6. checking no_output_delay (0)
+-------------------------------
+ There are 0 ports with no output delay specified.
+
+ There are 0 ports with no output delay but user has a false path constraint
+
+ There are 0 ports with no output delay but with a timing clock defined on it or propagating through it
+
+
+7. checking multiple_clock (0)
+------------------------------
+ There are 0 register/latch pins with multiple clocks.
+
+
+8. checking generated_clocks (0)
+--------------------------------
+ There are 0 generated clocks that are not connected to a clock source.
+
+
+9. checking loops (0)
+---------------------
+ There are 0 combinational loops in the design.
+
+
+10. checking partial_input_delay (4)
+------------------------------------
+ There are 4 input ports with partial input delay specified. (HIGH)
+
+
+11. checking partial_output_delay (10)
+--------------------------------------
+ There are 10 ports with partial output delay specified. (HIGH)
+
+
+12. checking latch_loops (0)
+----------------------------
+ There are 0 combinational latch loops in the design through latch input
+
+
+
+------------------------------------------------------------------------------------------------
+| Design Timing Summary
+| ---------------------
+------------------------------------------------------------------------------------------------
+
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+    -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+      3.930        0.000                      0                   40        0.073        0.000                      0                   30        2.225        0.000                       0                    16  
+
+
+All user specified timing constraints are met.
+
+
+------------------------------------------------------------------------------------------------
+| Clock Summary
+| -------------
+------------------------------------------------------------------------------------------------
+
+Clock      Waveform(ns)         Period(ns)      Frequency(MHz)
+-----      ------------         ----------      --------------
+claim_clk  {0.000 2.500}        5.000           200.000         
+
+
+------------------------------------------------------------------------------------------------
+| Intra Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+-----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+claim_clk           3.930        0.000                      0                   40        0.073        0.000                      0                   30        2.225        0.000                       0                    16  
+
+
+------------------------------------------------------------------------------------------------
+| Inter Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| Other Path Groups Table
+| -----------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------    ----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| User Ignored Path Table
+| -----------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock    
+----------    ----------    --------    
+(none)                      claim_clk     
+
+
+------------------------------------------------------------------------------------------------
+| Unconstrained Path Table
+| ------------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock    
+----------    ----------    --------    
+(none)        claim_clk                   
+
+
+------------------------------------------------------------------------------------------------
+| Timing Details
+| --------------
+------------------------------------------------------------------------------------------------
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  claim_clk
+  To Clock:  claim_clk
+
+Setup :            0  Failing Endpoints,  Worst Slack        3.930ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.073ns,  Total Violation        0.000ns
+PW    :            0  Failing Endpoints,  Worst Slack        2.225ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             3.930ns  (required time - arrival time)
+  Source:                 start
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            phase_reg[0]/R
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        0.481ns  (logic 0.076ns (15.800%)  route 0.405ns (84.200%))
+  Logic Levels:           2  (LUT3=1 LUT6=1)
+  Input Delay:            0.500ns
+  Clock Path Skew:        0.020ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns = ( 5.020 - 5.000 ) 
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 r  start
+                         net (fo=6, unset)            0.000     0.500    start
+                         LUT3 (Prop_LUT3_I2_O)        0.038     0.538 f  op_code[3]_i_3/O
+                         net (fo=8, unplaced)         0.213     0.751    op_code[3]_i_3_n_0
+                         LUT6 (Prop_LUT6_I5_O)        0.038     0.789 r  phase[2]_i_1/O
+                         net (fo=3, unplaced)         0.192     0.981    phase[2]_i_1_n_0
+                         FDRE                                         r  phase_reg[0]/R
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                                                      0.000     5.000 r  clk
+                         net (fo=15, unset)           0.020     5.020    clk
+                         FDRE                                         r  phase_reg[0]/C
+                         clock pessimism              0.000     5.020    <hidden>
+                         clock uncertainty           -0.035     4.985    <hidden>
+                         FDRE (Setup_FDRE_C_R)       -0.074     4.911    phase_reg[0]
+  -------------------------------------------------------------------
+                         required time                          4.911    <hidden>
+                         arrival time                          -0.981    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  3.930    <hidden>
+
+Slack (MET) :             3.930ns  (required time - arrival time)
+  Source:                 start
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            phase_reg[1]/R
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        0.481ns  (logic 0.076ns (15.800%)  route 0.405ns (84.200%))
+  Logic Levels:           2  (LUT3=1 LUT6=1)
+  Input Delay:            0.500ns
+  Clock Path Skew:        0.020ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns = ( 5.020 - 5.000 ) 
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 r  start
+                         net (fo=6, unset)            0.000     0.500    start
+                         LUT3 (Prop_LUT3_I2_O)        0.038     0.538 f  op_code[3]_i_3/O
+                         net (fo=8, unplaced)         0.213     0.751    op_code[3]_i_3_n_0
+                         LUT6 (Prop_LUT6_I5_O)        0.038     0.789 r  phase[2]_i_1/O
+                         net (fo=3, unplaced)         0.192     0.981    phase[2]_i_1_n_0
+                         FDRE                                         r  phase_reg[1]/R
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                                                      0.000     5.000 r  clk
+                         net (fo=15, unset)           0.020     5.020    clk
+                         FDRE                                         r  phase_reg[1]/C
+                         clock pessimism              0.000     5.020    <hidden>
+                         clock uncertainty           -0.035     4.985    <hidden>
+                         FDRE (Setup_FDRE_C_R)       -0.074     4.911    phase_reg[1]
+  -------------------------------------------------------------------
+                         required time                          4.911    <hidden>
+                         arrival time                          -0.981    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  3.930    <hidden>
+
+Slack (MET) :             3.930ns  (required time - arrival time)
+  Source:                 start
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            phase_reg[2]/R
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        0.481ns  (logic 0.076ns (15.800%)  route 0.405ns (84.200%))
+  Logic Levels:           2  (LUT3=1 LUT6=1)
+  Input Delay:            0.500ns
+  Clock Path Skew:        0.020ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns = ( 5.020 - 5.000 ) 
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 r  start
+                         net (fo=6, unset)            0.000     0.500    start
+                         LUT3 (Prop_LUT3_I2_O)        0.038     0.538 f  op_code[3]_i_3/O
+                         net (fo=8, unplaced)         0.213     0.751    op_code[3]_i_3_n_0
+                         LUT6 (Prop_LUT6_I5_O)        0.038     0.789 r  phase[2]_i_1/O
+                         net (fo=3, unplaced)         0.192     0.981    phase[2]_i_1_n_0
+                         FDRE                                         r  phase_reg[2]/R
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                                                      0.000     5.000 r  clk
+                         net (fo=15, unset)           0.020     5.020    clk
+                         FDRE                                         r  phase_reg[2]/C
+                         clock pessimism              0.000     5.020    <hidden>
+                         clock uncertainty           -0.035     4.985    <hidden>
+                         FDRE (Setup_FDRE_C_R)       -0.074     4.911    phase_reg[2]
+  -------------------------------------------------------------------
+                         required time                          4.911    <hidden>
+                         arrival time                          -0.981    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  3.930    <hidden>
+
+Slack (MET) :             3.996ns  (required time - arrival time)
+  Source:                 engine_done
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            layer_index_reg[0]/CE
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        0.428ns  (logic 0.091ns (21.262%)  route 0.337ns (78.738%))
+  Logic Levels:           2  (LUT2=1 LUT6=1)
+  Input Delay:            0.500ns
+  Clock Path Skew:        0.020ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns = ( 5.020 - 5.000 ) 
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 r  engine_done
+                         net (fo=7, unset)            0.000     0.500    engine_done
+                         LUT2 (Prop_LUT2_I0_O)        0.053     0.553 r  op_valid_i_3/O
+                         net (fo=4, unplaced)         0.197     0.750    busy1
+                         LUT6 (Prop_LUT6_I0_O)        0.038     0.788 r  layer_index[2]_i_2/O
+                         net (fo=2, unplaced)         0.140     0.928    layer_index[2]_i_2_n_0
+                         FDRE                                         r  layer_index_reg[0]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                                                      0.000     5.000 r  clk
+                         net (fo=15, unset)           0.020     5.020    clk
+                         FDRE                                         r  layer_index_reg[0]/C
+                         clock pessimism              0.000     5.020    <hidden>
+                         clock uncertainty           -0.035     4.985    <hidden>
+                         FDRE (Setup_FDRE_C_CE)      -0.061     4.924    layer_index_reg[0]
+  -------------------------------------------------------------------
+                         required time                          4.924    <hidden>
+                         arrival time                          -0.928    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  3.996    <hidden>
+
+Slack (MET) :             3.996ns  (required time - arrival time)
+  Source:                 engine_done
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            layer_index_reg[2]/CE
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        0.428ns  (logic 0.091ns (21.262%)  route 0.337ns (78.738%))
+  Logic Levels:           2  (LUT2=1 LUT6=1)
+  Input Delay:            0.500ns
+  Clock Path Skew:        0.020ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns = ( 5.020 - 5.000 ) 
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 r  engine_done
+                         net (fo=7, unset)            0.000     0.500    engine_done
+                         LUT2 (Prop_LUT2_I0_O)        0.053     0.553 r  op_valid_i_3/O
+                         net (fo=4, unplaced)         0.197     0.750    busy1
+                         LUT6 (Prop_LUT6_I0_O)        0.038     0.788 r  layer_index[2]_i_2/O
+                         net (fo=2, unplaced)         0.140     0.928    layer_index[2]_i_2_n_0
+                         FDRE                                         r  layer_index_reg[2]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                                                      0.000     5.000 r  clk
+                         net (fo=15, unset)           0.020     5.020    clk
+                         FDRE                                         r  layer_index_reg[2]/C
+                         clock pessimism              0.000     5.020    <hidden>
+                         clock uncertainty           -0.035     4.985    <hidden>
+                         FDRE (Setup_FDRE_C_CE)      -0.061     4.924    layer_index_reg[2]
+  -------------------------------------------------------------------
+                         required time                          4.924    <hidden>
+                         arrival time                          -0.928    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  3.996    <hidden>
+
+Slack (MET) :             4.114ns  (required time - arrival time)
+  Source:                 engine_done
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            layer_index_reg[1]/D
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        0.396ns  (logic 0.163ns (41.162%)  route 0.233ns (58.838%))
+  Logic Levels:           2  (LUT6=2)
+  Input Delay:            0.500ns
+  Clock Path Skew:        0.020ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns = ( 5.020 - 5.000 ) 
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 r  engine_done
+                         net (fo=7, unset)            0.000     0.500    engine_done
+                         LUT6 (Prop_LUT6_I1_O)        0.125     0.625 r  layer_index[1]_i_3/O
+                         net (fo=1, unplaced)         0.185     0.810    layer_index[1]_i_3_n_0
+                         LUT6 (Prop_LUT6_I4_O)        0.038     0.848 r  layer_index[1]_i_1/O
+                         net (fo=1, unplaced)         0.048     0.896    layer_index[1]_i_1_n_0
+                         FDRE                                         r  layer_index_reg[1]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                                                      0.000     5.000 r  clk
+                         net (fo=15, unset)           0.020     5.020    clk
+                         FDRE                                         r  layer_index_reg[1]/C
+                         clock pessimism              0.000     5.020    <hidden>
+                         clock uncertainty           -0.035     4.985    <hidden>
+                         FDRE (Setup_FDRE_C_D)        0.025     5.010    layer_index_reg[1]
+  -------------------------------------------------------------------
+                         required time                          5.010    <hidden>
+                         arrival time                          -0.896    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  4.114    <hidden>
+
+Slack (MET) :             4.122ns  (required time - arrival time)
+  Source:                 engine_done
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            op_code_reg[0]/CE
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        0.302ns  (logic 0.150ns (49.669%)  route 0.152ns (50.331%))
+  Logic Levels:           1  (LUT6=1)
+  Input Delay:            0.500ns
+  Clock Path Skew:        0.020ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns = ( 5.020 - 5.000 ) 
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 r  engine_done
+                         net (fo=7, unset)            0.000     0.500    engine_done
+                         LUT6 (Prop_LUT6_I1_O)        0.150     0.650 r  op_code[3]_i_1/O
+                         net (fo=4, unplaced)         0.152     0.802    op_code[3]_i_1_n_0
+                         FDRE                                         r  op_code_reg[0]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                                                      0.000     5.000 r  clk
+                         net (fo=15, unset)           0.020     5.020    clk
+                         FDRE                                         r  op_code_reg[0]/C
+                         clock pessimism              0.000     5.020    <hidden>
+                         clock uncertainty           -0.035     4.985    <hidden>
+                         FDRE (Setup_FDRE_C_CE)      -0.061     4.924    op_code_reg[0]
+  -------------------------------------------------------------------
+                         required time                          4.924    <hidden>
+                         arrival time                          -0.802    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  4.122    <hidden>
+
+Slack (MET) :             4.122ns  (required time - arrival time)
+  Source:                 engine_done
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            op_code_reg[1]/CE
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        0.302ns  (logic 0.150ns (49.669%)  route 0.152ns (50.331%))
+  Logic Levels:           1  (LUT6=1)
+  Input Delay:            0.500ns
+  Clock Path Skew:        0.020ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns = ( 5.020 - 5.000 ) 
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 r  engine_done
+                         net (fo=7, unset)            0.000     0.500    engine_done
+                         LUT6 (Prop_LUT6_I1_O)        0.150     0.650 r  op_code[3]_i_1/O
+                         net (fo=4, unplaced)         0.152     0.802    op_code[3]_i_1_n_0
+                         FDRE                                         r  op_code_reg[1]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                                                      0.000     5.000 r  clk
+                         net (fo=15, unset)           0.020     5.020    clk
+                         FDRE                                         r  op_code_reg[1]/C
+                         clock pessimism              0.000     5.020    <hidden>
+                         clock uncertainty           -0.035     4.985    <hidden>
+                         FDRE (Setup_FDRE_C_CE)      -0.061     4.924    op_code_reg[1]
+  -------------------------------------------------------------------
+                         required time                          4.924    <hidden>
+                         arrival time                          -0.802    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  4.122    <hidden>
+
+Slack (MET) :             4.122ns  (required time - arrival time)
+  Source:                 engine_done
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            op_code_reg[2]/CE
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        0.302ns  (logic 0.150ns (49.669%)  route 0.152ns (50.331%))
+  Logic Levels:           1  (LUT6=1)
+  Input Delay:            0.500ns
+  Clock Path Skew:        0.020ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns = ( 5.020 - 5.000 ) 
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 r  engine_done
+                         net (fo=7, unset)            0.000     0.500    engine_done
+                         LUT6 (Prop_LUT6_I1_O)        0.150     0.650 r  op_code[3]_i_1/O
+                         net (fo=4, unplaced)         0.152     0.802    op_code[3]_i_1_n_0
+                         FDRE                                         r  op_code_reg[2]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                                                      0.000     5.000 r  clk
+                         net (fo=15, unset)           0.020     5.020    clk
+                         FDRE                                         r  op_code_reg[2]/C
+                         clock pessimism              0.000     5.020    <hidden>
+                         clock uncertainty           -0.035     4.985    <hidden>
+                         FDRE (Setup_FDRE_C_CE)      -0.061     4.924    op_code_reg[2]
+  -------------------------------------------------------------------
+                         required time                          4.924    <hidden>
+                         arrival time                          -0.802    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  4.122    <hidden>
+
+Slack (MET) :             4.122ns  (required time - arrival time)
+  Source:                 engine_done
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            op_code_reg[3]/CE
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        0.302ns  (logic 0.150ns (49.669%)  route 0.152ns (50.331%))
+  Logic Levels:           1  (LUT6=1)
+  Input Delay:            0.500ns
+  Clock Path Skew:        0.020ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns = ( 5.020 - 5.000 ) 
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 r  engine_done
+                         net (fo=7, unset)            0.000     0.500    engine_done
+                         LUT6 (Prop_LUT6_I1_O)        0.150     0.650 r  op_code[3]_i_1/O
+                         net (fo=4, unplaced)         0.152     0.802    op_code[3]_i_1_n_0
+                         FDRE                                         r  op_code_reg[3]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                                                      0.000     5.000 r  clk
+                         net (fo=15, unset)           0.020     5.020    clk
+                         FDRE                                         r  op_code_reg[3]/C
+                         clock pessimism              0.000     5.020    <hidden>
+                         clock uncertainty           -0.035     4.985    <hidden>
+                         FDRE (Setup_FDRE_C_CE)      -0.061     4.924    op_code_reg[3]
+  -------------------------------------------------------------------
+                         required time                          4.924    <hidden>
+                         arrival time                          -0.802    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  4.122    <hidden>
+
+
+
+
+
+Min Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.073ns  (arrival time - required time)
+  Source:                 layer_index_reg[0]/C
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            layer_index_reg[0]/D
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (claim_clk rise@0.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        0.125ns  (logic 0.061ns (48.800%)  route 0.064ns (51.200%))
+  Logic Levels:           1  (LUT4=1)
+  Clock Path Skew:        0.006ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.012ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.012     0.012    clk
+                         FDRE                                         r  layer_index_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 f  layer_index_reg[0]/Q
+                         net (fo=3, unplaced)         0.048     0.098    layer_index[0]
+                         LUT4 (Prop_LUT4_I3_O)        0.023     0.121 r  layer_index[0]_i_1/O
+                         net (fo=1, unplaced)         0.016     0.137    layer_index[0]_i_1_n_0
+                         FDRE                                         r  layer_index_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.018     0.018    clk
+                         FDRE                                         r  layer_index_reg[0]/C
+                         clock pessimism              0.000     0.018    <hidden>
+                         FDRE (Hold_FDRE_C_D)         0.046     0.064    layer_index_reg[0]
+  -------------------------------------------------------------------
+                         required time                         -0.064    <hidden>
+                         arrival time                           0.137    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.073    <hidden>
+
+Slack (MET) :             0.079ns  (arrival time - required time)
+  Source:                 phase_reg[0]/C
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            op_code_reg[0]/D
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (claim_clk rise@0.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        0.131ns  (logic 0.061ns (46.565%)  route 0.070ns (53.435%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Path Skew:        0.006ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.012ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.012     0.012    clk
+                         FDRE                                         r  phase_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 f  phase_reg[0]/Q
+                         net (fo=5, unplaced)         0.054     0.104    phase[0]
+                         LUT6 (Prop_LUT6_I5_O)        0.023     0.127 r  op_code[0]_i_1/O
+                         net (fo=1, unplaced)         0.016     0.143    op_code[0]_i_1_n_0
+                         FDRE                                         r  op_code_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.018     0.018    clk
+                         FDRE                                         r  op_code_reg[0]/C
+                         clock pessimism              0.000     0.018    <hidden>
+                         FDRE (Hold_FDRE_C_D)         0.046     0.064    op_code_reg[0]
+  -------------------------------------------------------------------
+                         required time                         -0.064    <hidden>
+                         arrival time                           0.143    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.079    <hidden>
+
+Slack (MET) :             0.084ns  (arrival time - required time)
+  Source:                 waiting_reg/C
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            busy_reg/D
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (claim_clk rise@0.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        0.136ns  (logic 0.061ns (44.853%)  route 0.075ns (55.147%))
+  Logic Levels:           1  (LUT5=1)
+  Clock Path Skew:        0.006ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.012ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.012     0.012    clk
+                         FDRE                                         r  waiting_reg/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 f  waiting_reg/Q
+                         net (fo=8, unplaced)         0.059     0.109    waiting
+                         LUT5 (Prop_LUT5_I3_O)        0.023     0.132 r  busy_i_2/O
+                         net (fo=1, unplaced)         0.016     0.148    busy_i_2_n_0
+                         FDRE                                         r  busy_reg/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.018     0.018    clk
+                         FDRE                                         r  busy_reg/C
+                         clock pessimism              0.000     0.018    <hidden>
+                         FDRE (Hold_FDRE_C_D)         0.046     0.064    busy_reg
+  -------------------------------------------------------------------
+                         required time                         -0.064    <hidden>
+                         arrival time                           0.148    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.084    <hidden>
+
+Slack (MET) :             0.084ns  (arrival time - required time)
+  Source:                 layer_index_reg[1]/C
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            layer_index_reg[2]/D
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (claim_clk rise@0.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        0.136ns  (logic 0.073ns (53.676%)  route 0.063ns (46.324%))
+  Logic Levels:           1  (LUT4=1)
+  Clock Path Skew:        0.006ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.012ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.012     0.012    clk
+                         FDRE                                         r  layer_index_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 r  layer_index_reg[1]/Q
+                         net (fo=2, unplaced)         0.047     0.097    layer_index[1]
+                         LUT4 (Prop_LUT4_I1_O)        0.035     0.132 r  layer_index[2]_i_3/O
+                         net (fo=1, unplaced)         0.016     0.148    layer_index[2]_i_3_n_0
+                         FDRE                                         r  layer_index_reg[2]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.018     0.018    clk
+                         FDRE                                         r  layer_index_reg[2]/C
+                         clock pessimism              0.000     0.018    <hidden>
+                         FDRE (Hold_FDRE_C_D)         0.046     0.064    layer_index_reg[2]
+  -------------------------------------------------------------------
+                         required time                         -0.064    <hidden>
+                         arrival time                           0.148    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.084    <hidden>
+
+Slack (MET) :             0.089ns  (arrival time - required time)
+  Source:                 op_code_reg[2]/C
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            op_code_reg[2]/D
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (claim_clk rise@0.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        0.141ns  (logic 0.079ns (56.028%)  route 0.062ns (43.972%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Path Skew:        0.006ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.012ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.012     0.012    clk
+                         FDRE                                         r  op_code_reg[2]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 r  op_code_reg[2]/Q
+                         net (fo=2, unplaced)         0.046     0.096    op_code[2]
+                         LUT6 (Prop_LUT6_I2_O)        0.041     0.137 r  op_code[2]_i_1/O
+                         net (fo=1, unplaced)         0.016     0.153    op_code[2]_i_1_n_0
+                         FDRE                                         r  op_code_reg[2]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.018     0.018    clk
+                         FDRE                                         r  op_code_reg[2]/C
+                         clock pessimism              0.000     0.018    <hidden>
+                         FDRE (Hold_FDRE_C_D)         0.046     0.064    op_code_reg[2]
+  -------------------------------------------------------------------
+                         required time                         -0.064    <hidden>
+                         arrival time                           0.153    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.089    <hidden>
+
+Slack (MET) :             0.090ns  (arrival time - required time)
+  Source:                 phase_reg[0]/C
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            phase_reg[2]/D
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (claim_clk rise@0.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        0.142ns  (logic 0.072ns (50.704%)  route 0.070ns (49.296%))
+  Logic Levels:           1  (LUT3=1)
+  Clock Path Skew:        0.006ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.012ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.012     0.012    clk
+                         FDRE                                         r  phase_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 r  phase_reg[0]/Q
+                         net (fo=5, unplaced)         0.054     0.104    phase[0]
+                         LUT3 (Prop_LUT3_I1_O)        0.034     0.138 r  phase[2]_i_3/O
+                         net (fo=1, unplaced)         0.016     0.154    p_1_in[2]
+                         FDRE                                         r  phase_reg[2]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.018     0.018    clk
+                         FDRE                                         r  phase_reg[2]/C
+                         clock pessimism              0.000     0.018    <hidden>
+                         FDRE (Hold_FDRE_C_D)         0.046     0.064    phase_reg[2]
+  -------------------------------------------------------------------
+                         required time                         -0.064    <hidden>
+                         arrival time                           0.154    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.090    <hidden>
+
+Slack (MET) :             0.091ns  (arrival time - required time)
+  Source:                 op_code_reg[1]/C
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            op_code_reg[1]/D
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (claim_clk rise@0.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        0.143ns  (logic 0.079ns (55.245%)  route 0.064ns (44.755%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Path Skew:        0.006ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.012ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.012     0.012    clk
+                         FDRE                                         r  op_code_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 r  op_code_reg[1]/Q
+                         net (fo=3, unplaced)         0.048     0.098    op_code[1]
+                         LUT6 (Prop_LUT6_I5_O)        0.041     0.139 r  op_code[1]_i_1/O
+                         net (fo=1, unplaced)         0.016     0.155    op_code[1]_i_1_n_0
+                         FDRE                                         r  op_code_reg[1]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.018     0.018    clk
+                         FDRE                                         r  op_code_reg[1]/C
+                         clock pessimism              0.000     0.018    <hidden>
+                         FDRE (Hold_FDRE_C_D)         0.046     0.064    op_code_reg[1]
+  -------------------------------------------------------------------
+                         required time                         -0.064    <hidden>
+                         arrival time                           0.155    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.091    <hidden>
+
+Slack (MET) :             0.091ns  (arrival time - required time)
+  Source:                 phase_reg[0]/C
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            phase_reg[0]/D
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (claim_clk rise@0.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        0.143ns  (logic 0.052ns (36.364%)  route 0.091ns (63.636%))
+  Logic Levels:           1  (LUT1=1)
+  Clock Path Skew:        0.006ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.012ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.012     0.012    clk
+                         FDRE                                         r  phase_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 f  phase_reg[0]/Q
+                         net (fo=5, unplaced)         0.075     0.125    phase[0]
+                         LUT1 (Prop_LUT1_I0_O)        0.014     0.139 r  phase[0]_i_1/O
+                         net (fo=1, unplaced)         0.016     0.155    p_1_in[0]
+                         FDRE                                         r  phase_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.018     0.018    clk
+                         FDRE                                         r  phase_reg[0]/C
+                         clock pessimism              0.000     0.018    <hidden>
+                         FDRE (Hold_FDRE_C_D)         0.046     0.064    phase_reg[0]
+  -------------------------------------------------------------------
+                         required time                         -0.064    <hidden>
+                         arrival time                           0.155    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.091    <hidden>
+
+Slack (MET) :             0.094ns  (arrival time - required time)
+  Source:                 busy_reg/C
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            skip_q_reg/D
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (claim_clk rise@0.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        0.146ns  (logic 0.072ns (49.315%)  route 0.074ns (50.685%))
+  Logic Levels:           1  (LUT4=1)
+  Clock Path Skew:        0.006ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.012ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.012     0.012    clk
+                         FDRE                                         r  busy_reg/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 r  busy_reg/Q
+                         net (fo=7, unplaced)         0.058     0.108    busy
+                         LUT4 (Prop_LUT4_I2_O)        0.034     0.142 r  skip_q_i_1/O
+                         net (fo=1, unplaced)         0.016     0.158    skip_q_i_1_n_0
+                         FDRE                                         r  skip_q_reg/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.018     0.018    clk
+                         FDRE                                         r  skip_q_reg/C
+                         clock pessimism              0.000     0.018    <hidden>
+                         FDRE (Hold_FDRE_C_D)         0.046     0.064    skip_q_reg
+  -------------------------------------------------------------------
+                         required time                         -0.064    <hidden>
+                         arrival time                           0.158    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.094    <hidden>
+
+Slack (MET) :             0.096ns  (arrival time - required time)
+  Source:                 busy_reg/C
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            done_reg/D
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (claim_clk rise@0.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        0.148ns  (logic 0.073ns (49.324%)  route 0.075ns (50.676%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Path Skew:        0.006ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.012ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.012     0.012    clk
+                         FDRE                                         r  busy_reg/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 r  busy_reg/Q
+                         net (fo=7, unplaced)         0.059     0.109    busy
+                         LUT6 (Prop_LUT6_I4_O)        0.035     0.144 r  done_i_1/O
+                         net (fo=1, unplaced)         0.016     0.160    done_i_1_n_0
+                         FDRE                                         r  done_reg/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.018     0.018    clk
+                         FDRE                                         r  done_reg/C
+                         clock pessimism              0.000     0.018    <hidden>
+                         FDRE (Hold_FDRE_C_D)         0.046     0.064    done_reg
+  -------------------------------------------------------------------
+                         required time                         -0.064    <hidden>
+                         arrival time                           0.160    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.096    <hidden>
+
+
+
+
+
+Pulse Width Checks
+--------------------------------------------------------------------------------------
+Clock Name:         claim_clk
+Waveform(ns):       { 0.000 2.500 }
+Period(ns):         5.000
+Sources:            { clk }
+
+Check Type        Corner  Lib Pin  Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location  Pin
+Min Period        n/a     FDRE/C   n/a            0.550         5.000       4.450                busy_reg/C
+Min Period        n/a     FDRE/C   n/a            0.550         5.000       4.450                done_reg/C
+Min Period        n/a     FDRE/C   n/a            0.550         5.000       4.450                in_final_reg/C
+Min Period        n/a     FDRE/C   n/a            0.550         5.000       4.450                layer_index_reg[0]/C
+Min Period        n/a     FDRE/C   n/a            0.550         5.000       4.450                layer_index_reg[1]/C
+Min Period        n/a     FDRE/C   n/a            0.550         5.000       4.450                layer_index_reg[2]/C
+Min Period        n/a     FDRE/C   n/a            0.550         5.000       4.450                op_code_reg[0]/C
+Min Period        n/a     FDRE/C   n/a            0.550         5.000       4.450                op_code_reg[1]/C
+Min Period        n/a     FDRE/C   n/a            0.550         5.000       4.450                op_code_reg[2]/C
+Min Period        n/a     FDRE/C   n/a            0.550         5.000       4.450                op_code_reg[3]/C
+Low Pulse Width   Slow    FDRE/C   n/a            0.275         2.500       2.225                busy_reg/C
+Low Pulse Width   Fast    FDRE/C   n/a            0.275         2.500       2.225                busy_reg/C
+Low Pulse Width   Slow    FDRE/C   n/a            0.275         2.500       2.225                done_reg/C
+Low Pulse Width   Fast    FDRE/C   n/a            0.275         2.500       2.225                done_reg/C
+Low Pulse Width   Slow    FDRE/C   n/a            0.275         2.500       2.225                in_final_reg/C
+Low Pulse Width   Fast    FDRE/C   n/a            0.275         2.500       2.225                in_final_reg/C
+Low Pulse Width   Slow    FDRE/C   n/a            0.275         2.500       2.225                layer_index_reg[0]/C
+Low Pulse Width   Fast    FDRE/C   n/a            0.275         2.500       2.225                layer_index_reg[0]/C
+Low Pulse Width   Slow    FDRE/C   n/a            0.275         2.500       2.225                layer_index_reg[1]/C
+Low Pulse Width   Fast    FDRE/C   n/a            0.275         2.500       2.225                layer_index_reg[1]/C
+High Pulse Width  Slow    FDRE/C   n/a            0.275         2.500       2.225                busy_reg/C
+High Pulse Width  Fast    FDRE/C   n/a            0.275         2.500       2.225                busy_reg/C
+High Pulse Width  Slow    FDRE/C   n/a            0.275         2.500       2.225                done_reg/C
+High Pulse Width  Fast    FDRE/C   n/a            0.275         2.500       2.225                done_reg/C
+High Pulse Width  Slow    FDRE/C   n/a            0.275         2.500       2.225                in_final_reg/C
+High Pulse Width  Fast    FDRE/C   n/a            0.275         2.500       2.225                in_final_reg/C
+High Pulse Width  Slow    FDRE/C   n/a            0.275         2.500       2.225                layer_index_reg[0]/C
+High Pulse Width  Fast    FDRE/C   n/a            0.275         2.500       2.225                layer_index_reg[0]/C
+High Pulse Width  Slow    FDRE/C   n/a            0.275         2.500       2.225                layer_index_reg[1]/C
+High Pulse Width  Fast    FDRE/C   n/a            0.275         2.500       2.225                layer_index_reg[1]/C
+
+
+
+--------------------------------------------------------------------------------------
+Path Group:  (none)
+From Clock:  
+  To Clock:  claim_clk
+
+Max Delay            20 Endpoints
+Min Delay            20 Endpoints
+--------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            phase_reg[0]/R
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             (none)
+  Path Type:              Setup (Max at Slow Process Corner)
+  Data Path Delay:        0.533ns  (logic 0.128ns (24.015%)  route 0.405ns (75.985%))
+  Logic Levels:           2  (LUT3=1 LUT6=1)
+  Clock Path Skew:        0.020ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 f  rst_n
+                         net (fo=5, unset)            0.000     0.000    rst_n
+                         LUT3 (Prop_LUT3_I0_O)        0.090     0.090 f  op_code[3]_i_3/O
+                         net (fo=8, unplaced)         0.213     0.303    op_code[3]_i_3_n_0
+                         LUT6 (Prop_LUT6_I5_O)        0.038     0.341 r  phase[2]_i_1/O
+                         net (fo=3, unplaced)         0.192     0.533    phase[2]_i_1_n_0
+                         FDRE                                         r  phase_reg[0]/R
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.020     0.020    clk
+                         FDRE                                         r  phase_reg[0]/C
+
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            phase_reg[1]/R
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             (none)
+  Path Type:              Setup (Max at Slow Process Corner)
+  Data Path Delay:        0.533ns  (logic 0.128ns (24.015%)  route 0.405ns (75.985%))
+  Logic Levels:           2  (LUT3=1 LUT6=1)
+  Clock Path Skew:        0.020ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 f  rst_n
+                         net (fo=5, unset)            0.000     0.000    rst_n
+                         LUT3 (Prop_LUT3_I0_O)        0.090     0.090 f  op_code[3]_i_3/O
+                         net (fo=8, unplaced)         0.213     0.303    op_code[3]_i_3_n_0
+                         LUT6 (Prop_LUT6_I5_O)        0.038     0.341 r  phase[2]_i_1/O
+                         net (fo=3, unplaced)         0.192     0.533    phase[2]_i_1_n_0
+                         FDRE                                         r  phase_reg[1]/R
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.020     0.020    clk
+                         FDRE                                         r  phase_reg[1]/C
+
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            phase_reg[2]/R
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             (none)
+  Path Type:              Setup (Max at Slow Process Corner)
+  Data Path Delay:        0.533ns  (logic 0.128ns (24.015%)  route 0.405ns (75.985%))
+  Logic Levels:           2  (LUT3=1 LUT6=1)
+  Clock Path Skew:        0.020ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 f  rst_n
+                         net (fo=5, unset)            0.000     0.000    rst_n
+                         LUT3 (Prop_LUT3_I0_O)        0.090     0.090 f  op_code[3]_i_3/O
+                         net (fo=8, unplaced)         0.213     0.303    op_code[3]_i_3_n_0
+                         LUT6 (Prop_LUT6_I5_O)        0.038     0.341 r  phase[2]_i_1/O
+                         net (fo=3, unplaced)         0.192     0.533    phase[2]_i_1_n_0
+                         FDRE                                         r  phase_reg[2]/R
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.020     0.020    clk
+                         FDRE                                         r  phase_reg[2]/C
+
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            waiting_reg/D
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             (none)
+  Path Type:              Setup (Max at Slow Process Corner)
+  Data Path Delay:        0.421ns  (logic 0.160ns (38.005%)  route 0.261ns (61.995%))
+  Logic Levels:           2  (LUT3=1 LUT5=1)
+  Clock Path Skew:        0.020ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  rst_n
+                         net (fo=5, unset)            0.000     0.000    rst_n
+                         LUT3 (Prop_LUT3_I0_O)        0.090     0.090 r  op_code[3]_i_3/O
+                         net (fo=8, unplaced)         0.213     0.303    op_code[3]_i_3_n_0
+                         LUT5 (Prop_LUT5_I0_O)        0.070     0.373 r  waiting_i_1/O
+                         net (fo=1, unplaced)         0.048     0.421    waiting_i_1_n_0
+                         FDRE                                         r  waiting_reg/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.020     0.020    clk
+                         FDRE                                         r  waiting_reg/C
+
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            in_final_reg/D
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             (none)
+  Path Type:              Setup (Max at Slow Process Corner)
+  Data Path Delay:        0.389ns  (logic 0.128ns (32.905%)  route 0.261ns (67.095%))
+  Logic Levels:           2  (LUT3=1 LUT6=1)
+  Clock Path Skew:        0.020ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  rst_n
+                         net (fo=5, unset)            0.000     0.000    rst_n
+                         LUT3 (Prop_LUT3_I0_O)        0.090     0.090 r  op_code[3]_i_3/O
+                         net (fo=8, unplaced)         0.213     0.303    op_code[3]_i_3_n_0
+                         LUT6 (Prop_LUT6_I5_O)        0.038     0.341 r  in_final_i_1/O
+                         net (fo=1, unplaced)         0.048     0.389    in_final_i_1_n_0
+                         FDRE                                         r  in_final_reg/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.020     0.020    clk
+                         FDRE                                         r  in_final_reg/C
+
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            op_code_reg[0]/D
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             (none)
+  Path Type:              Setup (Max at Slow Process Corner)
+  Data Path Delay:        0.389ns  (logic 0.128ns (32.905%)  route 0.261ns (67.095%))
+  Logic Levels:           2  (LUT3=1 LUT6=1)
+  Clock Path Skew:        0.020ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  rst_n
+                         net (fo=5, unset)            0.000     0.000    rst_n
+                         LUT3 (Prop_LUT3_I0_O)        0.090     0.090 r  op_code[3]_i_3/O
+                         net (fo=8, unplaced)         0.213     0.303    op_code[3]_i_3_n_0
+                         LUT6 (Prop_LUT6_I0_O)        0.038     0.341 r  op_code[0]_i_1/O
+                         net (fo=1, unplaced)         0.048     0.389    op_code[0]_i_1_n_0
+                         FDRE                                         r  op_code_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.020     0.020    clk
+                         FDRE                                         r  op_code_reg[0]/C
+
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            layer_index_reg[1]/D
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             (none)
+  Path Type:              Setup (Max at Slow Process Corner)
+  Data Path Delay:        0.356ns  (logic 0.143ns (40.169%)  route 0.213ns (59.831%))
+  Logic Levels:           2  (LUT3=1 LUT6=1)
+  Clock Path Skew:        0.020ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  rst_n
+                         net (fo=5, unset)            0.000     0.000    rst_n
+                         LUT3 (Prop_LUT3_I0_O)        0.090     0.090 r  op_code[3]_i_3/O
+                         net (fo=8, unplaced)         0.165     0.255    op_code[3]_i_3_n_0
+                         LUT6 (Prop_LUT6_I2_O)        0.053     0.308 r  layer_index[1]_i_1/O
+                         net (fo=1, unplaced)         0.048     0.356    layer_index[1]_i_1_n_0
+                         FDRE                                         r  layer_index_reg[1]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.020     0.020    clk
+                         FDRE                                         r  layer_index_reg[1]/C
+
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            op_code_reg[1]/D
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             (none)
+  Path Type:              Setup (Max at Slow Process Corner)
+  Data Path Delay:        0.356ns  (logic 0.143ns (40.169%)  route 0.213ns (59.831%))
+  Logic Levels:           2  (LUT3=1 LUT6=1)
+  Clock Path Skew:        0.020ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  rst_n
+                         net (fo=5, unset)            0.000     0.000    rst_n
+                         LUT3 (Prop_LUT3_I0_O)        0.090     0.090 r  op_code[3]_i_3/O
+                         net (fo=8, unplaced)         0.165     0.255    op_code[3]_i_3_n_0
+                         LUT6 (Prop_LUT6_I1_O)        0.053     0.308 r  op_code[1]_i_1/O
+                         net (fo=1, unplaced)         0.048     0.356    op_code[1]_i_1_n_0
+                         FDRE                                         r  op_code_reg[1]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.020     0.020    clk
+                         FDRE                                         r  op_code_reg[1]/C
+
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            op_code_reg[2]/D
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             (none)
+  Path Type:              Setup (Max at Slow Process Corner)
+  Data Path Delay:        0.356ns  (logic 0.143ns (40.169%)  route 0.213ns (59.831%))
+  Logic Levels:           2  (LUT3=1 LUT6=1)
+  Clock Path Skew:        0.020ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  rst_n
+                         net (fo=5, unset)            0.000     0.000    rst_n
+                         LUT3 (Prop_LUT3_I0_O)        0.090     0.090 r  op_code[3]_i_3/O
+                         net (fo=8, unplaced)         0.165     0.255    op_code[3]_i_3_n_0
+                         LUT6 (Prop_LUT6_I3_O)        0.053     0.308 r  op_code[2]_i_1/O
+                         net (fo=1, unplaced)         0.048     0.356    op_code[2]_i_1_n_0
+                         FDRE                                         r  op_code_reg[2]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.020     0.020    clk
+                         FDRE                                         r  op_code_reg[2]/C
+
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            op_code_reg[3]/D
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             (none)
+  Path Type:              Setup (Max at Slow Process Corner)
+  Data Path Delay:        0.356ns  (logic 0.143ns (40.169%)  route 0.213ns (59.831%))
+  Logic Levels:           2  (LUT3=1 LUT6=1)
+  Clock Path Skew:        0.020ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  rst_n
+                         net (fo=5, unset)            0.000     0.000    rst_n
+                         LUT3 (Prop_LUT3_I0_O)        0.090     0.090 r  op_code[3]_i_3/O
+                         net (fo=8, unplaced)         0.165     0.255    op_code[3]_i_3_n_0
+                         LUT6 (Prop_LUT6_I0_O)        0.053     0.308 r  op_code[3]_i_2/O
+                         net (fo=1, unplaced)         0.048     0.356    op_code[3]_i_2_n_0
+                         FDRE                                         r  op_code_reg[3]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.020     0.020    clk
+                         FDRE                                         r  op_code_reg[3]/C
+
+
+
+
+
+Min Delay Paths
+--------------------------------------------------------------------------------------
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            done_reg/D
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             (none)
+  Path Type:              Hold (Min at Fast Process Corner)
+  Data Path Delay:        0.039ns  (logic 0.023ns (58.974%)  route 0.016ns (41.026%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Path Skew:        0.018ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  rst_n
+                         net (fo=5, unset)            0.000     0.000    rst_n
+                         LUT6 (Prop_LUT6_I5_O)        0.023     0.023 r  done_i_1/O
+                         net (fo=1, unplaced)         0.016     0.039    done_i_1_n_0
+                         FDRE                                         r  done_reg/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.018     0.018    clk
+                         FDRE                                         r  done_reg/C
+
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            op_valid_reg/D
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             (none)
+  Path Type:              Hold (Min at Fast Process Corner)
+  Data Path Delay:        0.057ns  (logic 0.041ns (71.930%)  route 0.016ns (28.070%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Path Skew:        0.018ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  rst_n
+                         net (fo=5, unset)            0.000     0.000    rst_n
+                         LUT6 (Prop_LUT6_I2_O)        0.041     0.041 r  op_valid_i_1/O
+                         net (fo=1, unplaced)         0.016     0.057    op_valid_i_1_n_0
+                         FDRE                                         r  op_valid_reg/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.018     0.018    clk
+                         FDRE                                         r  op_valid_reg/C
+
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            op_code_reg[0]/CE
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             (none)
+  Path Type:              Hold (Min at Fast Process Corner)
+  Data Path Delay:        0.084ns  (logic 0.023ns (27.381%)  route 0.061ns (72.619%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Path Skew:        0.018ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 f  rst_n
+                         net (fo=5, unset)            0.000     0.000    rst_n
+                         LUT6 (Prop_LUT6_I5_O)        0.023     0.023 r  op_code[3]_i_1/O
+                         net (fo=4, unplaced)         0.061     0.084    op_code[3]_i_1_n_0
+                         FDRE                                         r  op_code_reg[0]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.018     0.018    clk
+                         FDRE                                         r  op_code_reg[0]/C
+
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            op_code_reg[1]/CE
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             (none)
+  Path Type:              Hold (Min at Fast Process Corner)
+  Data Path Delay:        0.084ns  (logic 0.023ns (27.381%)  route 0.061ns (72.619%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Path Skew:        0.018ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 f  rst_n
+                         net (fo=5, unset)            0.000     0.000    rst_n
+                         LUT6 (Prop_LUT6_I5_O)        0.023     0.023 r  op_code[3]_i_1/O
+                         net (fo=4, unplaced)         0.061     0.084    op_code[3]_i_1_n_0
+                         FDRE                                         r  op_code_reg[1]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.018     0.018    clk
+                         FDRE                                         r  op_code_reg[1]/C
+
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            op_code_reg[2]/CE
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             (none)
+  Path Type:              Hold (Min at Fast Process Corner)
+  Data Path Delay:        0.084ns  (logic 0.023ns (27.381%)  route 0.061ns (72.619%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Path Skew:        0.018ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 f  rst_n
+                         net (fo=5, unset)            0.000     0.000    rst_n
+                         LUT6 (Prop_LUT6_I5_O)        0.023     0.023 r  op_code[3]_i_1/O
+                         net (fo=4, unplaced)         0.061     0.084    op_code[3]_i_1_n_0
+                         FDRE                                         r  op_code_reg[2]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.018     0.018    clk
+                         FDRE                                         r  op_code_reg[2]/C
+
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            op_code_reg[3]/CE
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             (none)
+  Path Type:              Hold (Min at Fast Process Corner)
+  Data Path Delay:        0.084ns  (logic 0.023ns (27.381%)  route 0.061ns (72.619%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Path Skew:        0.018ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 f  rst_n
+                         net (fo=5, unset)            0.000     0.000    rst_n
+                         LUT6 (Prop_LUT6_I5_O)        0.023     0.023 r  op_code[3]_i_1/O
+                         net (fo=4, unplaced)         0.061     0.084    op_code[3]_i_1_n_0
+                         FDRE                                         r  op_code_reg[3]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.018     0.018    clk
+                         FDRE                                         r  op_code_reg[3]/C
+
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            busy_reg/R
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             (none)
+  Path Type:              Hold (Min at Fast Process Corner)
+  Data Path Delay:        0.093ns  (logic 0.014ns (15.054%)  route 0.079ns (84.946%))
+  Logic Levels:           1  (LUT1=1)
+  Clock Path Skew:        0.018ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 f  rst_n
+                         net (fo=5, unset)            0.000     0.000    rst_n
+                         LUT1 (Prop_LUT1_I0_O)        0.014     0.014 r  busy_i_1/O
+                         net (fo=2, unplaced)         0.079     0.093    busy_i_1_n_0
+                         FDRE                                         r  busy_reg/R
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.018     0.018    clk
+                         FDRE                                         r  busy_reg/C
+
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            layer_index_reg[0]/R
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             (none)
+  Path Type:              Hold (Min at Fast Process Corner)
+  Data Path Delay:        0.093ns  (logic 0.014ns (15.054%)  route 0.079ns (84.946%))
+  Logic Levels:           1  (LUT3=1)
+  Clock Path Skew:        0.018ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 f  rst_n
+                         net (fo=5, unset)            0.000     0.000    rst_n
+                         LUT3 (Prop_LUT3_I2_O)        0.014     0.014 r  layer_index[2]_i_1/O
+                         net (fo=2, unplaced)         0.079     0.093    layer_index[2]_i_1_n_0
+                         FDRE                                         r  layer_index_reg[0]/R
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.018     0.018    clk
+                         FDRE                                         r  layer_index_reg[0]/C
+
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            layer_index_reg[2]/R
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             (none)
+  Path Type:              Hold (Min at Fast Process Corner)
+  Data Path Delay:        0.093ns  (logic 0.014ns (15.054%)  route 0.079ns (84.946%))
+  Logic Levels:           1  (LUT3=1)
+  Clock Path Skew:        0.018ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 f  rst_n
+                         net (fo=5, unset)            0.000     0.000    rst_n
+                         LUT3 (Prop_LUT3_I2_O)        0.014     0.014 r  layer_index[2]_i_1/O
+                         net (fo=2, unplaced)         0.079     0.093    layer_index[2]_i_1_n_0
+                         FDRE                                         r  layer_index_reg[2]/R
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.018     0.018    clk
+                         FDRE                                         r  layer_index_reg[2]/C
+
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            skip_q_reg/R
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             (none)
+  Path Type:              Hold (Min at Fast Process Corner)
+  Data Path Delay:        0.093ns  (logic 0.014ns (15.054%)  route 0.079ns (84.946%))
+  Logic Levels:           1  (LUT1=1)
+  Clock Path Skew:        0.018ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.018ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 f  rst_n
+                         net (fo=5, unset)            0.000     0.000    rst_n
+                         LUT1 (Prop_LUT1_I0_O)        0.014     0.014 r  busy_i_1/O
+                         net (fo=2, unplaced)         0.079     0.093    busy_i_1_n_0
+                         FDRE                                         r  skip_q_reg/R
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.018     0.018    clk
+                         FDRE                                         r  skip_q_reg/C
+
+
+
+
+
+--------------------------------------------------------------------------------------
+Path Group:  (none)
+From Clock:  claim_clk
+  To Clock:  
+
+Max Delay             0 Endpoints
+Min Delay            10 Endpoints
+--------------------------------------------------------------------------------------
+
+
+Min Delay Paths
+--------------------------------------------------------------------------------------
+Slack:                    inf
+  Source:                 busy_reg/C
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            busy
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.038ns  (logic 0.038ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           0  
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.012     0.012    clk
+                         FDRE                                         r  busy_reg/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 r  busy_reg/Q
+                         net (fo=7, unset)            0.000     0.050    busy
+                                                                      r  busy
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 done_reg/C
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            done
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.038ns  (logic 0.038ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           0  
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.012     0.012    clk
+                         FDRE                                         r  done_reg/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 r  done_reg/Q
+                         net (fo=0)                   0.000     0.050    done
+                                                                      r  done
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 layer_index_reg[0]/C
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            layer_index[0]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.038ns  (logic 0.038ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           0  
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.012     0.012    clk
+                         FDRE                                         r  layer_index_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 r  layer_index_reg[0]/Q
+                         net (fo=3, unset)            0.000     0.050    layer_index[0]
+                                                                      r  layer_index[0]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 layer_index_reg[1]/C
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            layer_index[1]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.038ns  (logic 0.038ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           0  
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.012     0.012    clk
+                         FDRE                                         r  layer_index_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 r  layer_index_reg[1]/Q
+                         net (fo=2, unset)            0.000     0.050    layer_index[1]
+                                                                      r  layer_index[1]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 layer_index_reg[2]/C
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            layer_index[2]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.038ns  (logic 0.038ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           0  
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.012     0.012    clk
+                         FDRE                                         r  layer_index_reg[2]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 r  layer_index_reg[2]/Q
+                         net (fo=9, unset)            0.000     0.050    layer_index[2]
+                                                                      r  layer_index[2]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 op_code_reg[0]/C
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            op_code[0]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.038ns  (logic 0.038ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           0  
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.012     0.012    clk
+                         FDRE                                         r  op_code_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 r  op_code_reg[0]/Q
+                         net (fo=4, unset)            0.000     0.050    op_code[0]
+                                                                      r  op_code[0]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 op_code_reg[1]/C
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            op_code[1]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.038ns  (logic 0.038ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           0  
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.012     0.012    clk
+                         FDRE                                         r  op_code_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 r  op_code_reg[1]/Q
+                         net (fo=3, unset)            0.000     0.050    op_code[1]
+                                                                      r  op_code[1]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 op_code_reg[2]/C
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            op_code[2]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.038ns  (logic 0.038ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           0  
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.012     0.012    clk
+                         FDRE                                         r  op_code_reg[2]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 r  op_code_reg[2]/Q
+                         net (fo=2, unset)            0.000     0.050    op_code[2]
+                                                                      r  op_code[2]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 op_code_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            op_code[3]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.038ns  (logic 0.038ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           0  
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.012     0.012    clk
+                         FDRE                                         r  op_code_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 r  op_code_reg[3]/Q
+                         net (fo=1, unset)            0.000     0.050    op_code[3]
+                                                                      r  op_code[3]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 op_valid_reg/C
+                            (rising edge-triggered cell FDRE clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            op_valid
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.038ns  (logic 0.038ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           0  
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=15, unset)           0.012     0.012    clk
+                         FDRE                                         r  op_valid_reg/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_FDRE_C_Q)         0.038     0.050 r  op_valid_reg/Q
+                         net (fo=2, unset)            0.000     0.050    op_valid
+                                                                      r  op_valid
+  -------------------------------------------------------------------    -------------------
+
+
+
+
+

@@ -1,0 +1,260 @@
+[
+  {
+    "slides": "1,6,14",
+    "claim": "One engine for CNNs and GPT",
+    "result": "Corrected: separate CNN MAC and GPT matvec engines",
+    "evidence": "source_snapshot/mac_engine.sv; source_snapshot/matvec_stream.sv"
+  },
+  {
+    "slides": "2",
+    "claim": "CNN and TinyStories model dimensions and parameter counts",
+    "result": "Architecture descriptions retained; whole-model status is separate",
+    "evidence": "manifest.json; model_hashes.json"
+  },
+  {
+    "slides": "3,5",
+    "claim": "Full-test CNN accuracy",
+    "result": "Reproduced on 10,000 test images per model",
+    "evidence": "verification/mlp_test_accuracy.json; verification/lenet5_test_accuracy.json; verification/alexnet_test_accuracy.json"
+  },
+  {
+    "slides": "3,19,20",
+    "claim": "24 passes with five prompt tokens",
+    "result": "Corrected to 20 newly generated tokens; passes = prompt + new - 1",
+    "evidence": "verification/gpt_generate_b1_prompt5.json"
+  },
+  {
+    "slides": "4,7,26",
+    "claim": "AlexNet scalar and optimized cycles",
+    "result": "Both freshly simulated: 89,453,719 -> 88,206",
+    "evidence": "verification/alexnet_A0.json; verification/alexnet_final.json"
+  },
+  {
+    "slides": "4,15,17,26",
+    "claim": "GPT 72,602 -> 1,985 cycles/token",
+    "result": "Average cycles/forward pass over 24 passes; older baseline has different arithmetic/export",
+    "evidence": "verification/gpt_historical_baseline.json; verification/gpt_r4_opc8_24passes.json"
+  },
+  {
+    "slides": "5",
+    "claim": "Every tensor INT8 and every layer ReLU",
+    "result": "Corrected CNN INT8 storage, INT32 accumulation, wide requantisation and conditional ReLU",
+    "evidence": "source_snapshot/requant_relu.sv; source_snapshot/mac_engine.sv"
+  },
+  {
+    "slides": "5",
+    "claim": "Requantiser requires four DSPs",
+    "result": "Fresh Vivado confirms 4 DSP; old 16-DSP counterfactual not freshly synthesized",
+    "evidence": "synthesis/requant_int32/result.json"
+  },
+  {
+    "slides": "6,11",
+    "claim": "Eyeriss output-stationary",
+    "result": "Corrected to row-stationary; our CNN retains local output sums",
+    "evidence": "https://hdl.handle.net/1721.1/102369"
+  },
+  {
+    "slides": "7",
+    "claim": "Each ablation adds one idea",
+    "result": "A0 to A1 changes both MAC lanes and pooling lanes",
+    "evidence": "verification/alexnet_A0.json; verification/alexnet_A1.json; verification/alexnet_A2.json; verification/alexnet_A3.json; verification/alexnet_final.json"
+  },
+  {
+    "slides": "8,9,26",
+    "claim": "98.8% and 93.6% utilisation/busy",
+    "result": "Relabeled dense-equivalent MAC efficiency, including padded/eliminated terms",
+    "evidence": "verification/alexnet_final.json; verification/alexnet_l128_p32.json"
+  },
+  {
+    "slides": "8,12",
+    "claim": "65,536 to 14,400 byte buffer",
+    "result": "Per bank; two-bank totals 131,072 -> 28,800 bytes",
+    "evidence": "manifest.json; ../slides_audit.md"
+  },
+  {
+    "slides": "8,12",
+    "claim": "121 removed runtime dividers",
+    "result": "Historical before/after count; current source has compiler-generated tap tables",
+    "evidence": "source_snapshot/mac_engine.sv; ../slides_audit.md"
+  },
+  {
+    "slides": "9",
+    "claim": "64x16 versus 32x32 and 512 BRAM36",
+    "result": "90,126 versus 88,206 cycles reproduced; BRAM figure remains replication estimate",
+    "evidence": "verification/alexnet_l64_p16.json; verification/alexnet_final.json; synthesis/cnn_mac_l64_p16_pack1/result.json; synthesis/cnn_mac_l32_p32_pack1/result.json"
+  },
+  {
+    "slides": "10,11",
+    "claim": "DSP packing saves 44% DSPs",
+    "result": "Yosys-only historical comparison; Vivado 128 -> 640 DSP, LUT 109,541 -> 50,313",
+    "evidence": "synthesis/cnn_mac_l32_p32_pack0/result.json; synthesis/cnn_mac_l32_p32_pack1/result.json"
+  },
+  {
+    "slides": "10,25",
+    "claim": "Exhaustive signed INT8 RTL coverage",
+    "result": "Not established: 26-bit packed operand fails wb=-128, wa<0; exported weights exclude -128",
+    "evidence": "../slides_audit.md; source_snapshot/mac_engine.sv; verification/packing_edge.json; verification/random_layers200.json"
+  },
+  {
+    "slides": "12,17",
+    "claim": "G3/G4/G5 isolated savings",
+    "result": "Historical ablations; current combined 5,715 cycles/pass reproduced",
+    "evidence": "verification/gpt_r1_opc1_24passes.json"
+  },
+  {
+    "slides": "13",
+    "claim": "Network Slimming: -15.95% MACs, 89.78 -> 86.94%",
+    "result": "Historical FP32 pruning screen; no sparse/pruned RTL implementation",
+    "evidence": "../slides_audit.md"
+  },
+  {
+    "slides": "13",
+    "claim": "W8/W6/W4 accuracy: 89.45/90.62/87.11%",
+    "result": "Reproduced on 256 validation images, seed 861; not full-test or hardware accuracy",
+    "evidence": "verification/alexnet_lowbit_sparse_seed861.json"
+  },
+  {
+    "slides": "13",
+    "claim": "43.3% sparse MAC pairs skippable",
+    "result": "Fresh estimate 43.26%, assumes independent activation and weight zeros; no measured speedup",
+    "evidence": "verification/alexnet_lowbit_sparse_seed861.json"
+  },
+  {
+    "slides": "13",
+    "claim": "Channel-last reads reduce memory reads",
+    "result": "Software address-layout profile; no changed hardware or post-synthesis area claim",
+    "evidence": "verification/alexnet_lowbit_sparse_seed861.json"
+  },
+  {
+    "slides": "14",
+    "claim": "Sequencer 25 LUT",
+    "result": "Historical Yosys value; fresh Vivado result in linked report",
+    "evidence": "synthesis/gpt_sequencer/result.json"
+  },
+  {
+    "slides": "15",
+    "claim": "INT8 export 75.1% smaller",
+    "result": "Corrected to 75.5% relative to stated 1,056,540-byte checkpoint file",
+    "evidence": "model_hashes.json; ../slides_audit.md"
+  },
+  {
+    "slides": "15",
+    "claim": "Lane sweep and full 512-token KV capacity",
+    "result": "Historical lane sweep; four-lane baseline rerun. Current shared KV at 512 positions is 163840 B INT8 / 81920 B INT4. Old larger values counted per-query copies; neither is inferred BRAM",
+    "evidence": "verification/gpt_historical_baseline.json; kv_capacity.json; synthesis/gpt_attention_ctx16/result.json; synthesis/gpt_attention_ctx24/result.json; synthesis/gpt_attention_ctx64/result.json"
+  },
+  {
+    "slides": "16",
+    "claim": "Single-scale, p99.99 and tuned GPT quality",
+    "result": "Fresh 6,400-position results: 1.375/81.0/89.78125% agreement; PPL 112.3025/4.31988/3.66575",
+    "evidence": "verification/gpt_quality_single_scale.json; verification/gpt_quality_p9999.json; verification/gpt_quality_6400positions.json"
+  },
+  {
+    "slides": "17",
+    "claim": "G8: 10.8% cycles for 1.6K LUT",
+    "result": "Cycles reproduced; matched fresh Vivado OPC1 -> OPC8 adds 4,176 LUT, DSP unchanged at 13",
+    "evidence": "verification/gpt_r1_opc1_24passes.json; verification/gpt_r1_opc8_24passes.json; synthesis/gpt_rms_opc1/result.json; synthesis/gpt_rms_opc8/result.json"
+  },
+  {
+    "slides": "18",
+    "claim": "R1/R2/R4 cycles and operation profile",
+    "result": "5,099/3,023/1,985 averages reproduced; 47,640-cycle profile reproduced",
+    "evidence": "verification/gpt_r1_opc8_24passes.json; verification/gpt_r2_opc8_24passes.json; verification/gpt_r4_opc8_24passes.json"
+  },
+  {
+    "slides": "18",
+    "claim": "R4 costs 12.5K LUT and 213 DSP; four-row cap",
+    "result": "Corrected fresh Vivado delta +22,806 LUT/+21 DSP; cap belongs to current layout",
+    "evidence": "synthesis/gpt_matvec_l64_r1_b1/result.json; synthesis/gpt_matvec_l64_r4_b1/result.json"
+  },
+  {
+    "slides": "19,20",
+    "claim": "Prompt skip saves 540 cycles",
+    "result": "Corrected to 156 at R4 for each earlier prompt token; includes final norm/classifier/argmax",
+    "evidence": "verification/gpt_generate_b1_prompt5.json"
+  },
+  {
+    "slides": "19,20",
+    "claim": "Batching saves 10% / 33% for 66K LUT and 1,137 DSP",
+    "result": "Separate B4/B5/B16 profiles. B4 43,404; B5 42,200; B16 90,068 cycles. Old area was B4 Yosys module only.",
+    "evidence": "verification/gpt_generate_b4_prompt5.json; verification/gpt_generate_b5_prompt5.json; verification/gpt_generate_b16_prompt40.json; synthesis/gpt_matvec_l64_r4_b4/result.json; synthesis/gpt_matvec_l64_r4_b5/result.json; synthesis/gpt_matvec_l64_r4_b16/result.json"
+  },
+  {
+    "slides": "19",
+    "claim": "40-token skip-only baseline 134,616",
+    "result": "Derived from measured 140,700 no-skip cycles minus 39*156; B16 90,068 directly measured",
+    "evidence": "verification/gpt_generate_b16_prompt40.json"
+  },
+  {
+    "slides": "20",
+    "claim": "Controller overhead and early termination",
+    "result": "5 cycles/core start + 2; fresh R4 early stops 9,002 / 12,742 cycles, no skip",
+    "evidence": "verification/gpt_generate_b1_prompt5.json; verification/gpt_generate_b5_prompt5.json; verification/gpt_generate_b16_prompt40.json"
+  },
+  {
+    "slides": "20,25",
+    "claim": "Mutation campaigns and all fault coverage",
+    "result": "Historical, not freshly rerun; current 15-case request benches and 75 Python tests pass",
+    "evidence": "python_tests.log; verification/gpt_generate_b1_prompt5.json; verification/gpt_generate_b4_prompt5.json; verification/gpt_generate_b5_prompt5.json; verification/gpt_generate_b16_prompt40.json"
+  },
+  {
+    "slides": "21",
+    "claim": "Whole CNN synthesis and post-synthesis simulation",
+    "result": "See per-model completion/failure status; optimized and RAM profiles are separate",
+    "evidence": "synthesis/mlp_optimized/result.json; synthesis/mlp_ram/result.json; synthesis/lenet5_optimized/result.json; synthesis/lenet5_ram/result.json; synthesis/alexnet_optimized/result.json; synthesis/alexnet_ram/result.json; post_synthesis_simulation/"
+  },
+  {
+    "slides": "21",
+    "claim": "Replicated feature memories map to block RAM",
+    "result": "Fresh MLP hierarchy shows 2,560 LUTRAMs and zero BRAM in all eight feature replicas; BRAM elsewhere in core totals 33 tiles",
+    "evidence": "synthesis/mlp_ram/utilization_hierarchical.rpt; synthesis/mlp_ram/console.log"
+  },
+  {
+    "slides": "21,27",
+    "claim": "8 ns MLP route and old power/energy estimates",
+    "result": "Historical routes retained explicitly; no new route, board power or energy measurement",
+    "evidence": "../slides_audit.md; slides-1.original.pdf"
+  },
+  {
+    "slides": "21,27",
+    "claim": "Dynamic power and energy claims",
+    "result": "Fresh vectorless chip estimates at assumed 200 MHz: MLP 0.147 W dynamic / 3.095 W total; LeNet 0.457 W / 3.409 W. Medium confidence; no measured board power or energy.",
+    "evidence": "vectorless_power/mlp_ram/power.rpt; vectorless_power/lenet5_ram/power.rpt"
+  },
+  {
+    "slides": "22",
+    "claim": "CPU/GPU comparison and 2,267 accelerator images/s",
+    "result": "Laptop figures historical; accelerator throughput assumes unachieved 200 MHz",
+    "evidence": "verification/alexnet_final.json; synthesis/cnn_mac_l32_p32_pack1/result.json"
+  },
+  {
+    "slides": "23",
+    "claim": "No Vivado run for optimized CNN or GPT modules",
+    "result": "Outdated: fresh module reports now available; whole-model status listed independently",
+    "evidence": "synthesis_summary.csv; manifest.json"
+  },
+  {
+    "slides": "23",
+    "claim": "Whole GPT 90K LUT / 844 DSP",
+    "result": "Removed mixed-configuration module sum; use matched module reports and full-core attempt status",
+    "evidence": "synthesis/gpt_full_ctx24_l64_r4/result.json; synthesis/gpt_matvec_l64_r4_b1/result.json; synthesis/gpt_rms_opc8/result.json; synthesis/gpt_attention_ctx24/result.json"
+  },
+  {
+    "slides": "24",
+    "claim": "One command per result",
+    "result": "Fresh audit commands supplement original make targets; native reports and exact configs linked",
+    "evidence": "REPORT.md; manifest.json"
+  },
+  {
+    "slides": "25",
+    "claim": "600 images, 200 random layers, all logits, 70 tests",
+    "result": "Fresh 600/600 and 200/200; 12,288 logits + 3,072 residual values; suite is 75 tests",
+    "evidence": "verification/mlp_regression200.json; verification/lenet5_regression200.json; verification/alexnet_regression200.json; verification/random_layers200.json; verification/gpt_independent_torch.json; python_tests.log"
+  },
+  {
+    "slides": "26",
+    "claim": "Contributions",
+    "result": "Team names, IDs and contribution assignments preserved",
+    "evidence": "slides-1.original.pdf"
+  }
+]

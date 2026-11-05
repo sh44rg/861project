@@ -1,0 +1,7 @@
+{
+  "tag": "lenet5_optimized",
+  "status": "failed",
+  "returncode": -15,
+  "seconds": 900.1,
+  "reason": "time limit exceeded"
+}

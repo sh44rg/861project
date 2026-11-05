@@ -1,0 +1,20 @@
+{
+  "rtl/argmax_unit.sv": "cd25fd92047ff8e368834b23f6a7d4d12641b0206a84370224ef45f9017be85c",
+  "rtl/attention_unit.sv": "c3be5cc991539893650ed5087efede2f1ea13372aaf08d78aefb07e8cf016f99",
+  "rtl/cnn_accel.sv": "ff108500799571a4a2ff3f2f9b1e66ea2af47af0182229dc53bbb67c8fe2d7fa",
+  "rtl/cnn_accel_stream_top.sv": "b4c1794810623f0add0ab7f78240151a887c4048bb2fb5a8bc78b4b5456f0747",
+  "rtl/feature_ram_replica.sv": "3a7ac4ca35b427e2badfb9ff94f2f42c0117ea0b28fce0b6c6ace6e62b05bb11",
+  "rtl/generate_ctrl.sv": "4f54c95574c23d24f691de8f93bbaf751d9ce3e6eaa55b73dd9263870a2739c5",
+  "rtl/mac_engine.sv": "a71e10ffb5d9dfbf26524ce87f86c1c18a04b02c4fd6e5483b9f050a73b72d6e",
+  "rtl/matvec_engine.sv": "660a61af1c91977114c37c070d92bf509a1f269012c6e18b2954d54805c4b462",
+  "rtl/matvec_stream.sv": "03f04dd91f89add4113982c97d44b5beb34c16a46dc16d49777fa102a2e7ede5",
+  "rtl/op_sequencer.sv": "9f07a2c06a6988af4169931d134a43e489ae1ee6545d8f7d577c34ed0391b096",
+  "rtl/pool_engine.sv": "a7e34057bc91f66f268a12a8408340d60d992231008c5b997eb42116015d7e80",
+  "rtl/pool_fuse.sv": "ed8950332059070f6ae80b9da0be42d7bc27cd331f812e28ee810a92bab6f435",
+  "rtl/requant_relu.sv": "da38c8cc37e07323fda8c7632f1782222a6dcc552e02f789987a6231fe46050f",
+  "rtl/rmsnorm_unit.sv": "f7591415397e70324ac5542e14ae8f9999f41c454f0e04a390bb87da4c8e305c",
+  "rtl/rope_stream.sv": "978d4144cc3e7dfa360f08d565e530f3f4d9bb6c0b17fec91dafa34c081ac53a",
+  "rtl/rope_unit.sv": "5374316f9467685fea60f732e46cc33f77ba657371523d42ed6bd06a0bf924fd",
+  "rtl/transformer_generate_top.sv": "f3a89029f1a77b08335df69fec3f0275c1fe71a1d8562213f591c5772e808a3a",
+  "rtl/transformer_top.sv": "6d213be0a24fbbb258aa590f43ae673e27f3f532b9e3c985e06abf7d9e89a120"
+}

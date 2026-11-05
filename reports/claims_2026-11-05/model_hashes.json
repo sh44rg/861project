@@ -1,0 +1,10 @@
+{
+  "models/alexnet/quantized.npz": "5989302a253793acb5c4deca484e5c862aa7e3a780a38047ffe9ef488ec49e8b",
+  "models/lenet5/quantized.npz": "b1da96d3fb6fdd12fd06322eec4e37c43df5750cf9c702a5839edea99007f389",
+  "models/mlp/quantized.npz": "d8f58d64bb58b9aaddfaf112e8a49db243b39b315784dab88310ce551c6d48d7",
+  "models/alexnet/model.pt": "4fcc75927a4e86c15ba45db1a3dfdbf161f996089ffc0ede272eaf4feded96ed",
+  "models/lenet5/model.pt": "85660b75472456bc3d7fbde6f4e7aacae3b8540363f348cc58d06f68bde27d6f",
+  "models/mlp/model.pt": "360b04006bcdba3fee317e5dd47e640eaf7c1f25f33d957611d55dc5ff8a6752",
+  "build/gpt/stories260k/model.json": "094a03c5e32c0381499686f2ff3fcd02f53b23a7d2fa9e734d0cadce7c58b64c",
+  "build/gpt/stories260k/weights.npz": "cc9c57947d9cb2ff7fda65b02432e1afb3e821c1f2b8796af69206c0057f3e0f"
+}

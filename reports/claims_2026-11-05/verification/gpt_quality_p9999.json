@@ -1,0 +1,6 @@
+{
+  "positions": 6400,
+  "top1_agreement": 0.81,
+  "perplexity_fp32": 3.4533283902863587,
+  "perplexity_int8": 4.31988258777957
+}

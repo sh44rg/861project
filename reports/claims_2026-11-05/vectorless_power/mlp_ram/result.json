@@ -1,0 +1,13 @@
+{
+  "tag": "mlp_ram",
+  "status": "completed",
+  "seconds": 43.8,
+  "scope": "Vectorless post-synthesis estimate at assumed 200 MHz; default tool activity/environment assumptions; negative timing slack; not measured board power or routed implementation",
+  "dynamic_W": 0.147,
+  "total_chip_W": 3.095,
+  "static_W": 2.947,
+  "confidence": "Medium",
+  "ambient_C": 25,
+  "clock_period_ns": 5,
+  "activity_file": null
+}

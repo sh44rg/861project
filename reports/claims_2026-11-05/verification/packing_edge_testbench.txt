@@ -1,0 +1,11 @@
+`timescale 1ns/1ps
+module test;
+mac_engine #(.L(1),.P(2),.PACK(1)) dut (.clk(1'b0),.rst_n(1'b0),.start(1'b0),.act_data(8'd1));
+initial begin
+ force dut.c_w=16'h80ff;
+ #1;
+ $display("actual mac_engine: a=1 wa=-1 wb=-128 low=%0d high=%0d expected=(-1,-128)",$signed(dut.prodv[0]),$signed(dut.prodv[1]));
+ if(dut.prodv[0]!==-16'sd1 || dut.prodv[1]!==-16'sd128) $display("CONFIRMED: full-range INT8 packing mismatch");
+ $finish;
+end
+endmodule

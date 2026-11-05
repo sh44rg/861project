@@ -1,0 +1,43 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Thu Nov  5 23:16:38 2026
+| Host         : IDKLinux running 64-bit CachyOS
+| Command      : report_utilization -hierarchical -file /home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/reports/claims_2026-11-05/synthesis/lenet5_ram/utilization_hierarchical.rpt
+| Design       : cnn_accel_stream_top
+| Device       : xcu250-figd2104-2L-e
+| Speed File   : -2L
+| Design State : Synthesized
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++------------------------------------------+-----------------------+------------+------------+---------+------+-----+--------+--------+------+------------+
+|                 Instance                 |         Module        | Total LUTs | Logic LUTs | LUTRAMs | SRLs | FFs | RAMB36 | RAMB18 | URAM | DSP Blocks |
++------------------------------------------+-----------------------+------------+------------+---------+------+-----+--------+--------+------+------------+
+| cnn_accel_stream_top                     |                 (top) |      17929 |       6042 |   11840 |   47 | 718 |     16 |      2 |    0 |          8 |
+|   (cnn_accel_stream_top)                 |                 (top) |         10 |         10 |       0 |    0 |  30 |      0 |      0 |    0 |          0 |
+|   core                                   |             cnn_accel |      17919 |       6032 |   11840 |   47 | 688 |     16 |      2 |    0 |          8 |
+|     (core)                               |             cnn_accel |         56 |         56 |       0 |    0 | 217 |     16 |      2 |    0 |          0 |
+|     mac                                  |            mac_engine |       2450 |       2403 |       0 |   47 | 354 |      0 |      0 |    0 |          4 |
+|       (mac)                              |            mac_engine |       2225 |       2178 |       0 |   47 | 354 |      0 |      0 |    0 |          0 |
+|       rq[0].unit                         |          requant_relu |        225 |        225 |       0 |    0 |   0 |      0 |      0 |    0 |          4 |
+|     pool                                 |           pool_engine |        566 |        566 |       0 |    0 |  53 |      0 |      0 |    0 |          4 |
+|     replicated_fm_reads.mac_read[0].copy |   feature_ram_replica |       1934 |        454 |    1480 |    0 |   8 |      0 |      0 |    0 |          0 |
+|     replicated_fm_reads.mac_read[1].copy | feature_ram_replica_0 |       1845 |        365 |    1480 |    0 |   8 |      0 |      0 |    0 |          0 |
+|     replicated_fm_reads.mac_read[2].copy | feature_ram_replica_1 |       1845 |        365 |    1480 |    0 |   8 |      0 |      0 |    0 |          0 |
+|     replicated_fm_reads.mac_read[3].copy | feature_ram_replica_2 |       1845 |        365 |    1480 |    0 |   8 |      0 |      0 |    0 |          0 |
+|     replicated_fm_reads.mac_read[4].copy | feature_ram_replica_3 |       1845 |        365 |    1480 |    0 |   8 |      0 |      0 |    0 |          0 |
+|     replicated_fm_reads.mac_read[5].copy | feature_ram_replica_4 |       1844 |        364 |    1480 |    0 |   8 |      0 |      0 |    0 |          0 |
+|     replicated_fm_reads.mac_read[6].copy | feature_ram_replica_5 |       1845 |        365 |    1480 |    0 |   8 |      0 |      0 |    0 |          0 |
+|     replicated_fm_reads.mac_read[7].copy | feature_ram_replica_6 |       1844 |        364 |    1480 |    0 |   8 |      0 |      0 |    0 |          0 |
++------------------------------------------+-----------------------+------------+------------+---------+------+-----+--------+--------+------+------------+
+
+

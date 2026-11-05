@@ -1,0 +1,10 @@
+{
+  "returncode": 0,
+  "status": "completed",
+  "tag": "lenet5_ram",
+  "seconds": 351.9,
+  "passed": true,
+  "expected_class": 7,
+  "test_image": 0,
+  "comparison": "streamed final class only; functional netlist, no routing/SDF"
+}

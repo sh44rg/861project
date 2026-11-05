@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "seconds": 8.5,
+  "params": {
+    "DIM": 64,
+    "HIDDEN": 172,
+    "N_LAYERS": 5,
+    "N_HEADS": 8,
+    "N_KV_HEADS": 4,
+    "VOCAB": 512,
+    "SEQ": 24,
+    "LANES": 64,
+    "CACHE_BITS": 8,
+    "NORM_SCALE": 26,
+    "SCORE_DIV": 32,
+    "SILU_SHIFT": 14,
+    "CHECK_ALL_LOGITS": 1,
+    "DUMP_LAYERS": 1,
+    "PROFILE": 1,
+    "RMS_OPC": 8,
+    "ROWS": 2,
+    "BATCH": 1,
+    "TIMEOUT_CYCLES": 2000000000,
+    "N_PROMPT": 5,
+    "N_FORWARD": 24,
+    "MEM_DIR": "\"/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/verify_gpt_r2_opc8_24passes/\"",
+    "EXP_FILE": "\"/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/verify_gpt_r2_opc8_24passes/exp.mem\""
+  },
+  "passes": 24,
+  "core_cycles": 72552,
+  "log_file": "/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/verify_gpt_r2_opc8_24passes/simulation.log",
+  "expected_logits_sha256": "7ce52bfa8c19a0029797be4bbf39c3955058a3e90851f328d5ed97309893e90f"
+}

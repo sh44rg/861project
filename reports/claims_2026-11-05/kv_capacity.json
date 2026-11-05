@@ -1,0 +1,12 @@
+{
+  "source": "rtl/transformer_top.sv: N_ATTN=N_LAYERS*N_KV_HEADS; rtl/attention_unit.sv: key/value caches",
+  "layers": 5,
+  "kv_heads": 4,
+  "head_dim": 8,
+  "context_positions": 512,
+  "formula": "layers * kv_heads * head_dim * context_positions * 2 * cache_bits / 8",
+  "INT8_bytes": 163840,
+  "INT4_bytes": 81920,
+  "scope": "Logical shared key/value payload only, excluding score/query buffers, tables, other state and physical inference overhead",
+  "historical_note": "The older 327680/163840-byte table explicitly counted per-query-head cache copies; the same historical document later records 163840 bytes INT8 for shared KV."
+}

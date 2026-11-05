@@ -1,0 +1,15 @@
+{
+  "tag": "gpt_attention_ctx64",
+  "status": "completed",
+  "returncode": 0,
+  "seconds": 170.0,
+  "reason": "",
+  "LUT": 8547.0,
+  "FF": 4279.0,
+  "DSP": 64.0,
+  "BRAM_tiles": 0.0,
+  "URAM": 0.0,
+  "worst_constrained_slack_ns": -52.649,
+  "period_ns": 5.0,
+  "tool": 2026.1
+}

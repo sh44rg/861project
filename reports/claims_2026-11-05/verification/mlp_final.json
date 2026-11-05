@@ -1,0 +1,44 @@
+{
+  "model": "mlp",
+  "params": {
+    "L": 32,
+    "P": 32,
+    "POOL_LANES": 9,
+    "MAX_LAYERS": 16,
+    "FM_DEPTH": 1024,
+    "W_ROWS": 110,
+    "T_ROWS": 31,
+    "C_ROWS": 7,
+    "FM_REPLICAS": 0,
+    "ENABLE_FUSE": 1,
+    "TIMEOUT_CYCLES": 10274,
+    "RW": 20
+  },
+  "test_image": 0,
+  "seconds": 9.9,
+  "passed": true,
+  "returncode": 0,
+  "class": 7,
+  "cycles": 137,
+  "layers": [
+    {
+      "layer": 0,
+      "match": 128,
+      "count": 128,
+      "cycles": 109
+    },
+    {
+      "layer": 1,
+      "match": 64,
+      "count": 64,
+      "cycles": 17
+    },
+    {
+      "layer": 2,
+      "match": 10,
+      "count": 10,
+      "cycles": 11
+    }
+  ],
+  "log_file": "/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/verify_mlp_final/simulation.log"
+}

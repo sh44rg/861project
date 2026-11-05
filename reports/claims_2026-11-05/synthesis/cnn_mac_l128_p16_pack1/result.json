@@ -1,0 +1,12 @@
+{
+  "tag": "cnn_mac_l128_p16_pack1",
+  "status": "failed",
+  "returncode": -15,
+  "seconds": 600.1,
+  "reason": "time limit exceeded",
+  "LUT": 73338.0,
+  "FF": 20460.0,
+  "DSP": 1088.0,
+  "BRAM_tiles": 0.0,
+  "URAM": 0.0
+}

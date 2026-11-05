@@ -1,0 +1,841 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version      : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date              : Thu Nov  5 22:18:42 2026
+| Host              : IDKLinux running 64-bit CachyOS
+| Command           : report_timing_summary -report_unconstrained -max_paths 10 -file /home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/reports/claims_2026-11-05/synthesis/pool_fuse_p16/timing.rpt
+| Design            : pool_fuse
+| Device            : xcu250-figd2104
+| Speed File        : -2L  PRODUCTION 1.28 03-30-2022
+| Design State      : Synthesized
+| Temperature Grade : E
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Summary Report
+
+------------------------------------------------------------------------------------------------
+| Timer Settings
+| --------------
+------------------------------------------------------------------------------------------------
+
+  Enable Multi Corner Analysis               :  Yes
+  Enable Pessimism Removal                   :  Yes
+  Pessimism Removal Resolution               :  Nearest Common Node
+  Enable Input Delay Default Clock           :  No
+  Enable Preset / Clear Arcs                 :  No
+  Disable Flight Delays                      :  No
+  Ignore I/O Paths                           :  No
+  Timing Early Launch at Borrowing Latches   :  No
+  Borrow Time for Max Delay Exceptions       :  Yes
+  Merge Timing Exceptions                    :  Yes
+  Inter-SLR Compensation                     :  Conservative
+
+  Corner  Analyze    Analyze    
+  Name    Max Paths  Min Paths  
+  ------  ---------  ---------  
+  Slow    Yes        Yes        
+  Fast    Yes        Yes        
+
+
+------------------------------------------------------------------------------------------------
+| Report Methodology
+| ------------------
+------------------------------------------------------------------------------------------------
+
+No report available as report_methodology has not been run prior. Run report_methodology on the current design for the summary of methodology violations.
+
+
+
+check_timing report
+
+Table of Contents
+-----------------
+1. checking no_clock (0)
+2. checking constant_clock (0)
+3. checking pulse_width_clock (0)
+4. checking unconstrained_internal_endpoints (0)
+5. checking no_input_delay (0)
+6. checking no_output_delay (0)
+7. checking multiple_clock (0)
+8. checking generated_clocks (0)
+9. checking loops (0)
+10. checking partial_input_delay (0)
+11. checking partial_output_delay (0)
+12. checking latch_loops (0)
+
+1. checking no_clock (0)
+------------------------
+ There are 0 register/latch pins with no clock.
+
+
+2. checking constant_clock (0)
+------------------------------
+ There are 0 register/latch pins with constant_clock.
+
+
+3. checking pulse_width_clock (0)
+---------------------------------
+ There are 0 register/latch pins which need pulse_width check
+
+
+4. checking unconstrained_internal_endpoints (0)
+------------------------------------------------
+ There are 0 pins that are not constrained for maximum delay.
+
+ There are 0 pins that are not constrained for maximum delay due to constant clock.
+
+
+5. checking no_input_delay (0)
+------------------------------
+ There are 0 input ports with no input delay specified.
+
+ There are 0 input ports with no input delay but user has a false path constraint.
+
+
+6. checking no_output_delay (0)
+-------------------------------
+ There are 0 ports with no output delay specified.
+
+ There are 0 ports with no output delay but user has a false path constraint
+
+ There are 0 ports with no output delay but with a timing clock defined on it or propagating through it
+
+
+7. checking multiple_clock (0)
+------------------------------
+ There are 0 register/latch pins with multiple clocks.
+
+
+8. checking generated_clocks (0)
+--------------------------------
+ There are 0 generated clocks that are not connected to a clock source.
+
+
+9. checking loops (0)
+---------------------
+ There are 0 combinational loops in the design.
+
+
+10. checking partial_input_delay (0)
+------------------------------------
+ There are 0 input ports with partial input delay specified.
+
+
+11. checking partial_output_delay (0)
+-------------------------------------
+ There are 0 ports with partial output delay specified.
+
+
+12. checking latch_loops (0)
+----------------------------
+ There are 0 combinational latch loops in the design through latch input
+
+
+
+------------------------------------------------------------------------------------------------
+| Design Timing Summary
+| ---------------------
+------------------------------------------------------------------------------------------------
+
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+    -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+        inf        0.000                      0                 1664          inf        0.000                      0                 1664           NA           NA                      NA                    NA  
+
+
+All user specified timing constraints are met.
+
+
+------------------------------------------------------------------------------------------------
+| Clock Summary
+| -------------
+------------------------------------------------------------------------------------------------
+
+Clock      Waveform(ns)         Period(ns)      Frequency(MHz)
+-----      ------------         ----------      --------------
+claim_clk  {0.000 2.500}        5.000           200.000         
+
+
+------------------------------------------------------------------------------------------------
+| Intra Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+-----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+
+
+------------------------------------------------------------------------------------------------
+| Inter Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| Other Path Groups Table
+| -----------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------    ----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| User Ignored Path Table
+| -----------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock    
+----------    ----------    --------    
+
+
+------------------------------------------------------------------------------------------------
+| Unconstrained Path Table
+| ------------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock    
+----------    ----------    --------    
+(none)                                    
+
+
+------------------------------------------------------------------------------------------------
+| Timing Details
+| --------------
+------------------------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------------
+Path Group:  (none)
+From Clock:  
+  To Clock:  
+
+Max Delay          1664 Endpoints
+Min Delay          1664 Endpoints
+--------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack:                    inf
+  Source:                 plane[2]
+                            (input port)
+  Destination:            addr[781]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        2.265ns  (logic 0.895ns (39.514%)  route 1.370ns (60.486%))
+  Logic Levels:           10  (CARRY8=5 LUT1=1 LUT3=2 LUT4=2)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 f  plane[2]
+                         net (fo=49, unset)           0.000     0.000    plane[2]
+                         LUT3 (Prop_LUT3_I0_O)        0.090     0.090 r  addr[807]_INST_0_i_47/O
+                         net (fo=2, unplaced)         0.185     0.275    addr[807]_INST_0_i_47_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     0.313 r  addr[807]_INST_0_i_52/O
+                         net (fo=1, unplaced)         0.093     0.406    addr[807]_INST_0_i_52_n_0
+                         CARRY8 (Prop_CARRY8_S[5]_CO[7])
+                                                      0.166     0.572 r  addr[807]_INST_0_i_28/CO[7]
+                         net (fo=1, unplaced)         0.005     0.577    addr[807]_INST_0_i_28_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[1])
+                                                      0.076     0.653 r  addr[807]_INST_0_i_27/O[1]
+                         net (fo=2, unplaced)         0.183     0.836    addr[807]_INST_0_i_27_n_14
+                         LUT3 (Prop_LUT3_I1_O)        0.038     0.874 r  addr[807]_INST_0_i_16/O
+                         net (fo=2, unplaced)         0.185     1.059    addr[807]_INST_0_i_16_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     1.097 r  addr[807]_INST_0_i_24/O
+                         net (fo=1, unplaced)         0.185     1.282    addr[807]_INST_0_i_24_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[2])
+                                                      0.058     1.340 r  addr[807]_INST_0_i_1/O[2]
+                         net (fo=7, unplaced)         0.164     1.504    addr[807]_INST_0_i_1_n_13
+                         CARRY8 (Prop_CARRY8_S[2]_O[4])
+                                                      0.167     1.671 f  addr[756]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     1.854    addr[760]
+                         LUT1 (Prop_LUT1_I0_O)        0.037     1.891 r  addr[774]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     2.078    addr[774]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[7])
+                                                      0.187     2.265 r  addr[774]_INST_0/O[7]
+                         net (fo=0)                   0.000     2.265    addr[781]
+                                                                      r  addr[781]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 plane[2]
+                            (input port)
+  Destination:            addr[779]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        2.262ns  (logic 0.892ns (39.434%)  route 1.370ns (60.566%))
+  Logic Levels:           10  (CARRY8=5 LUT1=1 LUT3=2 LUT4=2)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 f  plane[2]
+                         net (fo=49, unset)           0.000     0.000    plane[2]
+                         LUT3 (Prop_LUT3_I0_O)        0.090     0.090 r  addr[807]_INST_0_i_47/O
+                         net (fo=2, unplaced)         0.185     0.275    addr[807]_INST_0_i_47_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     0.313 r  addr[807]_INST_0_i_52/O
+                         net (fo=1, unplaced)         0.093     0.406    addr[807]_INST_0_i_52_n_0
+                         CARRY8 (Prop_CARRY8_S[5]_CO[7])
+                                                      0.166     0.572 r  addr[807]_INST_0_i_28/CO[7]
+                         net (fo=1, unplaced)         0.005     0.577    addr[807]_INST_0_i_28_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[1])
+                                                      0.076     0.653 r  addr[807]_INST_0_i_27/O[1]
+                         net (fo=2, unplaced)         0.183     0.836    addr[807]_INST_0_i_27_n_14
+                         LUT3 (Prop_LUT3_I1_O)        0.038     0.874 r  addr[807]_INST_0_i_16/O
+                         net (fo=2, unplaced)         0.185     1.059    addr[807]_INST_0_i_16_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     1.097 r  addr[807]_INST_0_i_24/O
+                         net (fo=1, unplaced)         0.185     1.282    addr[807]_INST_0_i_24_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[2])
+                                                      0.058     1.340 r  addr[807]_INST_0_i_1/O[2]
+                         net (fo=7, unplaced)         0.164     1.504    addr[807]_INST_0_i_1_n_13
+                         CARRY8 (Prop_CARRY8_S[2]_O[4])
+                                                      0.167     1.671 f  addr[756]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     1.854    addr[760]
+                         LUT1 (Prop_LUT1_I0_O)        0.037     1.891 r  addr[774]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     2.078    addr[774]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[5])
+                                                      0.184     2.262 r  addr[774]_INST_0/O[5]
+                         net (fo=0)                   0.000     2.262    addr[779]
+                                                                      r  addr[779]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 plane[0]
+                            (input port)
+  Destination:            addr[237]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        2.260ns  (logic 0.847ns (37.478%)  route 1.413ns (62.522%))
+  Logic Levels:           10  (CARRY8=5 LUT1=1 LUT2=2 LUT3=1 LUT4=1)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  plane[0]
+                         net (fo=72, unset)           0.000     0.000    plane[0]
+                         LUT2 (Prop_LUT2_I0_O)        0.053     0.053 r  addr[952]_INST_0_i_31/O
+                         net (fo=1, unplaced)         0.185     0.238    addr[952]_INST_0_i_31_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[2])
+                                                      0.058     0.296 r  addr[952]_INST_0_i_25/O[2]
+                         net (fo=2, unplaced)         0.185     0.481    addr[952]_INST_0_i_25_n_13
+                         LUT3 (Prop_LUT3_I2_O)        0.038     0.519 r  addr[238]_INST_0_i_14/O
+                         net (fo=2, unplaced)         0.185     0.704    addr[238]_INST_0_i_14_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     0.742 r  addr[238]_INST_0_i_20/O
+                         net (fo=1, unplaced)         0.187     0.929    addr[238]_INST_0_i_20_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[4])
+                                                      0.149     1.078 r  addr[238]_INST_0_i_1/O[4]
+                         net (fo=5, unplaced)         0.201     1.279    addr[238]_INST_0_i_1_n_11
+                         LUT2 (Prop_LUT2_I0_O)        0.038     1.317 r  addr[204]_INST_0_i_4/O
+                         net (fo=1, unplaced)         0.095     1.412    addr[204]_INST_0_i_4_n_0
+                         CARRY8 (Prop_CARRY8_S[4]_CO[7])
+                                                      0.163     1.575 r  addr[204]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     1.580    addr[204]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     1.666 f  addr[212]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     1.849    addr[216]
+                         LUT1 (Prop_LUT1_I0_O)        0.037     1.886 r  addr[230]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     2.073    addr[230]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[7])
+                                                      0.187     2.260 r  addr[230]_INST_0/O[7]
+                         net (fo=0)                   0.000     2.260    addr[237]
+                                                                      r  addr[237]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 plane[1]
+                            (input port)
+  Destination:            addr[1053]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        2.259ns  (logic 0.891ns (39.442%)  route 1.368ns (60.558%))
+  Logic Levels:           10  (CARRY8=5 LUT1=2 LUT2=1 LUT3=1 LUT4=1)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 f  plane[1]
+                         net (fo=47, unset)           0.000     0.000    plane[1]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     0.038 r  addr[1079]_INST_0_i_43/O
+                         net (fo=1, unplaced)         0.140     0.178    addr[1079]_INST_0_i_43_n_0
+                         CARRY8 (Prop_CARRY8_S[1]_O[2])
+                                                      0.117     0.295 r  addr[1079]_INST_0_i_28/O[2]
+                         net (fo=2, unplaced)         0.185     0.480    addr[1079]_INST_0_i_28_n_13
+                         LUT3 (Prop_LUT3_I2_O)        0.038     0.518 r  addr[1054]_INST_0_i_15/O
+                         net (fo=2, unplaced)         0.185     0.703    addr[1054]_INST_0_i_15_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     0.741 r  addr[1054]_INST_0_i_22/O
+                         net (fo=1, unplaced)         0.187     0.928    addr[1054]_INST_0_i_22_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[4])
+                                                      0.149     1.077 r  addr[1054]_INST_0_i_2/O[4]
+                         net (fo=5, unplaced)         0.201     1.278    addr3[4]
+                         LUT2 (Prop_LUT2_I0_O)        0.038     1.316 r  addr[1020]_INST_0_i_4/O
+                         net (fo=1, unplaced)         0.095     1.411    addr[1020]_INST_0_i_4_n_0
+                         CARRY8 (Prop_CARRY8_S[4]_CO[7])
+                                                      0.163     1.574 r  addr[1020]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     1.579    addr[1020]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     1.665 f  addr[1028]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     1.848    addr[1032]
+                         LUT1 (Prop_LUT1_I0_O)        0.037     1.885 r  addr[1046]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     2.072    addr[1046]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[7])
+                                                      0.187     2.259 r  addr[1046]_INST_0/O[7]
+                         net (fo=0)                   0.000     2.259    addr[1053]
+                                                                      r  addr[1053]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 plane[1]
+                            (input port)
+  Destination:            addr[509]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        2.259ns  (logic 0.891ns (39.442%)  route 1.368ns (60.558%))
+  Logic Levels:           10  (CARRY8=5 LUT1=2 LUT2=1 LUT3=1 LUT4=1)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 f  plane[1]
+                         net (fo=47, unset)           0.000     0.000    plane[1]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     0.038 r  addr[535]_INST_0_i_43/O
+                         net (fo=1, unplaced)         0.140     0.178    addr[535]_INST_0_i_43_n_0
+                         CARRY8 (Prop_CARRY8_S[1]_O[2])
+                                                      0.117     0.295 r  addr[535]_INST_0_i_28/O[2]
+                         net (fo=2, unplaced)         0.185     0.480    addr[535]_INST_0_i_28_n_13
+                         LUT3 (Prop_LUT3_I2_O)        0.038     0.518 r  addr[510]_INST_0_i_14/O
+                         net (fo=2, unplaced)         0.185     0.703    addr[510]_INST_0_i_14_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     0.741 r  addr[510]_INST_0_i_20/O
+                         net (fo=1, unplaced)         0.187     0.928    addr[510]_INST_0_i_20_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[4])
+                                                      0.149     1.077 r  addr[510]_INST_0_i_1/O[4]
+                         net (fo=5, unplaced)         0.201     1.278    addr[510]_INST_0_i_1_n_11
+                         LUT2 (Prop_LUT2_I0_O)        0.038     1.316 r  addr[476]_INST_0_i_4/O
+                         net (fo=1, unplaced)         0.095     1.411    addr[476]_INST_0_i_4_n_0
+                         CARRY8 (Prop_CARRY8_S[4]_CO[7])
+                                                      0.163     1.574 r  addr[476]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     1.579    addr[476]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     1.665 f  addr[484]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     1.848    addr[488]
+                         LUT1 (Prop_LUT1_I0_O)        0.037     1.885 r  addr[502]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     2.072    addr[502]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[7])
+                                                      0.187     2.259 r  addr[502]_INST_0/O[7]
+                         net (fo=0)                   0.000     2.259    addr[509]
+                                                                      r  addr[509]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 plane[0]
+                            (input port)
+  Destination:            addr[235]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        2.257ns  (logic 0.844ns (37.395%)  route 1.413ns (62.605%))
+  Logic Levels:           10  (CARRY8=5 LUT1=1 LUT2=2 LUT3=1 LUT4=1)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  plane[0]
+                         net (fo=72, unset)           0.000     0.000    plane[0]
+                         LUT2 (Prop_LUT2_I0_O)        0.053     0.053 r  addr[952]_INST_0_i_31/O
+                         net (fo=1, unplaced)         0.185     0.238    addr[952]_INST_0_i_31_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[2])
+                                                      0.058     0.296 r  addr[952]_INST_0_i_25/O[2]
+                         net (fo=2, unplaced)         0.185     0.481    addr[952]_INST_0_i_25_n_13
+                         LUT3 (Prop_LUT3_I2_O)        0.038     0.519 r  addr[238]_INST_0_i_14/O
+                         net (fo=2, unplaced)         0.185     0.704    addr[238]_INST_0_i_14_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     0.742 r  addr[238]_INST_0_i_20/O
+                         net (fo=1, unplaced)         0.187     0.929    addr[238]_INST_0_i_20_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[4])
+                                                      0.149     1.078 r  addr[238]_INST_0_i_1/O[4]
+                         net (fo=5, unplaced)         0.201     1.279    addr[238]_INST_0_i_1_n_11
+                         LUT2 (Prop_LUT2_I0_O)        0.038     1.317 r  addr[204]_INST_0_i_4/O
+                         net (fo=1, unplaced)         0.095     1.412    addr[204]_INST_0_i_4_n_0
+                         CARRY8 (Prop_CARRY8_S[4]_CO[7])
+                                                      0.163     1.575 r  addr[204]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     1.580    addr[204]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     1.666 f  addr[212]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     1.849    addr[216]
+                         LUT1 (Prop_LUT1_I0_O)        0.037     1.886 r  addr[230]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     2.073    addr[230]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[5])
+                                                      0.184     2.257 r  addr[230]_INST_0/O[5]
+                         net (fo=0)                   0.000     2.257    addr[235]
+                                                                      r  addr[235]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 plane[1]
+                            (input port)
+  Destination:            addr[1051]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        2.256ns  (logic 0.888ns (39.362%)  route 1.368ns (60.638%))
+  Logic Levels:           10  (CARRY8=5 LUT1=2 LUT2=1 LUT3=1 LUT4=1)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 f  plane[1]
+                         net (fo=47, unset)           0.000     0.000    plane[1]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     0.038 r  addr[1079]_INST_0_i_43/O
+                         net (fo=1, unplaced)         0.140     0.178    addr[1079]_INST_0_i_43_n_0
+                         CARRY8 (Prop_CARRY8_S[1]_O[2])
+                                                      0.117     0.295 r  addr[1079]_INST_0_i_28/O[2]
+                         net (fo=2, unplaced)         0.185     0.480    addr[1079]_INST_0_i_28_n_13
+                         LUT3 (Prop_LUT3_I2_O)        0.038     0.518 r  addr[1054]_INST_0_i_15/O
+                         net (fo=2, unplaced)         0.185     0.703    addr[1054]_INST_0_i_15_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     0.741 r  addr[1054]_INST_0_i_22/O
+                         net (fo=1, unplaced)         0.187     0.928    addr[1054]_INST_0_i_22_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[4])
+                                                      0.149     1.077 r  addr[1054]_INST_0_i_2/O[4]
+                         net (fo=5, unplaced)         0.201     1.278    addr3[4]
+                         LUT2 (Prop_LUT2_I0_O)        0.038     1.316 r  addr[1020]_INST_0_i_4/O
+                         net (fo=1, unplaced)         0.095     1.411    addr[1020]_INST_0_i_4_n_0
+                         CARRY8 (Prop_CARRY8_S[4]_CO[7])
+                                                      0.163     1.574 r  addr[1020]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     1.579    addr[1020]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     1.665 f  addr[1028]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     1.848    addr[1032]
+                         LUT1 (Prop_LUT1_I0_O)        0.037     1.885 r  addr[1046]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     2.072    addr[1046]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[5])
+                                                      0.184     2.256 r  addr[1046]_INST_0/O[5]
+                         net (fo=0)                   0.000     2.256    addr[1051]
+                                                                      r  addr[1051]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 plane[1]
+                            (input port)
+  Destination:            addr[507]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        2.256ns  (logic 0.888ns (39.362%)  route 1.368ns (60.638%))
+  Logic Levels:           10  (CARRY8=5 LUT1=2 LUT2=1 LUT3=1 LUT4=1)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 f  plane[1]
+                         net (fo=47, unset)           0.000     0.000    plane[1]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     0.038 r  addr[535]_INST_0_i_43/O
+                         net (fo=1, unplaced)         0.140     0.178    addr[535]_INST_0_i_43_n_0
+                         CARRY8 (Prop_CARRY8_S[1]_O[2])
+                                                      0.117     0.295 r  addr[535]_INST_0_i_28/O[2]
+                         net (fo=2, unplaced)         0.185     0.480    addr[535]_INST_0_i_28_n_13
+                         LUT3 (Prop_LUT3_I2_O)        0.038     0.518 r  addr[510]_INST_0_i_14/O
+                         net (fo=2, unplaced)         0.185     0.703    addr[510]_INST_0_i_14_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     0.741 r  addr[510]_INST_0_i_20/O
+                         net (fo=1, unplaced)         0.187     0.928    addr[510]_INST_0_i_20_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[4])
+                                                      0.149     1.077 r  addr[510]_INST_0_i_1/O[4]
+                         net (fo=5, unplaced)         0.201     1.278    addr[510]_INST_0_i_1_n_11
+                         LUT2 (Prop_LUT2_I0_O)        0.038     1.316 r  addr[476]_INST_0_i_4/O
+                         net (fo=1, unplaced)         0.095     1.411    addr[476]_INST_0_i_4_n_0
+                         CARRY8 (Prop_CARRY8_S[4]_CO[7])
+                                                      0.163     1.574 r  addr[476]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     1.579    addr[476]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     1.665 f  addr[484]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     1.848    addr[488]
+                         LUT1 (Prop_LUT1_I0_O)        0.037     1.885 r  addr[502]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     2.072    addr[502]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[5])
+                                                      0.184     2.256 r  addr[502]_INST_0/O[5]
+                         net (fo=0)                   0.000     2.256    addr[507]
+                                                                      r  addr[507]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 plane[2]
+                            (input port)
+  Destination:            addr[780]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        2.250ns  (logic 0.880ns (39.111%)  route 1.370ns (60.889%))
+  Logic Levels:           10  (CARRY8=5 LUT1=1 LUT3=2 LUT4=2)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 f  plane[2]
+                         net (fo=49, unset)           0.000     0.000    plane[2]
+                         LUT3 (Prop_LUT3_I0_O)        0.090     0.090 r  addr[807]_INST_0_i_47/O
+                         net (fo=2, unplaced)         0.185     0.275    addr[807]_INST_0_i_47_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     0.313 r  addr[807]_INST_0_i_52/O
+                         net (fo=1, unplaced)         0.093     0.406    addr[807]_INST_0_i_52_n_0
+                         CARRY8 (Prop_CARRY8_S[5]_CO[7])
+                                                      0.166     0.572 r  addr[807]_INST_0_i_28/CO[7]
+                         net (fo=1, unplaced)         0.005     0.577    addr[807]_INST_0_i_28_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[1])
+                                                      0.076     0.653 r  addr[807]_INST_0_i_27/O[1]
+                         net (fo=2, unplaced)         0.183     0.836    addr[807]_INST_0_i_27_n_14
+                         LUT3 (Prop_LUT3_I1_O)        0.038     0.874 r  addr[807]_INST_0_i_16/O
+                         net (fo=2, unplaced)         0.185     1.059    addr[807]_INST_0_i_16_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     1.097 r  addr[807]_INST_0_i_24/O
+                         net (fo=1, unplaced)         0.185     1.282    addr[807]_INST_0_i_24_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[2])
+                                                      0.058     1.340 r  addr[807]_INST_0_i_1/O[2]
+                         net (fo=7, unplaced)         0.164     1.504    addr[807]_INST_0_i_1_n_13
+                         CARRY8 (Prop_CARRY8_S[2]_O[4])
+                                                      0.167     1.671 f  addr[756]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     1.854    addr[760]
+                         LUT1 (Prop_LUT1_I0_O)        0.037     1.891 r  addr[774]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     2.078    addr[774]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[6])
+                                                      0.172     2.250 r  addr[774]_INST_0/O[6]
+                         net (fo=0)                   0.000     2.250    addr[780]
+                                                                      r  addr[780]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 plane[0]
+                            (input port)
+  Destination:            addr[236]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        2.245ns  (logic 0.832ns (37.060%)  route 1.413ns (62.940%))
+  Logic Levels:           10  (CARRY8=5 LUT1=1 LUT2=2 LUT3=1 LUT4=1)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  plane[0]
+                         net (fo=72, unset)           0.000     0.000    plane[0]
+                         LUT2 (Prop_LUT2_I0_O)        0.053     0.053 r  addr[952]_INST_0_i_31/O
+                         net (fo=1, unplaced)         0.185     0.238    addr[952]_INST_0_i_31_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[2])
+                                                      0.058     0.296 r  addr[952]_INST_0_i_25/O[2]
+                         net (fo=2, unplaced)         0.185     0.481    addr[952]_INST_0_i_25_n_13
+                         LUT3 (Prop_LUT3_I2_O)        0.038     0.519 r  addr[238]_INST_0_i_14/O
+                         net (fo=2, unplaced)         0.185     0.704    addr[238]_INST_0_i_14_n_0
+                         LUT4 (Prop_LUT4_I3_O)        0.038     0.742 r  addr[238]_INST_0_i_20/O
+                         net (fo=1, unplaced)         0.187     0.929    addr[238]_INST_0_i_20_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[4])
+                                                      0.149     1.078 r  addr[238]_INST_0_i_1/O[4]
+                         net (fo=5, unplaced)         0.201     1.279    addr[238]_INST_0_i_1_n_11
+                         LUT2 (Prop_LUT2_I0_O)        0.038     1.317 r  addr[204]_INST_0_i_4/O
+                         net (fo=1, unplaced)         0.095     1.412    addr[204]_INST_0_i_4_n_0
+                         CARRY8 (Prop_CARRY8_S[4]_CO[7])
+                                                      0.163     1.575 r  addr[204]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     1.580    addr[204]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     1.666 f  addr[212]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     1.849    addr[216]
+                         LUT1 (Prop_LUT1_I0_O)        0.037     1.886 r  addr[230]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     2.073    addr[230]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_O[6])
+                                                      0.172     2.245 r  addr[230]_INST_0/O[6]
+                         net (fo=0)                   0.000     2.245    addr[236]
+                                                                      r  addr[236]
+  -------------------------------------------------------------------    -------------------
+
+
+
+
+
+Min Delay Paths
+--------------------------------------------------------------------------------------
+Slack:                    inf
+  Source:                 old_data[104]
+                            (input port)
+  Destination:            wdata[104]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.023ns  (logic 0.023ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           1  (LUT3=1)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  old_data[104]
+                         net (fo=2, unset)            0.000     0.000    old_data[104]
+                         LUT3 (Prop_LUT3_I2_O)        0.023     0.023 r  wdata[104]_INST_0/O
+                         net (fo=0)                   0.000     0.023    wdata[104]
+                                                                      r  wdata[104]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 old_data[105]
+                            (input port)
+  Destination:            wdata[105]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.023ns  (logic 0.023ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           1  (LUT3=1)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  old_data[105]
+                         net (fo=2, unset)            0.000     0.000    old_data[105]
+                         LUT3 (Prop_LUT3_I2_O)        0.023     0.023 r  wdata[105]_INST_0/O
+                         net (fo=0)                   0.000     0.023    wdata[105]
+                                                                      r  wdata[105]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 old_data[106]
+                            (input port)
+  Destination:            wdata[106]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.023ns  (logic 0.023ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           1  (LUT3=1)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  old_data[106]
+                         net (fo=2, unset)            0.000     0.000    old_data[106]
+                         LUT3 (Prop_LUT3_I2_O)        0.023     0.023 r  wdata[106]_INST_0/O
+                         net (fo=0)                   0.000     0.023    wdata[106]
+                                                                      r  wdata[106]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 old_data[107]
+                            (input port)
+  Destination:            wdata[107]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.023ns  (logic 0.023ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           1  (LUT3=1)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  old_data[107]
+                         net (fo=2, unset)            0.000     0.000    old_data[107]
+                         LUT3 (Prop_LUT3_I2_O)        0.023     0.023 r  wdata[107]_INST_0/O
+                         net (fo=0)                   0.000     0.023    wdata[107]
+                                                                      r  wdata[107]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 old_data[108]
+                            (input port)
+  Destination:            wdata[108]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.023ns  (logic 0.023ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           1  (LUT3=1)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  old_data[108]
+                         net (fo=2, unset)            0.000     0.000    old_data[108]
+                         LUT3 (Prop_LUT3_I2_O)        0.023     0.023 r  wdata[108]_INST_0/O
+                         net (fo=0)                   0.000     0.023    wdata[108]
+                                                                      r  wdata[108]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 old_data[109]
+                            (input port)
+  Destination:            wdata[109]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.023ns  (logic 0.023ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           1  (LUT3=1)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  old_data[109]
+                         net (fo=2, unset)            0.000     0.000    old_data[109]
+                         LUT3 (Prop_LUT3_I2_O)        0.023     0.023 r  wdata[109]_INST_0/O
+                         net (fo=0)                   0.000     0.023    wdata[109]
+                                                                      r  wdata[109]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 old_data[10]
+                            (input port)
+  Destination:            wdata[10]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.023ns  (logic 0.023ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           1  (LUT3=1)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  old_data[10]
+                         net (fo=2, unset)            0.000     0.000    old_data[10]
+                         LUT3 (Prop_LUT3_I2_O)        0.023     0.023 r  wdata[10]_INST_0/O
+                         net (fo=0)                   0.000     0.023    wdata[10]
+                                                                      r  wdata[10]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 old_data[110]
+                            (input port)
+  Destination:            wdata[110]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.023ns  (logic 0.023ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           1  (LUT3=1)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  old_data[110]
+                         net (fo=2, unset)            0.000     0.000    old_data[110]
+                         LUT3 (Prop_LUT3_I2_O)        0.023     0.023 r  wdata[110]_INST_0/O
+                         net (fo=0)                   0.000     0.023    wdata[110]
+                                                                      r  wdata[110]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 old_data[111]
+                            (input port)
+  Destination:            wdata[111]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.023ns  (logic 0.023ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           1  (LUT3=1)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  old_data[111]
+                         net (fo=2, unset)            0.000     0.000    old_data[111]
+                         LUT3 (Prop_LUT3_I2_O)        0.023     0.023 r  wdata[111]_INST_0/O
+                         net (fo=0)                   0.000     0.023    wdata[111]
+                                                                      r  wdata[111]
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 old_data[112]
+                            (input port)
+  Destination:            wdata[112]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.023ns  (logic 0.023ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           1  (LUT3=1)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                                                      0.000     0.000 r  old_data[112]
+                         net (fo=2, unset)            0.000     0.000    old_data[112]
+                         LUT3 (Prop_LUT3_I2_O)        0.023     0.023 r  wdata[112]_INST_0/O
+                         net (fo=0)                   0.000     0.023    wdata[112]
+                                                                      r  wdata[112]
+  -------------------------------------------------------------------    -------------------
+
+
+
+
+

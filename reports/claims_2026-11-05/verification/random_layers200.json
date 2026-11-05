@@ -1,0 +1,2408 @@
+{
+  "cases": [
+    {
+      "seed": 1,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 35
+    },
+    {
+      "seed": 2,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 294
+    },
+    {
+      "seed": 3,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 23191
+    },
+    {
+      "seed": 4,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 19958
+    },
+    {
+      "seed": 5,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 681
+    },
+    {
+      "seed": 6,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 219
+    },
+    {
+      "seed": 7,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 244
+    },
+    {
+      "seed": 8,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 215
+    },
+    {
+      "seed": 9,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 771090
+    },
+    {
+      "seed": 10,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 23337
+    },
+    {
+      "seed": 11,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 72
+    },
+    {
+      "seed": 12,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 29
+    },
+    {
+      "seed": 13,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 244
+    },
+    {
+      "seed": 14,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 4330
+    },
+    {
+      "seed": 15,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 49695
+    },
+    {
+      "seed": 16,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 788
+    },
+    {
+      "seed": 17,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 5508
+    },
+    {
+      "seed": 18,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 28
+    },
+    {
+      "seed": 19,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 28
+    },
+    {
+      "seed": 20,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 187
+    },
+    {
+      "seed": 21,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 53699
+    },
+    {
+      "seed": 22,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 1443
+    },
+    {
+      "seed": 23,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 58
+    },
+    {
+      "seed": 24,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 82
+    },
+    {
+      "seed": 25,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 23
+    },
+    {
+      "seed": 26,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 2690
+    },
+    {
+      "seed": 27,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 11758
+    },
+    {
+      "seed": 28,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 1606
+    },
+    {
+      "seed": 29,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 44
+    },
+    {
+      "seed": 30,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 27
+    },
+    {
+      "seed": 31,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 623
+    },
+    {
+      "seed": 32,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 1183
+    },
+    {
+      "seed": 33,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 147767
+    },
+    {
+      "seed": 34,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 24
+    },
+    {
+      "seed": 35,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 216
+    },
+    {
+      "seed": 36,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 56
+    },
+    {
+      "seed": 37,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 56
+    },
+    {
+      "seed": 38,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 3442
+    },
+    {
+      "seed": 39,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 9935
+    },
+    {
+      "seed": 40,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 579
+    },
+    {
+      "seed": 41,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 456
+    },
+    {
+      "seed": 42,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 169
+    },
+    {
+      "seed": 43,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 222
+    },
+    {
+      "seed": 44,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 1839
+    },
+    {
+      "seed": 45,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 300768
+    },
+    {
+      "seed": 46,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 6429
+    },
+    {
+      "seed": 47,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 75
+    },
+    {
+      "seed": 48,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 78
+    },
+    {
+      "seed": 49,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 22
+    },
+    {
+      "seed": 50,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 9976
+    },
+    {
+      "seed": 51,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 587823
+    },
+    {
+      "seed": 52,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 2586
+    },
+    {
+      "seed": 53,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 76
+    },
+    {
+      "seed": 54,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 28
+    },
+    {
+      "seed": 55,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 132
+    },
+    {
+      "seed": 56,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 18268
+    },
+    {
+      "seed": 57,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 84305
+    },
+    {
+      "seed": 58,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 255
+    },
+    {
+      "seed": 59,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 145
+    },
+    {
+      "seed": 60,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 151
+    },
+    {
+      "seed": 61,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 52
+    },
+    {
+      "seed": 62,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 2748
+    },
+    {
+      "seed": 63,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 34935
+    },
+    {
+      "seed": 64,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 1083
+    },
+    {
+      "seed": 65,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 25
+    },
+    {
+      "seed": 66,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 72
+    },
+    {
+      "seed": 67,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 525
+    },
+    {
+      "seed": 68,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 1408
+    },
+    {
+      "seed": 69,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 77130
+    },
+    {
+      "seed": 70,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 204
+    },
+    {
+      "seed": 71,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 545
+    },
+    {
+      "seed": 72,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 1609
+    },
+    {
+      "seed": 73,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 241
+    },
+    {
+      "seed": 74,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 4262
+    },
+    {
+      "seed": 75,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 65304
+    },
+    {
+      "seed": 76,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 1159
+    },
+    {
+      "seed": 77,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 92
+    },
+    {
+      "seed": 78,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 45
+    },
+    {
+      "seed": 79,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 952
+    },
+    {
+      "seed": 80,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 5906
+    },
+    {
+      "seed": 81,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 59792
+    },
+    {
+      "seed": 82,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 1306
+    },
+    {
+      "seed": 83,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 622
+    },
+    {
+      "seed": 84,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 88
+    },
+    {
+      "seed": 85,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 44
+    },
+    {
+      "seed": 86,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 6885
+    },
+    {
+      "seed": 87,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 3503
+    },
+    {
+      "seed": 88,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 512
+    },
+    {
+      "seed": 89,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 484
+    },
+    {
+      "seed": 90,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 37
+    },
+    {
+      "seed": 91,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 38
+    },
+    {
+      "seed": 92,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 12668
+    },
+    {
+      "seed": 93,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 232007
+    },
+    {
+      "seed": 94,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 44
+    },
+    {
+      "seed": 95,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 213
+    },
+    {
+      "seed": 96,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 118
+    },
+    {
+      "seed": 97,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 169
+    },
+    {
+      "seed": 98,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 208
+    },
+    {
+      "seed": 99,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 71658
+    },
+    {
+      "seed": 100,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 798
+    },
+    {
+      "seed": 101,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 1229
+    },
+    {
+      "seed": 102,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 55
+    },
+    {
+      "seed": 103,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 217
+    },
+    {
+      "seed": 104,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 681
+    },
+    {
+      "seed": 105,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 13159
+    },
+    {
+      "seed": 106,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 1868
+    },
+    {
+      "seed": 107,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 230
+    },
+    {
+      "seed": 108,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 55
+    },
+    {
+      "seed": 109,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 52
+    },
+    {
+      "seed": 110,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 6570
+    },
+    {
+      "seed": 111,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 105018
+    },
+    {
+      "seed": 112,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 64
+    },
+    {
+      "seed": 113,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 173
+    },
+    {
+      "seed": 114,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 232
+    },
+    {
+      "seed": 115,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 133
+    },
+    {
+      "seed": 116,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 134
+    },
+    {
+      "seed": 117,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 141527
+    },
+    {
+      "seed": 118,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 1216
+    },
+    {
+      "seed": 119,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 426
+    },
+    {
+      "seed": 120,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 444
+    },
+    {
+      "seed": 121,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 394
+    },
+    {
+      "seed": 122,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 7542
+    },
+    {
+      "seed": 123,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 56381
+    },
+    {
+      "seed": 124,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 4266
+    },
+    {
+      "seed": 125,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 673
+    },
+    {
+      "seed": 126,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 26
+    },
+    {
+      "seed": 127,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 38
+    },
+    {
+      "seed": 128,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 6328
+    },
+    {
+      "seed": 129,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 108918
+    },
+    {
+      "seed": 130,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 3677
+    },
+    {
+      "seed": 131,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 612
+    },
+    {
+      "seed": 132,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 29
+    },
+    {
+      "seed": 133,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 102
+    },
+    {
+      "seed": 134,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 8163
+    },
+    {
+      "seed": 135,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 160398
+    },
+    {
+      "seed": 136,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 84
+    },
+    {
+      "seed": 137,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 4079
+    },
+    {
+      "seed": 138,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 115
+    },
+    {
+      "seed": 139,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 56
+    },
+    {
+      "seed": 140,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 20742
+    },
+    {
+      "seed": 141,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 5003
+    },
+    {
+      "seed": 142,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 156
+    },
+    {
+      "seed": 143,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 216
+    },
+    {
+      "seed": 144,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 331
+    },
+    {
+      "seed": 145,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 168
+    },
+    {
+      "seed": 146,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 5598
+    },
+    {
+      "seed": 147,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 16448
+    },
+    {
+      "seed": 148,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 634
+    },
+    {
+      "seed": 149,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 132
+    },
+    {
+      "seed": 150,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 23
+    },
+    {
+      "seed": 151,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 238
+    },
+    {
+      "seed": 152,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 678
+    },
+    {
+      "seed": 153,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 84518
+    },
+    {
+      "seed": 154,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 703
+    },
+    {
+      "seed": 155,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 26
+    },
+    {
+      "seed": 156,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 62
+    },
+    {
+      "seed": 157,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 20
+    },
+    {
+      "seed": 158,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 419
+    },
+    {
+      "seed": 159,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 70823
+    },
+    {
+      "seed": 160,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 222
+    },
+    {
+      "seed": 161,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 278
+    },
+    {
+      "seed": 162,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 25
+    },
+    {
+      "seed": 163,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 348
+    },
+    {
+      "seed": 164,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 42
+    },
+    {
+      "seed": 165,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 77394
+    },
+    {
+      "seed": 166,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 8291
+    },
+    {
+      "seed": 167,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 398
+    },
+    {
+      "seed": 168,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 153
+    },
+    {
+      "seed": 169,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 93
+    },
+    {
+      "seed": 170,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 5208
+    },
+    {
+      "seed": 171,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 5804
+    },
+    {
+      "seed": 172,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 80
+    },
+    {
+      "seed": 173,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 134
+    },
+    {
+      "seed": 174,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 56
+    },
+    {
+      "seed": 175,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 94
+    },
+    {
+      "seed": 176,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 40566
+    },
+    {
+      "seed": 177,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 168503
+    },
+    {
+      "seed": 178,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 2674
+    },
+    {
+      "seed": 179,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 1468
+    },
+    {
+      "seed": 180,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 37
+    },
+    {
+      "seed": 181,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 626
+    },
+    {
+      "seed": 182,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 134
+    },
+    {
+      "seed": 183,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 235895
+    },
+    {
+      "seed": 184,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 120
+    },
+    {
+      "seed": 185,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 128
+    },
+    {
+      "seed": 186,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 94
+    },
+    {
+      "seed": 187,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 36
+    },
+    {
+      "seed": 188,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 1037
+    },
+    {
+      "seed": 189,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 144882
+    },
+    {
+      "seed": 190,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 1206
+    },
+    {
+      "seed": 191,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 56
+    },
+    {
+      "seed": 192,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 60
+    },
+    {
+      "seed": 193,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 235
+    },
+    {
+      "seed": 194,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 783
+    },
+    {
+      "seed": 195,
+      "config": {
+        "lanes": 1,
+        "par": 1,
+        "fuse": false,
+        "flatten": true,
+        "pool_lanes": 1
+      },
+      "passed": true,
+      "cycles": 1447
+    },
+    {
+      "seed": 196,
+      "config": {
+        "lanes": 16,
+        "par": 5,
+        "fuse": false,
+        "flatten": false,
+        "pool_lanes": 4
+      },
+      "passed": true,
+      "cycles": 1518
+    },
+    {
+      "seed": 197,
+      "config": {
+        "lanes": 32,
+        "par": 8,
+        "fuse": true,
+        "flatten": false,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 3234
+    },
+    {
+      "seed": 198,
+      "config": {
+        "lanes": 32,
+        "par": 32,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 276
+    },
+    {
+      "seed": 199,
+      "config": {
+        "lanes": 64,
+        "par": 16,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 91
+    },
+    {
+      "seed": 200,
+      "config": {
+        "lanes": 7,
+        "par": 3,
+        "fuse": true,
+        "flatten": true,
+        "pool_lanes": 9
+      },
+      "passed": true,
+      "cycles": 62
+    }
+  ],
+  "bit_exact": 200,
+  "count": 200,
+  "configurations": 6,
+  "seconds": 163.5
+}

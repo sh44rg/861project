@@ -1,0 +1,7 @@
+{
+  "tag": "cnn_mac_l64_p32_pack1",
+  "status": "failed",
+  "returncode": -15,
+  "seconds": 600.1,
+  "reason": "time limit exceeded"
+}

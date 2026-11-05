@@ -1,0 +1,7 @@
+0.7
+2020.2
+Jun 16 2026
+11:12:08
+/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/reports/claims_2026-11-05/post_synthesis_simulation/lenet5_ram/audit_stream_tb.sv,1793900832,systemVerilog,,,,audit_stream_tb,,,,,,,,
+/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/reports/claims_2026-11-05/synthesis/lenet5_ram/netlist.v,1793900829,verilog,,/home/meesa/Vivado/2026.1/data/verilog/src/glbl.v,,cnn_accel;cnn_accel_stream_top;feature_ram_replica;feature_ram_replica_0;feature_ram_replica_1;feature_ram_replica_2;feature_ram_replica_3;feature_ram_replica_4;feature_ram_replica_5;feature_ram_replica_6;glbl;mac_engine;pool_engine;requant_relu,,,,,,,,
+/home/meesa/Vivado/2026.1/data/verilog/src/glbl.v,1773749341,verilog,,,,,,,,,,,,

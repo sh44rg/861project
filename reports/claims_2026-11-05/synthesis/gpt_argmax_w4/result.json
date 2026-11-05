@@ -1,0 +1,15 @@
+{
+  "tag": "gpt_argmax_w4",
+  "status": "completed",
+  "returncode": 0,
+  "seconds": 66.0,
+  "reason": "",
+  "LUT": 95.0,
+  "FF": 51.0,
+  "DSP": 0.0,
+  "BRAM_tiles": 0.0,
+  "URAM": 0.0,
+  "worst_constrained_slack_ns": 1.654,
+  "period_ns": 5.0,
+  "tool": 2026.1
+}

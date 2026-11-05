@@ -1,0 +1,607 @@
+[
+  {
+    "LUT": 1126,
+    "FF": 185,
+    "DSP48E2": 9,
+    "CARRY": 136,
+    "BRAM36": 0,
+    "BRAM18": 0,
+    "cells": {
+      "BUFG": 1,
+      "CARRY4": 136,
+      "DSP48E2": 9,
+      "FDRE": 185,
+      "INV": 72,
+      "LUT2": 322,
+      "LUT3": 323,
+      "LUT4": 70,
+      "LUT5": 182,
+      "LUT6": 157
+    },
+    "top": "matvec_stream",
+    "params": {
+      "MAX_IN": 172,
+      "MAX_OUT": 512,
+      "LANES": 1,
+      "WEIGHT_AW": 20,
+      "EXTERNAL_X": 1
+    },
+    "seconds": 4.0,
+    "tool_version": "0.70+post"
+  },
+  {
+    "LUT": 1351,
+    "FF": 198,
+    "DSP48E2": 12,
+    "CARRY": 145,
+    "BRAM36": 0,
+    "BRAM18": 0,
+    "cells": {
+      "BUFG": 1,
+      "CARRY4": 145,
+      "DSP48E2": 12,
+      "FDRE": 198,
+      "INV": 74,
+      "LUT2": 254,
+      "LUT3": 339,
+      "LUT4": 173,
+      "LUT5": 364,
+      "LUT6": 147
+    },
+    "top": "matvec_stream",
+    "params": {
+      "MAX_IN": 172,
+      "MAX_OUT": 512,
+      "LANES": 4,
+      "WEIGHT_AW": 20,
+      "EXTERNAL_X": 1
+    },
+    "seconds": 4.6,
+    "tool_version": "0.70+post"
+  },
+  {
+    "LUT": 1588,
+    "FF": 197,
+    "DSP48E2": 16,
+    "CARRY": 153,
+    "BRAM36": 0,
+    "BRAM18": 0,
+    "cells": {
+      "BUFG": 1,
+      "CARRY4": 153,
+      "DSP48E2": 16,
+      "FDRE": 197,
+      "INV": 75,
+      "LUT2": 283,
+      "LUT3": 544,
+      "LUT4": 166,
+      "LUT5": 370,
+      "LUT6": 150
+    },
+    "top": "matvec_stream",
+    "params": {
+      "MAX_IN": 172,
+      "MAX_OUT": 512,
+      "LANES": 8,
+      "WEIGHT_AW": 20,
+      "EXTERNAL_X": 1
+    },
+    "seconds": 5.7,
+    "tool_version": "0.70+post"
+  },
+  {
+    "LUT": 2071,
+    "FF": 196,
+    "DSP48E2": 24,
+    "CARRY": 169,
+    "BRAM36": 0,
+    "BRAM18": 0,
+    "cells": {
+      "BUFG": 1,
+      "CARRY4": 169,
+      "DSP48E2": 24,
+      "FDRE": 196,
+      "INV": 77,
+      "LUT2": 327,
+      "LUT3": 881,
+      "LUT4": 201,
+      "LUT5": 427,
+      "LUT6": 158
+    },
+    "top": "matvec_stream",
+    "params": {
+      "MAX_IN": 172,
+      "MAX_OUT": 512,
+      "LANES": 16,
+      "WEIGHT_AW": 20,
+      "EXTERNAL_X": 1
+    },
+    "seconds": 8.2,
+    "tool_version": "0.70+post"
+  },
+  {
+    "LUT": 2903,
+    "FF": 195,
+    "DSP48E2": 40,
+    "CARRY": 201,
+    "BRAM36": 0,
+    "BRAM18": 0,
+    "cells": {
+      "BUFG": 1,
+      "CARRY4": 201,
+      "DSP48E2": 40,
+      "FDRE": 195,
+      "INV": 78,
+      "LUT2": 457,
+      "LUT3": 1394,
+      "LUT4": 307,
+      "LUT5": 499,
+      "LUT6": 168,
+      "MUXF7": 4,
+      "MUXF8": 2
+    },
+    "top": "matvec_stream",
+    "params": {
+      "MAX_IN": 172,
+      "MAX_OUT": 512,
+      "LANES": 32,
+      "WEIGHT_AW": 20,
+      "EXTERNAL_X": 1
+    },
+    "seconds": 7.4,
+    "tool_version": "0.70+post"
+  },
+  {
+    "LUT": 4318,
+    "FF": 194,
+    "DSP48E2": 72,
+    "CARRY": 265,
+    "BRAM36": 0,
+    "BRAM18": 0,
+    "cells": {
+      "BUFG": 1,
+      "CARRY4": 265,
+      "DSP48E2": 72,
+      "FDRE": 194,
+      "INV": 78,
+      "LUT2": 666,
+      "LUT3": 2187,
+      "LUT4": 454,
+      "LUT5": 728,
+      "LUT6": 205,
+      "MUXF7": 4,
+      "MUXF8": 2
+    },
+    "top": "matvec_stream",
+    "params": {
+      "MAX_IN": 172,
+      "MAX_OUT": 512,
+      "LANES": 64,
+      "WEIGHT_AW": 20,
+      "EXTERNAL_X": 1
+    },
+    "seconds": 9.6,
+    "tool_version": "0.70+post"
+  },
+  {
+    "LUT": 8476,
+    "FF": 264,
+    "DSP48E2": 143,
+    "CARRY": 386,
+    "BRAM36": 0,
+    "BRAM18": 0,
+    "cells": {
+      "BUFG": 1,
+      "CARRY4": 386,
+      "DSP48E2": 143,
+      "FDRE": 264,
+      "INV": 148,
+      "LUT2": 1263,
+      "LUT3": 4406,
+      "LUT4": 873,
+      "LUT5": 1444,
+      "LUT6": 342
+    },
+    "top": "matvec_stream",
+    "params": {
+      "MAX_IN": 172,
+      "MAX_OUT": 512,
+      "LANES": 64,
+      "WEIGHT_AW": 20,
+      "EXTERNAL_X": 1,
+      "ROWS": 2
+    },
+    "seconds": 16.4,
+    "tool_version": "0.70+post"
+  },
+  {
+    "LUT": 16787,
+    "FF": 406,
+    "DSP48E2": 285,
+    "CARRY": 628,
+    "BRAM36": 0,
+    "BRAM18": 0,
+    "cells": {
+      "BUFG": 1,
+      "CARRY4": 628,
+      "DSP48E2": 285,
+      "FDRE": 406,
+      "INV": 288,
+      "LUT2": 2455,
+      "LUT3": 8788,
+      "LUT4": 1715,
+      "LUT5": 2869,
+      "LUT6": 672
+    },
+    "top": "matvec_stream",
+    "params": {
+      "MAX_IN": 172,
+      "MAX_OUT": 512,
+      "LANES": 64,
+      "WEIGHT_AW": 20,
+      "EXTERNAL_X": 1,
+      "ROWS": 4
+    },
+    "seconds": 31.0,
+    "tool_version": "0.70+post"
+  },
+  {
+    "LUT": 66109,
+    "FF": 1270,
+    "DSP48E2": 1137,
+    "CARRY": 2008,
+    "BRAM36": 0,
+    "BRAM18": 0,
+    "cells": {
+      "BUFG": 1,
+      "CARRY4": 2008,
+      "DSP48E2": 1137,
+      "FDRE": 1270,
+      "INV": 1032,
+      "LUT2": 10180,
+      "LUT3": 34007,
+      "LUT4": 7077,
+      "LUT5": 11094,
+      "LUT6": 2719,
+      "MUXF7": 36,
+      "MUXF8": 18
+    },
+    "top": "matvec_stream",
+    "params": {
+      "MAX_IN": 172,
+      "MAX_OUT": 512,
+      "LANES": 64,
+      "WEIGHT_AW": 20,
+      "EXTERNAL_X": 1,
+      "ROWS": 4,
+      "TOKENS": 4
+    },
+    "seconds": 116.3,
+    "tool_version": "0.70+post"
+  },
+  {
+    "LUT": 130905,
+    "FF": 2422,
+    "DSP48E2": 2273,
+    "CARRY": 3848,
+    "BRAM36": 0,
+    "BRAM18": 0,
+    "cells": {
+      "BUFG": 1,
+      "CARRY4": 3848,
+      "DSP48E2": 2273,
+      "FDRE": 2422,
+      "INV": 2024,
+      "LUT2": 19153,
+      "LUT3": 68042,
+      "LUT4": 14976,
+      "LUT5": 21895,
+      "LUT6": 4815,
+      "MUXF7": 63,
+      "MUXF8": 31
+    },
+    "top": "matvec_stream",
+    "params": {
+      "MAX_IN": 172,
+      "MAX_OUT": 512,
+      "LANES": 64,
+      "WEIGHT_AW": 20,
+      "EXTERNAL_X": 1,
+      "ROWS": 4,
+      "TOKENS": 8
+    },
+    "seconds": 238.7,
+    "tool_version": "0.70+post"
+  },
+  {
+    "LUT": 2385,
+    "FF": 23,
+    "DSP48E2": 79,
+    "CARRY": 141,
+    "BRAM36": 0,
+    "BRAM18": 0,
+    "cells": {
+      "BUFG": 1,
+      "CARRY4": 141,
+      "DSP48E2": 79,
+      "FDRE": 23,
+      "INV": 17,
+      "LUT2": 241,
+      "LUT3": 657,
+      "LUT4": 360,
+      "LUT5": 474,
+      "LUT6": 636
+    },
+    "top": "rmsnorm_unit",
+    "params": {
+      "DIM": 64,
+      "EXTERNAL_X": 1
+    },
+    "seconds": 9.2,
+    "tool_version": "0.70+post"
+  },
+  {
+    "LUT": 3546,
+    "FF": 397,
+    "DSP48E2": 24,
+    "CARRY": 638,
+    "BRAM36": 0,
+    "BRAM18": 0,
+    "cells": {
+      "BUFG": 1,
+      "CARRY4": 638,
+      "DSP48E2": 24,
+      "FDRE": 396,
+      "FDSE": 1,
+      "INV": 90,
+      "LUT2": 449,
+      "LUT3": 1277,
+      "LUT4": 898,
+      "LUT5": 542,
+      "LUT6": 225,
+      "MUXF7": 11,
+      "MUXF8": 2,
+      "RAM32M16": 1,
+      "RAM64M8": 64
+    },
+    "top": "attention_unit",
+    "params": {
+      "HEAD_DIM": 8,
+      "MAX_CONTEXT": 16,
+      "SCORE_DIVISOR": 32
+    },
+    "seconds": 14.4,
+    "tool_version": "0.70+post"
+  },
+  {
+    "LUT": 9026,
+    "FF": 2704,
+    "DSP48E2": 40,
+    "CARRY": 1505,
+    "BRAM36": 0,
+    "BRAM18": 0,
+    "cells": {
+      "BUFG": 1,
+      "CARRY4": 1505,
+      "DSP48E2": 40,
+      "FDRE": 2703,
+      "FDSE": 1,
+      "INV": 91,
+      "LUT2": 875,
+      "LUT3": 2658,
+      "LUT4": 2575,
+      "LUT5": 1585,
+      "LUT6": 1177,
+      "MUXF7": 167,
+      "MUXF8": 79,
+      "RAM32M16": 1,
+      "RAM64M8": 64
+    },
+    "top": "attention_unit",
+    "params": {
+      "HEAD_DIM": 8,
+      "MAX_CONTEXT": 32,
+      "SCORE_DIVISOR": 32
+    },
+    "seconds": 32.7,
+    "tool_version": "0.70+post"
+  },
+  {
+    "LUT": 14288,
+    "FF": 5267,
+    "DSP48E2": 72,
+    "CARRY": 2028,
+    "BRAM36": 0,
+    "BRAM18": 0,
+    "cells": {
+      "BUFG": 1,
+      "CARRY4": 2028,
+      "DSP48E2": 72,
+      "FDRE": 5266,
+      "FDSE": 1,
+      "INV": 122,
+      "LUT2": 1442,
+      "LUT3": 4632,
+      "LUT4": 4356,
+      "LUT5": 1779,
+      "LUT6": 1827,
+      "MUXF7": 171,
+      "MUXF8": 82,
+      "RAM64M8": 130
+    },
+    "top": "attention_unit",
+    "params": {
+      "HEAD_DIM": 8,
+      "MAX_CONTEXT": 64,
+      "SCORE_DIVISOR": 32
+    },
+    "seconds": 77.2,
+    "tool_version": "0.70+post"
+  },
+  {
+    "LUT": 60,
+    "FF": 51,
+    "DSP48E2": 0,
+    "CARRY": 1,
+    "BRAM36": 0,
+    "BRAM18": 0,
+    "cells": {
+      "BUFG": 1,
+      "CARRY4": 1,
+      "FDRE": 50,
+      "FDSE": 1,
+      "INV": 1,
+      "LUT2": 3,
+      "LUT3": 2,
+      "LUT4": 2,
+      "LUT5": 26,
+      "LUT6": 26
+    },
+    "top": "argmax_unit",
+    "params": {
+      "INDEX_WIDTH": 16
+    },
+    "seconds": 1.8,
+    "tool_version": "0.70+post"
+  },
+  {
+    "LUT": 139,
+    "FF": 51,
+    "DSP48E2": 0,
+    "CARRY": 12,
+    "BRAM36": 0,
+    "BRAM18": 0,
+    "cells": {
+      "BUFG": 1,
+      "CARRY4": 12,
+      "FDRE": 50,
+      "FDSE": 1,
+      "INV": 3,
+      "LUT2": 6,
+      "LUT3": 38,
+      "LUT4": 12,
+      "LUT5": 50,
+      "LUT6": 30
+    },
+    "top": "argmax_unit",
+    "params": {
+      "INDEX_WIDTH": 16,
+      "WIDTH": 4
+    },
+    "seconds": 2.2,
+    "tool_version": "0.70+post"
+  },
+  {
+    "LUT": 25,
+    "FF": 16,
+    "DSP48E2": 0,
+    "CARRY": 2,
+    "BRAM36": 0,
+    "BRAM18": 0,
+    "cells": {
+      "BUFG": 1,
+      "CARRY4": 2,
+      "FDRE": 16,
+      "INV": 3,
+      "LUT2": 8,
+      "LUT3": 2,
+      "LUT4": 1,
+      "LUT5": 5,
+      "LUT6": 6,
+      "MUXF7": 1
+    },
+    "top": "op_sequencer",
+    "params": {
+      "N_LAYERS": 5
+    },
+    "seconds": 1.8,
+    "tool_version": "0.70+post"
+  },
+  {
+    "LUT": 251,
+    "FF": 219,
+    "DSP48E2": 0,
+    "CARRY": 37,
+    "BRAM36": 0,
+    "BRAM18": 0,
+    "cells": {
+      "BUFG": 1,
+      "CARRY4": 37,
+      "FDRE": 219,
+      "INV": 6,
+      "LUT2": 33,
+      "LUT3": 34,
+      "LUT4": 19,
+      "LUT5": 61,
+      "LUT6": 80,
+      "RAM32M16": 18
+    },
+    "top": "generate_ctrl",
+    "params": {
+      "SEQ": 16,
+      "VOCAB": 512,
+      "PROMPT_DEPTH": 16
+    },
+    "seconds": 2.2,
+    "tool_version": "0.70+post"
+  },
+  {
+    "LUT": 416,
+    "FF": 203,
+    "DSP48E2": 0,
+    "CARRY": 37,
+    "BRAM36": 0,
+    "BRAM18": 1,
+    "cells": {
+      "BUFG": 1,
+      "CARRY4": 37,
+      "FDRE": 203,
+      "INV": 7,
+      "LUT2": 28,
+      "LUT3": 52,
+      "LUT4": 17,
+      "LUT5": 69,
+      "LUT6": 115,
+      "RAM64M8": 128,
+      "RAMB18E2": 1
+    },
+    "top": "generate_ctrl",
+    "params": {
+      "SEQ": 512,
+      "VOCAB": 512,
+      "PROMPT_DEPTH": 512
+    },
+    "seconds": 2.6,
+    "tool_version": "0.70+post"
+  },
+  {
+    "LUT": 598,
+    "FF": 459,
+    "DSP48E2": 0,
+    "CARRY": 108,
+    "BRAM36": 0,
+    "BRAM18": 0,
+    "cells": {
+      "BUFG": 1,
+      "CARRY4": 108,
+      "FDRE": 458,
+      "FDSE": 1,
+      "INV": 27,
+      "LUT2": 143,
+      "LUT3": 60,
+      "LUT4": 44,
+      "LUT5": 125,
+      "LUT6": 167,
+      "RAM32M16": 32
+    },
+    "top": "generate_ctrl",
+    "params": {
+      "SEQ": 16,
+      "VOCAB": 512,
+      "PROMPT_DEPTH": 16,
+      "BATCH": 8
+    },
+    "seconds": 3.8,
+    "tool_version": "0.70+post"
+  }
+]

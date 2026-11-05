@@ -1,0 +1,10 @@
+{
+  "returncode": 0,
+  "status": "completed",
+  "tag": "mlp_ram",
+  "seconds": 42.2,
+  "passed": true,
+  "expected_class": 7,
+  "test_image": 0,
+  "comparison": "streamed final class only; functional netlist, no routing/SDF"
+}

@@ -1,0 +1,7 @@
+{
+  "tag": "gpt_matvec_l64_r4_b16",
+  "status": "stopped_after_review",
+  "reason": "Not required for retained behavioral cycle/accuracy claims. No batch-5/16 area claim is made; batch-4 area remains separately labeled.",
+  "scope_review_closed": true,
+  "completed_synthesis": false
+}

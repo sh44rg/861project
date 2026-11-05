@@ -1,0 +1,15 @@
+{
+  "tag": "gpt_rms_opc1",
+  "status": "completed",
+  "returncode": 0,
+  "seconds": 88.0,
+  "reason": "",
+  "LUT": 5239.0,
+  "FF": 23.0,
+  "DSP": 13.0,
+  "BRAM_tiles": 0.0,
+  "URAM": 0.0,
+  "worst_constrained_slack_ns": -55.851,
+  "period_ns": 5.0,
+  "tool": 2026.1
+}

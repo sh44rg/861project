@@ -1,0 +1,68 @@
+{
+  "model": "lenet5",
+  "params": {
+    "L": 32,
+    "P": 32,
+    "POOL_LANES": 9,
+    "MAX_LAYERS": 16,
+    "FM_DEPTH": 4704,
+    "W_ROWS": 73,
+    "T_ROWS": 26,
+    "C_ROWS": 10,
+    "FM_REPLICAS": 0,
+    "ENABLE_FUSE": 0,
+    "TIMEOUT_CYCLES": 15964,
+    "RW": 20
+  },
+  "test_image": 0,
+  "seconds": 8.2,
+  "passed": true,
+  "returncode": 0,
+  "class": 7,
+  "cycles": 2982,
+  "layers": [
+    {
+      "layer": 0,
+      "match": 4704,
+      "count": 4704,
+      "cycles": 793
+    },
+    {
+      "layer": 1,
+      "match": 1176,
+      "count": 1176,
+      "cycles": 1181
+    },
+    {
+      "layer": 2,
+      "match": 1600,
+      "count": 1600,
+      "cycles": 509
+    },
+    {
+      "layer": 3,
+      "match": 400,
+      "count": 400,
+      "cycles": 405
+    },
+    {
+      "layer": 4,
+      "match": 120,
+      "count": 120,
+      "cycles": 61
+    },
+    {
+      "layer": 5,
+      "match": 84,
+      "count": 84,
+      "cycles": 21
+    },
+    {
+      "layer": 6,
+      "match": 10,
+      "count": 10,
+      "cycles": 12
+    }
+  ],
+  "log_file": "/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/verify_lenet5_unfused/simulation.log"
+}

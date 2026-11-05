@@ -1,0 +1,14 @@
+{
+  "mlp_optimized": {
+    "pid": 88024,
+    "elapsed_at_handoff": 688.29,
+    "handoff_monotonic": 6479.206147528,
+    "pgid": 87952
+  },
+  "cnn_mac_l128_p32_pack1": {
+    "pid": 95576,
+    "elapsed_at_handoff": 7.279999999999745,
+    "handoff_monotonic": 6479.206448431,
+    "pgid": 95504
+  }
+}

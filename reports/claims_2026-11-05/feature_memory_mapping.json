@@ -1,0 +1,20 @@
+{
+  "mlp_ram": {
+    "instances": 8,
+    "LUTRAMs": 2560,
+    "RAMB36": 0,
+    "RAMB18": 0
+  },
+  "lenet5_ram": {
+    "instances": 8,
+    "LUTRAMs": 11840,
+    "RAMB36": 0,
+    "RAMB18": 0
+  },
+  "alexnet_ram": {
+    "instances": 8,
+    "LUTRAMs": 163840,
+    "RAMB36": 0,
+    "RAMB18": 0
+  }
+}

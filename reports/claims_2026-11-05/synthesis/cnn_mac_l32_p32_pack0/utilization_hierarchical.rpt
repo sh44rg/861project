@@ -1,0 +1,61 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Thu Nov  5 22:27:57 2026
+| Host         : IDKLinux running 64-bit CachyOS
+| Command      : report_utilization -hierarchical -file /home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/reports/claims_2026-11-05/synthesis/cnn_mac_l32_p32_pack0/utilization_hierarchical.rpt
+| Design       : mac_engine
+| Device       : xcu250-figd2104-2L-e
+| Speed File   : -2L
+| Design State : Synthesized
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++----------------+-----------------+------------+------------+---------+------+-------+--------+--------+------+------------+
+|    Instance    |      Module     | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs  | RAMB36 | RAMB18 | URAM | DSP Blocks |
++----------------+-----------------+------------+------------+---------+------+-------+--------+--------+------+------------+
+| mac_engine     |           (top) |     109541 |     109440 |       0 |  101 | 15450 |      0 |      0 |    0 |        128 |
+|   (mac_engine) |           (top) |      90690 |      90589 |       0 |  101 | 15450 |      0 |      0 |    0 |          0 |
+|   rq[0].unit   |    requant_relu |        589 |        589 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[10].unit  |  requant_relu_0 |        587 |        587 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[11].unit  |  requant_relu_1 |        595 |        595 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[12].unit  |  requant_relu_2 |        584 |        584 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[13].unit  |  requant_relu_3 |        595 |        595 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[14].unit  |  requant_relu_4 |        595 |        595 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[15].unit  |  requant_relu_5 |        595 |        595 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[16].unit  |  requant_relu_6 |        589 |        589 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[17].unit  |  requant_relu_7 |        595 |        595 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[18].unit  |  requant_relu_8 |        595 |        595 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[19].unit  |  requant_relu_9 |        595 |        595 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[1].unit   | requant_relu_10 |        589 |        589 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[20].unit  | requant_relu_11 |        589 |        589 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[21].unit  | requant_relu_12 |        594 |        594 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[22].unit  | requant_relu_13 |        587 |        587 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[23].unit  | requant_relu_14 |        584 |        584 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[24].unit  | requant_relu_15 |        584 |        584 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[25].unit  | requant_relu_16 |        584 |        584 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[26].unit  | requant_relu_17 |        584 |        584 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[27].unit  | requant_relu_18 |        584 |        584 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[28].unit  | requant_relu_19 |        584 |        584 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[29].unit  | requant_relu_20 |        584 |        584 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[2].unit   | requant_relu_21 |        589 |        589 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[30].unit  | requant_relu_22 |        584 |        584 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[31].unit  | requant_relu_23 |        589 |        589 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[3].unit   | requant_relu_24 |        589 |        589 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[4].unit   | requant_relu_25 |        589 |        589 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[5].unit   | requant_relu_26 |        589 |        589 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[6].unit   | requant_relu_27 |        589 |        589 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[7].unit   | requant_relu_28 |        589 |        589 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[8].unit   | requant_relu_29 |        589 |        589 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
+|   rq[9].unit   | requant_relu_30 |        594 |        594 |       0 |    0 |     0 |      0 |      0 |    0 |          4 |
++----------------+-----------------+------------+------------+---------+------+-------+--------+--------+------+------------+
+
+

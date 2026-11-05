@@ -1,0 +1,17 @@
+{
+  "counterexample_confirmed": true,
+  "activation": 1,
+  "weight_a": -1,
+  "weight_b": -128,
+  "expected": [
+    -1,
+    -128
+  ],
+  "observed": [
+    -1,
+    128
+  ],
+  "scope": "Focused actual mac_engine combinational product test, L1/P2/PACK1; not full inference",
+  "log": "packing_edge.log",
+  "bench": "packing_edge_testbench.txt"
+}

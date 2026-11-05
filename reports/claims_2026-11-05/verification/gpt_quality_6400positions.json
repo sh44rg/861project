@@ -1,0 +1,13 @@
+{
+  "positions": 6400,
+  "top1_agreement": 0.8978125,
+  "perplexity_fp32": 3.4533283902863587,
+  "perplexity_int8": 3.665747289632643,
+  "stories": 50,
+  "story_slice": [
+    2000,
+    2050
+  ],
+  "max_tokens_per_story": 128,
+  "seconds": 95.0
+}

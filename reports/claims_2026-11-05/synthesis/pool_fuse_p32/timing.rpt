@@ -1,0 +1,986 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version      : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date              : Thu Nov  5 22:21:53 2026
+| Host              : IDKLinux running 64-bit CachyOS
+| Command           : report_timing_summary -report_unconstrained -max_paths 10 -file /home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/reports/claims_2026-11-05/synthesis/pool_fuse_p32/timing.rpt
+| Design            : pool_fuse
+| Device            : xcu250-figd2104
+| Speed File        : -2L  PRODUCTION 1.28 03-30-2022
+| Design State      : Synthesized
+| Temperature Grade : E
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Summary Report
+
+------------------------------------------------------------------------------------------------
+| Timer Settings
+| --------------
+------------------------------------------------------------------------------------------------
+
+  Enable Multi Corner Analysis               :  Yes
+  Enable Pessimism Removal                   :  Yes
+  Pessimism Removal Resolution               :  Nearest Common Node
+  Enable Input Delay Default Clock           :  No
+  Enable Preset / Clear Arcs                 :  No
+  Disable Flight Delays                      :  No
+  Ignore I/O Paths                           :  No
+  Timing Early Launch at Borrowing Latches   :  No
+  Borrow Time for Max Delay Exceptions       :  Yes
+  Merge Timing Exceptions                    :  Yes
+  Inter-SLR Compensation                     :  Conservative
+
+  Corner  Analyze    Analyze    
+  Name    Max Paths  Min Paths  
+  ------  ---------  ---------  
+  Slow    Yes        Yes        
+  Fast    Yes        Yes        
+
+
+------------------------------------------------------------------------------------------------
+| Report Methodology
+| ------------------
+------------------------------------------------------------------------------------------------
+
+No report available as report_methodology has not been run prior. Run report_methodology on the current design for the summary of methodology violations.
+
+
+
+check_timing report
+
+Table of Contents
+-----------------
+1. checking no_clock (0)
+2. checking constant_clock (0)
+3. checking pulse_width_clock (0)
+4. checking unconstrained_internal_endpoints (0)
+5. checking no_input_delay (0)
+6. checking no_output_delay (0)
+7. checking multiple_clock (0)
+8. checking generated_clocks (0)
+9. checking loops (0)
+10. checking partial_input_delay (1428)
+11. checking partial_output_delay (3328)
+12. checking latch_loops (0)
+
+1. checking no_clock (0)
+------------------------
+ There are 0 register/latch pins with no clock.
+
+
+2. checking constant_clock (0)
+------------------------------
+ There are 0 register/latch pins with constant_clock.
+
+
+3. checking pulse_width_clock (0)
+---------------------------------
+ There are 0 register/latch pins which need pulse_width check
+
+
+4. checking unconstrained_internal_endpoints (0)
+------------------------------------------------
+ There are 0 pins that are not constrained for maximum delay.
+
+ There are 0 pins that are not constrained for maximum delay due to constant clock.
+
+
+5. checking no_input_delay (0)
+------------------------------
+ There are 0 input ports with no input delay specified.
+
+ There are 0 input ports with no input delay but user has a false path constraint.
+
+
+6. checking no_output_delay (0)
+-------------------------------
+ There are 0 ports with no output delay specified.
+
+ There are 0 ports with no output delay but user has a false path constraint
+
+ There are 0 ports with no output delay but with a timing clock defined on it or propagating through it
+
+
+7. checking multiple_clock (0)
+------------------------------
+ There are 0 register/latch pins with multiple clocks.
+
+
+8. checking generated_clocks (0)
+--------------------------------
+ There are 0 generated clocks that are not connected to a clock source.
+
+
+9. checking loops (0)
+---------------------
+ There are 0 combinational loops in the design.
+
+
+10. checking partial_input_delay (1428)
+---------------------------------------
+ There are 1428 input ports with partial input delay specified. (HIGH)
+
+
+11. checking partial_output_delay (3328)
+----------------------------------------
+ There are 3328 ports with partial output delay specified. (HIGH)
+
+
+12. checking latch_loops (0)
+----------------------------
+ There are 0 combinational latch loops in the design through latch input
+
+
+
+------------------------------------------------------------------------------------------------
+| Design Timing Summary
+| ---------------------
+------------------------------------------------------------------------------------------------
+
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+    -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+      0.492        0.000                      0                 3328           NA           NA                     NA                   NA           NA           NA                      NA                    NA  
+
+
+All user specified timing constraints are met.
+
+
+------------------------------------------------------------------------------------------------
+| Clock Summary
+| -------------
+------------------------------------------------------------------------------------------------
+
+Clock      Waveform(ns)         Period(ns)      Frequency(MHz)
+-----      ------------         ----------      --------------
+claim_clk  {0.000 2.500}        5.000           200.000         
+
+
+------------------------------------------------------------------------------------------------
+| Intra Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+-----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+claim_clk           0.492        0.000                      0                 3328                                                                                                                                                
+
+
+------------------------------------------------------------------------------------------------
+| Inter Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| Other Path Groups Table
+| -----------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------    ----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| User Ignored Path Table
+| -----------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock    
+----------    ----------    --------    
+
+
+------------------------------------------------------------------------------------------------
+| Unconstrained Path Table
+| ------------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock    
+----------    ----------    --------    
+
+
+------------------------------------------------------------------------------------------------
+| Timing Details
+| --------------
+------------------------------------------------------------------------------------------------
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  claim_clk
+  To Clock:  claim_clk
+
+Setup :            0  Failing Endpoints,  Worst Slack        0.492ns,  Total Violation        0.000ns
+Hold  :           NA  Failing Endpoints,  Worst Slack           NA  ,  Total Violation           NA
+PW    :           NA  Failing Endpoints,  Worst Slack           NA  ,  Total Violation           NA
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.492ns  (required time - arrival time)
+  Source:                 plane[16]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            addr[1187]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        3.483ns  (logic 2.726ns (78.266%)  route 0.757ns (21.734%))
+  Logic Levels:           13  (CARRY8=3 DSP_A_B_DATA=1 DSP_ALU=2 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=2 DSP_PREADD_DATA=1 LUT1=1 LUT2=1)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  plane[16]
+                         net (fo=22, unset)           0.000     0.500    addr5/A[16]
+                         DSP_A_B_DATA (Prop_DSP_A_B_DATA_A[16]_A2_DATA[16])
+                                                      0.192     0.692 r  addr5/DSP_A_B_DATA_INST/A2_DATA[16]
+                         net (fo=1, unplaced)         0.000     0.692    addr5/DSP_A_B_DATA.A2_DATA<16>
+                         DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_A2_DATA[16]_A2A1[16])
+                                                      0.076     0.768 r  addr5/DSP_PREADD_DATA_INST/A2A1[16]
+                         net (fo=1, unplaced)         0.000     0.768    addr5/DSP_PREADD_DATA.A2A1<16>
+                         DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_A2A1[16]_U[36])
+                                                      0.505     1.273 f  addr5/DSP_MULTIPLIER_INST/U[36]
+                         net (fo=1, unplaced)         0.000     1.273    addr5/DSP_MULTIPLIER.U<36>
+                         DSP_M_DATA (Prop_DSP_M_DATA_U[36]_U_DATA[36])
+                                                      0.047     1.320 r  addr5/DSP_M_DATA_INST/U_DATA[36]
+                         net (fo=1, unplaced)         0.000     1.320    addr5/DSP_M_DATA.U_DATA<36>
+                         DSP_ALU (Prop_DSP_ALU_U_DATA[36]_ALU_OUT[47])
+                                                      0.585     1.905 f  addr5/DSP_ALU_INST/ALU_OUT[47]
+                         net (fo=1, unplaced)         0.000     1.905    addr5/DSP_ALU.ALU_OUT<47>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[47]_PCOUT[47])
+                                                      0.122     2.027 r  addr5/DSP_OUTPUT_INST/PCOUT[47]
+                         net (fo=1, unplaced)         0.014     2.041    addr3/PCIN[47]
+                         DSP_ALU (Prop_DSP_ALU_PCIN[47]_ALU_OUT[2])
+                                                      0.546     2.587 f  addr3/DSP_ALU_INST/ALU_OUT[2]
+                         net (fo=1, unplaced)         0.000     2.587    addr3/DSP_ALU.ALU_OUT<2>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[2]_P[2])
+                                                      0.109     2.696 r  addr3/DSP_OUTPUT_INST/P[2]
+                         net (fo=7, unplaced)         0.183     2.879    addr3_n_103
+                         LUT2 (Prop_LUT2_I0_O)        0.053     2.932 r  addr[1156]_INST_0_i_6/O
+                         net (fo=1, unplaced)         0.185     3.117    addr[1156]_INST_0_i_6_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[4])
+                                                      0.167     3.284 f  addr[1156]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     3.467    addr[1160]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     3.505 r  addr[1174]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     3.692    addr[1174]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     3.862 r  addr[1174]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     3.867    addr[1174]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[5])
+                                                      0.116     3.983 r  addr[1182]_INST_0/O[5]
+                         net (fo=0)                   0.000     3.983    addr[1187]
+                                                                      r  addr[1187]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -3.983    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.492    <hidden>
+
+Slack (MET) :             0.492ns  (required time - arrival time)
+  Source:                 plane[16]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            addr[1189]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        3.483ns  (logic 2.726ns (78.266%)  route 0.757ns (21.734%))
+  Logic Levels:           13  (CARRY8=3 DSP_A_B_DATA=1 DSP_ALU=2 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=2 DSP_PREADD_DATA=1 LUT1=1 LUT2=1)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  plane[16]
+                         net (fo=22, unset)           0.000     0.500    addr5/A[16]
+                         DSP_A_B_DATA (Prop_DSP_A_B_DATA_A[16]_A2_DATA[16])
+                                                      0.192     0.692 r  addr5/DSP_A_B_DATA_INST/A2_DATA[16]
+                         net (fo=1, unplaced)         0.000     0.692    addr5/DSP_A_B_DATA.A2_DATA<16>
+                         DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_A2_DATA[16]_A2A1[16])
+                                                      0.076     0.768 r  addr5/DSP_PREADD_DATA_INST/A2A1[16]
+                         net (fo=1, unplaced)         0.000     0.768    addr5/DSP_PREADD_DATA.A2A1<16>
+                         DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_A2A1[16]_U[36])
+                                                      0.505     1.273 f  addr5/DSP_MULTIPLIER_INST/U[36]
+                         net (fo=1, unplaced)         0.000     1.273    addr5/DSP_MULTIPLIER.U<36>
+                         DSP_M_DATA (Prop_DSP_M_DATA_U[36]_U_DATA[36])
+                                                      0.047     1.320 r  addr5/DSP_M_DATA_INST/U_DATA[36]
+                         net (fo=1, unplaced)         0.000     1.320    addr5/DSP_M_DATA.U_DATA<36>
+                         DSP_ALU (Prop_DSP_ALU_U_DATA[36]_ALU_OUT[47])
+                                                      0.585     1.905 f  addr5/DSP_ALU_INST/ALU_OUT[47]
+                         net (fo=1, unplaced)         0.000     1.905    addr5/DSP_ALU.ALU_OUT<47>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[47]_PCOUT[47])
+                                                      0.122     2.027 r  addr5/DSP_OUTPUT_INST/PCOUT[47]
+                         net (fo=1, unplaced)         0.014     2.041    addr3/PCIN[47]
+                         DSP_ALU (Prop_DSP_ALU_PCIN[47]_ALU_OUT[2])
+                                                      0.546     2.587 f  addr3/DSP_ALU_INST/ALU_OUT[2]
+                         net (fo=1, unplaced)         0.000     2.587    addr3/DSP_ALU.ALU_OUT<2>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[2]_P[2])
+                                                      0.109     2.696 r  addr3/DSP_OUTPUT_INST/P[2]
+                         net (fo=7, unplaced)         0.183     2.879    addr3_n_103
+                         LUT2 (Prop_LUT2_I0_O)        0.053     2.932 r  addr[1156]_INST_0_i_6/O
+                         net (fo=1, unplaced)         0.185     3.117    addr[1156]_INST_0_i_6_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[4])
+                                                      0.167     3.284 f  addr[1156]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     3.467    addr[1160]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     3.505 r  addr[1174]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     3.692    addr[1174]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     3.862 r  addr[1174]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     3.867    addr[1174]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[7])
+                                                      0.116     3.983 r  addr[1182]_INST_0/O[7]
+                         net (fo=0)                   0.000     3.983    addr[1189]
+                                                                      r  addr[1189]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -3.983    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.492    <hidden>
+
+Slack (MET) :             0.492ns  (required time - arrival time)
+  Source:                 plane[16]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            addr[1255]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        3.483ns  (logic 2.726ns (78.266%)  route 0.757ns (21.734%))
+  Logic Levels:           13  (CARRY8=3 DSP_A_B_DATA=1 DSP_ALU=2 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=2 DSP_PREADD_DATA=1 LUT1=1 LUT2=1)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  plane[16]
+                         net (fo=22, unset)           0.000     0.500    addr5__0/A[16]
+                         DSP_A_B_DATA (Prop_DSP_A_B_DATA_A[16]_A2_DATA[16])
+                                                      0.192     0.692 r  addr5__0/DSP_A_B_DATA_INST/A2_DATA[16]
+                         net (fo=1, unplaced)         0.000     0.692    addr5__0/DSP_A_B_DATA.A2_DATA<16>
+                         DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_A2_DATA[16]_A2A1[16])
+                                                      0.076     0.768 r  addr5__0/DSP_PREADD_DATA_INST/A2A1[16]
+                         net (fo=1, unplaced)         0.000     0.768    addr5__0/DSP_PREADD_DATA.A2A1<16>
+                         DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_A2A1[16]_U[36])
+                                                      0.505     1.273 f  addr5__0/DSP_MULTIPLIER_INST/U[36]
+                         net (fo=1, unplaced)         0.000     1.273    addr5__0/DSP_MULTIPLIER.U<36>
+                         DSP_M_DATA (Prop_DSP_M_DATA_U[36]_U_DATA[36])
+                                                      0.047     1.320 r  addr5__0/DSP_M_DATA_INST/U_DATA[36]
+                         net (fo=1, unplaced)         0.000     1.320    addr5__0/DSP_M_DATA.U_DATA<36>
+                         DSP_ALU (Prop_DSP_ALU_U_DATA[36]_ALU_OUT[47])
+                                                      0.585     1.905 f  addr5__0/DSP_ALU_INST/ALU_OUT[47]
+                         net (fo=1, unplaced)         0.000     1.905    addr5__0/DSP_ALU.ALU_OUT<47>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[47]_PCOUT[47])
+                                                      0.122     2.027 r  addr5__0/DSP_OUTPUT_INST/PCOUT[47]
+                         net (fo=1, unplaced)         0.014     2.041    addr3__0/PCIN[47]
+                         DSP_ALU (Prop_DSP_ALU_PCIN[47]_ALU_OUT[2])
+                                                      0.546     2.587 f  addr3__0/DSP_ALU_INST/ALU_OUT[2]
+                         net (fo=1, unplaced)         0.000     2.587    addr3__0/DSP_ALU.ALU_OUT<2>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[2]_P[2])
+                                                      0.109     2.696 r  addr3__0/DSP_OUTPUT_INST/P[2]
+                         net (fo=7, unplaced)         0.183     2.879    addr3__0_n_103
+                         LUT2 (Prop_LUT2_I0_O)        0.053     2.932 r  addr[1224]_INST_0_i_6/O
+                         net (fo=1, unplaced)         0.185     3.117    addr[1224]_INST_0_i_6_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[4])
+                                                      0.167     3.284 f  addr[1224]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     3.467    addr[1228]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     3.505 r  addr[1242]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     3.692    addr[1242]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     3.862 r  addr[1242]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     3.867    addr[1242]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[5])
+                                                      0.116     3.983 r  addr[1250]_INST_0/O[5]
+                         net (fo=0)                   0.000     3.983    addr[1255]
+                                                                      r  addr[1255]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -3.983    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.492    <hidden>
+
+Slack (MET) :             0.492ns  (required time - arrival time)
+  Source:                 plane[16]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            addr[1257]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        3.483ns  (logic 2.726ns (78.266%)  route 0.757ns (21.734%))
+  Logic Levels:           13  (CARRY8=3 DSP_A_B_DATA=1 DSP_ALU=2 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=2 DSP_PREADD_DATA=1 LUT1=1 LUT2=1)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  plane[16]
+                         net (fo=22, unset)           0.000     0.500    addr5__0/A[16]
+                         DSP_A_B_DATA (Prop_DSP_A_B_DATA_A[16]_A2_DATA[16])
+                                                      0.192     0.692 r  addr5__0/DSP_A_B_DATA_INST/A2_DATA[16]
+                         net (fo=1, unplaced)         0.000     0.692    addr5__0/DSP_A_B_DATA.A2_DATA<16>
+                         DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_A2_DATA[16]_A2A1[16])
+                                                      0.076     0.768 r  addr5__0/DSP_PREADD_DATA_INST/A2A1[16]
+                         net (fo=1, unplaced)         0.000     0.768    addr5__0/DSP_PREADD_DATA.A2A1<16>
+                         DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_A2A1[16]_U[36])
+                                                      0.505     1.273 f  addr5__0/DSP_MULTIPLIER_INST/U[36]
+                         net (fo=1, unplaced)         0.000     1.273    addr5__0/DSP_MULTIPLIER.U<36>
+                         DSP_M_DATA (Prop_DSP_M_DATA_U[36]_U_DATA[36])
+                                                      0.047     1.320 r  addr5__0/DSP_M_DATA_INST/U_DATA[36]
+                         net (fo=1, unplaced)         0.000     1.320    addr5__0/DSP_M_DATA.U_DATA<36>
+                         DSP_ALU (Prop_DSP_ALU_U_DATA[36]_ALU_OUT[47])
+                                                      0.585     1.905 f  addr5__0/DSP_ALU_INST/ALU_OUT[47]
+                         net (fo=1, unplaced)         0.000     1.905    addr5__0/DSP_ALU.ALU_OUT<47>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[47]_PCOUT[47])
+                                                      0.122     2.027 r  addr5__0/DSP_OUTPUT_INST/PCOUT[47]
+                         net (fo=1, unplaced)         0.014     2.041    addr3__0/PCIN[47]
+                         DSP_ALU (Prop_DSP_ALU_PCIN[47]_ALU_OUT[2])
+                                                      0.546     2.587 f  addr3__0/DSP_ALU_INST/ALU_OUT[2]
+                         net (fo=1, unplaced)         0.000     2.587    addr3__0/DSP_ALU.ALU_OUT<2>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[2]_P[2])
+                                                      0.109     2.696 r  addr3__0/DSP_OUTPUT_INST/P[2]
+                         net (fo=7, unplaced)         0.183     2.879    addr3__0_n_103
+                         LUT2 (Prop_LUT2_I0_O)        0.053     2.932 r  addr[1224]_INST_0_i_6/O
+                         net (fo=1, unplaced)         0.185     3.117    addr[1224]_INST_0_i_6_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[4])
+                                                      0.167     3.284 f  addr[1224]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     3.467    addr[1228]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     3.505 r  addr[1242]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     3.692    addr[1242]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     3.862 r  addr[1242]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     3.867    addr[1242]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[7])
+                                                      0.116     3.983 r  addr[1250]_INST_0/O[7]
+                         net (fo=0)                   0.000     3.983    addr[1257]
+                                                                      r  addr[1257]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -3.983    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.492    <hidden>
+
+Slack (MET) :             0.492ns  (required time - arrival time)
+  Source:                 plane[16]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            addr[1323]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        3.483ns  (logic 2.726ns (78.266%)  route 0.757ns (21.734%))
+  Logic Levels:           13  (CARRY8=3 DSP_A_B_DATA=1 DSP_ALU=2 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=2 DSP_PREADD_DATA=1 LUT1=1 LUT2=1)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  plane[16]
+                         net (fo=22, unset)           0.000     0.500    addr5__1/A[16]
+                         DSP_A_B_DATA (Prop_DSP_A_B_DATA_A[16]_A2_DATA[16])
+                                                      0.192     0.692 r  addr5__1/DSP_A_B_DATA_INST/A2_DATA[16]
+                         net (fo=1, unplaced)         0.000     0.692    addr5__1/DSP_A_B_DATA.A2_DATA<16>
+                         DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_A2_DATA[16]_A2A1[16])
+                                                      0.076     0.768 r  addr5__1/DSP_PREADD_DATA_INST/A2A1[16]
+                         net (fo=1, unplaced)         0.000     0.768    addr5__1/DSP_PREADD_DATA.A2A1<16>
+                         DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_A2A1[16]_U[36])
+                                                      0.505     1.273 f  addr5__1/DSP_MULTIPLIER_INST/U[36]
+                         net (fo=1, unplaced)         0.000     1.273    addr5__1/DSP_MULTIPLIER.U<36>
+                         DSP_M_DATA (Prop_DSP_M_DATA_U[36]_U_DATA[36])
+                                                      0.047     1.320 r  addr5__1/DSP_M_DATA_INST/U_DATA[36]
+                         net (fo=1, unplaced)         0.000     1.320    addr5__1/DSP_M_DATA.U_DATA<36>
+                         DSP_ALU (Prop_DSP_ALU_U_DATA[36]_ALU_OUT[47])
+                                                      0.585     1.905 f  addr5__1/DSP_ALU_INST/ALU_OUT[47]
+                         net (fo=1, unplaced)         0.000     1.905    addr5__1/DSP_ALU.ALU_OUT<47>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[47]_PCOUT[47])
+                                                      0.122     2.027 r  addr5__1/DSP_OUTPUT_INST/PCOUT[47]
+                         net (fo=1, unplaced)         0.014     2.041    addr3__1/PCIN[47]
+                         DSP_ALU (Prop_DSP_ALU_PCIN[47]_ALU_OUT[2])
+                                                      0.546     2.587 f  addr3__1/DSP_ALU_INST/ALU_OUT[2]
+                         net (fo=1, unplaced)         0.000     2.587    addr3__1/DSP_ALU.ALU_OUT<2>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[2]_P[2])
+                                                      0.109     2.696 r  addr3__1/DSP_OUTPUT_INST/P[2]
+                         net (fo=7, unplaced)         0.183     2.879    addr3__1_n_103
+                         LUT2 (Prop_LUT2_I0_O)        0.053     2.932 r  addr[1292]_INST_0_i_6/O
+                         net (fo=1, unplaced)         0.185     3.117    addr[1292]_INST_0_i_6_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[4])
+                                                      0.167     3.284 f  addr[1292]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     3.467    addr[1296]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     3.505 r  addr[1310]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     3.692    addr[1310]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     3.862 r  addr[1310]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     3.867    addr[1310]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[5])
+                                                      0.116     3.983 r  addr[1318]_INST_0/O[5]
+                         net (fo=0)                   0.000     3.983    addr[1323]
+                                                                      r  addr[1323]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -3.983    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.492    <hidden>
+
+Slack (MET) :             0.492ns  (required time - arrival time)
+  Source:                 plane[16]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            addr[1325]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        3.483ns  (logic 2.726ns (78.266%)  route 0.757ns (21.734%))
+  Logic Levels:           13  (CARRY8=3 DSP_A_B_DATA=1 DSP_ALU=2 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=2 DSP_PREADD_DATA=1 LUT1=1 LUT2=1)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  plane[16]
+                         net (fo=22, unset)           0.000     0.500    addr5__1/A[16]
+                         DSP_A_B_DATA (Prop_DSP_A_B_DATA_A[16]_A2_DATA[16])
+                                                      0.192     0.692 r  addr5__1/DSP_A_B_DATA_INST/A2_DATA[16]
+                         net (fo=1, unplaced)         0.000     0.692    addr5__1/DSP_A_B_DATA.A2_DATA<16>
+                         DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_A2_DATA[16]_A2A1[16])
+                                                      0.076     0.768 r  addr5__1/DSP_PREADD_DATA_INST/A2A1[16]
+                         net (fo=1, unplaced)         0.000     0.768    addr5__1/DSP_PREADD_DATA.A2A1<16>
+                         DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_A2A1[16]_U[36])
+                                                      0.505     1.273 f  addr5__1/DSP_MULTIPLIER_INST/U[36]
+                         net (fo=1, unplaced)         0.000     1.273    addr5__1/DSP_MULTIPLIER.U<36>
+                         DSP_M_DATA (Prop_DSP_M_DATA_U[36]_U_DATA[36])
+                                                      0.047     1.320 r  addr5__1/DSP_M_DATA_INST/U_DATA[36]
+                         net (fo=1, unplaced)         0.000     1.320    addr5__1/DSP_M_DATA.U_DATA<36>
+                         DSP_ALU (Prop_DSP_ALU_U_DATA[36]_ALU_OUT[47])
+                                                      0.585     1.905 f  addr5__1/DSP_ALU_INST/ALU_OUT[47]
+                         net (fo=1, unplaced)         0.000     1.905    addr5__1/DSP_ALU.ALU_OUT<47>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[47]_PCOUT[47])
+                                                      0.122     2.027 r  addr5__1/DSP_OUTPUT_INST/PCOUT[47]
+                         net (fo=1, unplaced)         0.014     2.041    addr3__1/PCIN[47]
+                         DSP_ALU (Prop_DSP_ALU_PCIN[47]_ALU_OUT[2])
+                                                      0.546     2.587 f  addr3__1/DSP_ALU_INST/ALU_OUT[2]
+                         net (fo=1, unplaced)         0.000     2.587    addr3__1/DSP_ALU.ALU_OUT<2>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[2]_P[2])
+                                                      0.109     2.696 r  addr3__1/DSP_OUTPUT_INST/P[2]
+                         net (fo=7, unplaced)         0.183     2.879    addr3__1_n_103
+                         LUT2 (Prop_LUT2_I0_O)        0.053     2.932 r  addr[1292]_INST_0_i_6/O
+                         net (fo=1, unplaced)         0.185     3.117    addr[1292]_INST_0_i_6_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[4])
+                                                      0.167     3.284 f  addr[1292]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     3.467    addr[1296]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     3.505 r  addr[1310]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     3.692    addr[1310]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     3.862 r  addr[1310]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     3.867    addr[1310]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[7])
+                                                      0.116     3.983 r  addr[1318]_INST_0/O[7]
+                         net (fo=0)                   0.000     3.983    addr[1325]
+                                                                      r  addr[1325]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -3.983    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.492    <hidden>
+
+Slack (MET) :             0.492ns  (required time - arrival time)
+  Source:                 plane[16]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            addr[1391]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        3.483ns  (logic 2.726ns (78.266%)  route 0.757ns (21.734%))
+  Logic Levels:           13  (CARRY8=3 DSP_A_B_DATA=1 DSP_ALU=2 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=2 DSP_PREADD_DATA=1 LUT1=1 LUT2=1)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  plane[16]
+                         net (fo=22, unset)           0.000     0.500    addr5__2/A[16]
+                         DSP_A_B_DATA (Prop_DSP_A_B_DATA_A[16]_A2_DATA[16])
+                                                      0.192     0.692 r  addr5__2/DSP_A_B_DATA_INST/A2_DATA[16]
+                         net (fo=1, unplaced)         0.000     0.692    addr5__2/DSP_A_B_DATA.A2_DATA<16>
+                         DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_A2_DATA[16]_A2A1[16])
+                                                      0.076     0.768 r  addr5__2/DSP_PREADD_DATA_INST/A2A1[16]
+                         net (fo=1, unplaced)         0.000     0.768    addr5__2/DSP_PREADD_DATA.A2A1<16>
+                         DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_A2A1[16]_U[36])
+                                                      0.505     1.273 f  addr5__2/DSP_MULTIPLIER_INST/U[36]
+                         net (fo=1, unplaced)         0.000     1.273    addr5__2/DSP_MULTIPLIER.U<36>
+                         DSP_M_DATA (Prop_DSP_M_DATA_U[36]_U_DATA[36])
+                                                      0.047     1.320 r  addr5__2/DSP_M_DATA_INST/U_DATA[36]
+                         net (fo=1, unplaced)         0.000     1.320    addr5__2/DSP_M_DATA.U_DATA<36>
+                         DSP_ALU (Prop_DSP_ALU_U_DATA[36]_ALU_OUT[47])
+                                                      0.585     1.905 f  addr5__2/DSP_ALU_INST/ALU_OUT[47]
+                         net (fo=1, unplaced)         0.000     1.905    addr5__2/DSP_ALU.ALU_OUT<47>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[47]_PCOUT[47])
+                                                      0.122     2.027 r  addr5__2/DSP_OUTPUT_INST/PCOUT[47]
+                         net (fo=1, unplaced)         0.014     2.041    addr3__2/PCIN[47]
+                         DSP_ALU (Prop_DSP_ALU_PCIN[47]_ALU_OUT[2])
+                                                      0.546     2.587 f  addr3__2/DSP_ALU_INST/ALU_OUT[2]
+                         net (fo=1, unplaced)         0.000     2.587    addr3__2/DSP_ALU.ALU_OUT<2>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[2]_P[2])
+                                                      0.109     2.696 r  addr3__2/DSP_OUTPUT_INST/P[2]
+                         net (fo=7, unplaced)         0.183     2.879    addr3__2_n_103
+                         LUT2 (Prop_LUT2_I0_O)        0.053     2.932 r  addr[1360]_INST_0_i_6/O
+                         net (fo=1, unplaced)         0.185     3.117    addr[1360]_INST_0_i_6_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[4])
+                                                      0.167     3.284 f  addr[1360]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     3.467    addr[1364]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     3.505 r  addr[1378]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     3.692    addr[1378]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     3.862 r  addr[1378]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     3.867    addr[1378]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[5])
+                                                      0.116     3.983 r  addr[1386]_INST_0/O[5]
+                         net (fo=0)                   0.000     3.983    addr[1391]
+                                                                      r  addr[1391]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -3.983    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.492    <hidden>
+
+Slack (MET) :             0.492ns  (required time - arrival time)
+  Source:                 plane[16]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            addr[1393]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        3.483ns  (logic 2.726ns (78.266%)  route 0.757ns (21.734%))
+  Logic Levels:           13  (CARRY8=3 DSP_A_B_DATA=1 DSP_ALU=2 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=2 DSP_PREADD_DATA=1 LUT1=1 LUT2=1)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  plane[16]
+                         net (fo=22, unset)           0.000     0.500    addr5__2/A[16]
+                         DSP_A_B_DATA (Prop_DSP_A_B_DATA_A[16]_A2_DATA[16])
+                                                      0.192     0.692 r  addr5__2/DSP_A_B_DATA_INST/A2_DATA[16]
+                         net (fo=1, unplaced)         0.000     0.692    addr5__2/DSP_A_B_DATA.A2_DATA<16>
+                         DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_A2_DATA[16]_A2A1[16])
+                                                      0.076     0.768 r  addr5__2/DSP_PREADD_DATA_INST/A2A1[16]
+                         net (fo=1, unplaced)         0.000     0.768    addr5__2/DSP_PREADD_DATA.A2A1<16>
+                         DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_A2A1[16]_U[36])
+                                                      0.505     1.273 f  addr5__2/DSP_MULTIPLIER_INST/U[36]
+                         net (fo=1, unplaced)         0.000     1.273    addr5__2/DSP_MULTIPLIER.U<36>
+                         DSP_M_DATA (Prop_DSP_M_DATA_U[36]_U_DATA[36])
+                                                      0.047     1.320 r  addr5__2/DSP_M_DATA_INST/U_DATA[36]
+                         net (fo=1, unplaced)         0.000     1.320    addr5__2/DSP_M_DATA.U_DATA<36>
+                         DSP_ALU (Prop_DSP_ALU_U_DATA[36]_ALU_OUT[47])
+                                                      0.585     1.905 f  addr5__2/DSP_ALU_INST/ALU_OUT[47]
+                         net (fo=1, unplaced)         0.000     1.905    addr5__2/DSP_ALU.ALU_OUT<47>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[47]_PCOUT[47])
+                                                      0.122     2.027 r  addr5__2/DSP_OUTPUT_INST/PCOUT[47]
+                         net (fo=1, unplaced)         0.014     2.041    addr3__2/PCIN[47]
+                         DSP_ALU (Prop_DSP_ALU_PCIN[47]_ALU_OUT[2])
+                                                      0.546     2.587 f  addr3__2/DSP_ALU_INST/ALU_OUT[2]
+                         net (fo=1, unplaced)         0.000     2.587    addr3__2/DSP_ALU.ALU_OUT<2>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[2]_P[2])
+                                                      0.109     2.696 r  addr3__2/DSP_OUTPUT_INST/P[2]
+                         net (fo=7, unplaced)         0.183     2.879    addr3__2_n_103
+                         LUT2 (Prop_LUT2_I0_O)        0.053     2.932 r  addr[1360]_INST_0_i_6/O
+                         net (fo=1, unplaced)         0.185     3.117    addr[1360]_INST_0_i_6_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[4])
+                                                      0.167     3.284 f  addr[1360]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     3.467    addr[1364]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     3.505 r  addr[1378]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     3.692    addr[1378]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     3.862 r  addr[1378]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     3.867    addr[1378]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[7])
+                                                      0.116     3.983 r  addr[1386]_INST_0/O[7]
+                         net (fo=0)                   0.000     3.983    addr[1393]
+                                                                      r  addr[1393]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -3.983    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.492    <hidden>
+
+Slack (MET) :             0.492ns  (required time - arrival time)
+  Source:                 plane[16]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            addr[1459]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        3.483ns  (logic 2.726ns (78.266%)  route 0.757ns (21.734%))
+  Logic Levels:           13  (CARRY8=3 DSP_A_B_DATA=1 DSP_ALU=2 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=2 DSP_PREADD_DATA=1 LUT1=1 LUT2=1)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  plane[16]
+                         net (fo=22, unset)           0.000     0.500    addr5__3/A[16]
+                         DSP_A_B_DATA (Prop_DSP_A_B_DATA_A[16]_A2_DATA[16])
+                                                      0.192     0.692 r  addr5__3/DSP_A_B_DATA_INST/A2_DATA[16]
+                         net (fo=1, unplaced)         0.000     0.692    addr5__3/DSP_A_B_DATA.A2_DATA<16>
+                         DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_A2_DATA[16]_A2A1[16])
+                                                      0.076     0.768 r  addr5__3/DSP_PREADD_DATA_INST/A2A1[16]
+                         net (fo=1, unplaced)         0.000     0.768    addr5__3/DSP_PREADD_DATA.A2A1<16>
+                         DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_A2A1[16]_U[36])
+                                                      0.505     1.273 f  addr5__3/DSP_MULTIPLIER_INST/U[36]
+                         net (fo=1, unplaced)         0.000     1.273    addr5__3/DSP_MULTIPLIER.U<36>
+                         DSP_M_DATA (Prop_DSP_M_DATA_U[36]_U_DATA[36])
+                                                      0.047     1.320 r  addr5__3/DSP_M_DATA_INST/U_DATA[36]
+                         net (fo=1, unplaced)         0.000     1.320    addr5__3/DSP_M_DATA.U_DATA<36>
+                         DSP_ALU (Prop_DSP_ALU_U_DATA[36]_ALU_OUT[47])
+                                                      0.585     1.905 f  addr5__3/DSP_ALU_INST/ALU_OUT[47]
+                         net (fo=1, unplaced)         0.000     1.905    addr5__3/DSP_ALU.ALU_OUT<47>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[47]_PCOUT[47])
+                                                      0.122     2.027 r  addr5__3/DSP_OUTPUT_INST/PCOUT[47]
+                         net (fo=1, unplaced)         0.014     2.041    addr3__3/PCIN[47]
+                         DSP_ALU (Prop_DSP_ALU_PCIN[47]_ALU_OUT[2])
+                                                      0.546     2.587 f  addr3__3/DSP_ALU_INST/ALU_OUT[2]
+                         net (fo=1, unplaced)         0.000     2.587    addr3__3/DSP_ALU.ALU_OUT<2>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[2]_P[2])
+                                                      0.109     2.696 r  addr3__3/DSP_OUTPUT_INST/P[2]
+                         net (fo=7, unplaced)         0.183     2.879    addr3__3_n_103
+                         LUT2 (Prop_LUT2_I0_O)        0.053     2.932 r  addr[1428]_INST_0_i_6/O
+                         net (fo=1, unplaced)         0.185     3.117    addr[1428]_INST_0_i_6_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[4])
+                                                      0.167     3.284 f  addr[1428]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     3.467    addr[1432]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     3.505 r  addr[1446]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     3.692    addr[1446]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     3.862 r  addr[1446]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     3.867    addr[1446]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[5])
+                                                      0.116     3.983 r  addr[1454]_INST_0/O[5]
+                         net (fo=0)                   0.000     3.983    addr[1459]
+                                                                      r  addr[1459]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -3.983    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.492    <hidden>
+
+Slack (MET) :             0.492ns  (required time - arrival time)
+  Source:                 plane[16]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            addr[1461]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        3.483ns  (logic 2.726ns (78.266%)  route 0.757ns (21.734%))
+  Logic Levels:           13  (CARRY8=3 DSP_A_B_DATA=1 DSP_ALU=2 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=2 DSP_PREADD_DATA=1 LUT1=1 LUT2=1)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  plane[16]
+                         net (fo=22, unset)           0.000     0.500    addr5__3/A[16]
+                         DSP_A_B_DATA (Prop_DSP_A_B_DATA_A[16]_A2_DATA[16])
+                                                      0.192     0.692 r  addr5__3/DSP_A_B_DATA_INST/A2_DATA[16]
+                         net (fo=1, unplaced)         0.000     0.692    addr5__3/DSP_A_B_DATA.A2_DATA<16>
+                         DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_A2_DATA[16]_A2A1[16])
+                                                      0.076     0.768 r  addr5__3/DSP_PREADD_DATA_INST/A2A1[16]
+                         net (fo=1, unplaced)         0.000     0.768    addr5__3/DSP_PREADD_DATA.A2A1<16>
+                         DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_A2A1[16]_U[36])
+                                                      0.505     1.273 f  addr5__3/DSP_MULTIPLIER_INST/U[36]
+                         net (fo=1, unplaced)         0.000     1.273    addr5__3/DSP_MULTIPLIER.U<36>
+                         DSP_M_DATA (Prop_DSP_M_DATA_U[36]_U_DATA[36])
+                                                      0.047     1.320 r  addr5__3/DSP_M_DATA_INST/U_DATA[36]
+                         net (fo=1, unplaced)         0.000     1.320    addr5__3/DSP_M_DATA.U_DATA<36>
+                         DSP_ALU (Prop_DSP_ALU_U_DATA[36]_ALU_OUT[47])
+                                                      0.585     1.905 f  addr5__3/DSP_ALU_INST/ALU_OUT[47]
+                         net (fo=1, unplaced)         0.000     1.905    addr5__3/DSP_ALU.ALU_OUT<47>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[47]_PCOUT[47])
+                                                      0.122     2.027 r  addr5__3/DSP_OUTPUT_INST/PCOUT[47]
+                         net (fo=1, unplaced)         0.014     2.041    addr3__3/PCIN[47]
+                         DSP_ALU (Prop_DSP_ALU_PCIN[47]_ALU_OUT[2])
+                                                      0.546     2.587 f  addr3__3/DSP_ALU_INST/ALU_OUT[2]
+                         net (fo=1, unplaced)         0.000     2.587    addr3__3/DSP_ALU.ALU_OUT<2>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[2]_P[2])
+                                                      0.109     2.696 r  addr3__3/DSP_OUTPUT_INST/P[2]
+                         net (fo=7, unplaced)         0.183     2.879    addr3__3_n_103
+                         LUT2 (Prop_LUT2_I0_O)        0.053     2.932 r  addr[1428]_INST_0_i_6/O
+                         net (fo=1, unplaced)         0.185     3.117    addr[1428]_INST_0_i_6_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_O[4])
+                                                      0.167     3.284 f  addr[1428]_INST_0/O[4]
+                         net (fo=2, unplaced)         0.183     3.467    addr[1432]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     3.505 r  addr[1446]_INST_0_i_5/O
+                         net (fo=1, unplaced)         0.187     3.692    addr[1446]_INST_0_i_5_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     3.862 r  addr[1446]_INST_0/CO[7]
+                         net (fo=1, unplaced)         0.005     3.867    addr[1446]_INST_0_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[7])
+                                                      0.116     3.983 r  addr[1454]_INST_0/O[7]
+                         net (fo=0)                   0.000     3.983    addr[1461]
+                                                                      r  addr[1461]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -3.983    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.492    <hidden>
+
+
+
+
+
+

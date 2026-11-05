@@ -1,0 +1,74 @@
+{
+  "model": "alexnet",
+  "params": {
+    "L": 64,
+    "P": 16,
+    "POOL_LANES": 9,
+    "MAX_LAYERS": 16,
+    "FM_DEPTH": 14400,
+    "W_ROWS": 1286,
+    "T_ROWS": 123,
+    "C_ROWS": 69,
+    "FM_REPLICAS": 0,
+    "ENABLE_FUSE": 1,
+    "TIMEOUT_CYCLES": 190252,
+    "RW": 20
+  },
+  "test_image": 0,
+  "seconds": 9.6,
+  "passed": true,
+  "returncode": 0,
+  "class": 3,
+  "cycles": 90126,
+  "layers": [
+    {
+      "layer": 0,
+      "match": 14400,
+      "count": 14400,
+      "cycles": 7697
+    },
+    {
+      "layer": 1,
+      "match": 6272,
+      "count": 6272,
+      "cycles": 45009
+    },
+    {
+      "layer": 2,
+      "match": 9408,
+      "count": 9408,
+      "cycles": 10593
+    },
+    {
+      "layer": 3,
+      "match": 9408,
+      "count": 9408,
+      "cycles": 15885
+    },
+    {
+      "layer": 4,
+      "match": 1152,
+      "count": 1152,
+      "cycles": 10593
+    },
+    {
+      "layer": 5,
+      "match": 256,
+      "count": 256,
+      "cycles": 297
+    },
+    {
+      "layer": 6,
+      "match": 128,
+      "count": 128,
+      "cycles": 41
+    },
+    {
+      "layer": 7,
+      "match": 10,
+      "count": 10,
+      "cycles": 11
+    }
+  ],
+  "log_file": "/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/verify_alexnet_l64_p16/simulation.log"
+}

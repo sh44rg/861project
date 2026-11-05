@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "passes": 24,
+  "values_checked": 15360,
+  "logits_checked": 12288,
+  "residual_values_checked": 3072,
+  "generated_ids": [
+    432,
+    383,
+    286,
+    261,
+    376,
+    298,
+    315,
+    421,
+    395,
+    317,
+    426,
+    338,
+    401,
+    396,
+    267,
+    337,
+    335,
+    311,
+    267,
+    422
+  ]
+}

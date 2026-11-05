@@ -1,0 +1,22 @@
+{
+  "cnn_mac_l128_p32_pack1": {
+    "tag": "cnn_mac_l128_p32_pack1",
+    "status": "interrupted",
+    "reason": "Stopped early to prioritize complete-model synthesis; retry after full-model queue",
+    "returncode": null
+  },
+  "gpt_full_ctx24_l64_r4": {
+    "tag": "gpt_full_ctx24_l64_r4",
+    "status": "failed",
+    "returncode": -15,
+    "seconds": 134.0,
+    "reason": "stopped before exhausting available physical memory"
+  },
+  "gpt_matvec_l64_r4_b5": {
+    "tag": "gpt_matvec_l64_r4_b5",
+    "status": "failed",
+    "returncode": -15,
+    "seconds": 478.1,
+    "reason": "stopped before exhausting available physical memory"
+  }
+}

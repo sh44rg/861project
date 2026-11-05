@@ -1,0 +1,7 @@
+{
+  "images": 10000,
+  "float_accuracy": 0.8979,
+  "int8_accuracy": 0.8985,
+  "float_int8_agreement": 0.9948,
+  "seconds": 42.0
+}

@@ -1,0 +1,1 @@
+The archive contains the corrected PDF, claim-priority guide, native text reports, logs, configurations, evidence JSON/CSV, original PDF backup and source snapshots. Large design checkpoints, generated netlists, simulator binaries and superseded attempts remain in the workspace and are omitted from this portable bundle. No source implementation was modified.

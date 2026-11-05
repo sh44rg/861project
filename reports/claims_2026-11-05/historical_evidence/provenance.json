@@ -1,0 +1,38 @@
+[
+  {
+    "revision": "a1d9d91",
+    "original_path": "docs/EFFICIENCY_GAINS.md",
+    "file": "EFFICIENCY_GAINS.md",
+    "sha256": "af13146db8902cbfe488b50f0ac817afc4e35747bf875988fbf48173ab39f6d5"
+  },
+  {
+    "revision": "a1d9d91",
+    "original_path": "docs/U250_IMPLEMENTATION.md",
+    "file": "U250_IMPLEMENTATION.md",
+    "sha256": "8b4673589c8ae87ceebd5ddd51ab03b8e1998db2125a0ba75f68507d877625af"
+  },
+  {
+    "revision": "a1d9d91",
+    "original_path": "docs/RESULTS.md",
+    "file": "RESULTS.md",
+    "sha256": "3ee734819bfbe6c8fead959076701821aa5a19c3dc5ac901d21574693c53370a"
+  },
+  {
+    "revision": "a1d9d91",
+    "original_path": "docs/EFFICIENCY_EXPERIMENTS.md",
+    "file": "EFFICIENCY_EXPERIMENTS.md",
+    "sha256": "ddf8e96422a7efcbe5f8d7657d66b0166b7b3b01afadd02e8953b882a8523d62"
+  },
+  {
+    "revision": "a1d9d91",
+    "original_path": "results/synth_gpt_yosys.json",
+    "file": "synth_gpt_yosys.json",
+    "sha256": "8d47ede3f24eb56d5d3ba8adeebecd820b8077213622e1d708dbbadafa0da31d"
+  },
+  {
+    "revision": "a1d9d91",
+    "original_path": "results/synth_pack_yosys.json",
+    "file": "synth_pack_yosys.json",
+    "sha256": "e4fd59e4faede49288ea0aefc64cb159acc4ab4a3045a3a79a34598c91cd546c"
+  }
+]

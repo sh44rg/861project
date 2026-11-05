@@ -1,0 +1,1192 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version      : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date              : Thu Nov  5 22:19:54 2026
+| Host              : IDKLinux running 64-bit CachyOS
+| Command           : report_timing_summary -report_unconstrained -max_paths 10 -file /home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/reports/claims_2026-11-05/synthesis/requant_int32/timing.rpt
+| Design            : requant_relu
+| Device            : xcu250-figd2104
+| Speed File        : -2L  PRODUCTION 1.28 03-30-2022
+| Design State      : Synthesized
+| Temperature Grade : E
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Summary Report
+
+------------------------------------------------------------------------------------------------
+| Timer Settings
+| --------------
+------------------------------------------------------------------------------------------------
+
+  Enable Multi Corner Analysis               :  Yes
+  Enable Pessimism Removal                   :  Yes
+  Pessimism Removal Resolution               :  Nearest Common Node
+  Enable Input Delay Default Clock           :  No
+  Enable Preset / Clear Arcs                 :  No
+  Disable Flight Delays                      :  No
+  Ignore I/O Paths                           :  No
+  Timing Early Launch at Borrowing Latches   :  No
+  Borrow Time for Max Delay Exceptions       :  Yes
+  Merge Timing Exceptions                    :  Yes
+  Inter-SLR Compensation                     :  Conservative
+
+  Corner  Analyze    Analyze    
+  Name    Max Paths  Min Paths  
+  ------  ---------  ---------  
+  Slow    Yes        Yes        
+  Fast    Yes        Yes        
+
+
+------------------------------------------------------------------------------------------------
+| Report Methodology
+| ------------------
+------------------------------------------------------------------------------------------------
+
+No report available as report_methodology has not been run prior. Run report_methodology on the current design for the summary of methodology violations.
+
+
+
+check_timing report
+
+Table of Contents
+-----------------
+1. checking no_clock (0)
+2. checking constant_clock (0)
+3. checking pulse_width_clock (0)
+4. checking unconstrained_internal_endpoints (0)
+5. checking no_input_delay (0)
+6. checking no_output_delay (0)
+7. checking multiple_clock (0)
+8. checking generated_clocks (0)
+9. checking loops (0)
+10. checking partial_input_delay (73)
+11. checking partial_output_delay (8)
+12. checking latch_loops (0)
+
+1. checking no_clock (0)
+------------------------
+ There are 0 register/latch pins with no clock.
+
+
+2. checking constant_clock (0)
+------------------------------
+ There are 0 register/latch pins with constant_clock.
+
+
+3. checking pulse_width_clock (0)
+---------------------------------
+ There are 0 register/latch pins which need pulse_width check
+
+
+4. checking unconstrained_internal_endpoints (0)
+------------------------------------------------
+ There are 0 pins that are not constrained for maximum delay.
+
+ There are 0 pins that are not constrained for maximum delay due to constant clock.
+
+
+5. checking no_input_delay (0)
+------------------------------
+ There are 0 input ports with no input delay specified.
+
+ There are 0 input ports with no input delay but user has a false path constraint.
+
+
+6. checking no_output_delay (0)
+-------------------------------
+ There are 0 ports with no output delay specified.
+
+ There are 0 ports with no output delay but user has a false path constraint
+
+ There are 0 ports with no output delay but with a timing clock defined on it or propagating through it
+
+
+7. checking multiple_clock (0)
+------------------------------
+ There are 0 register/latch pins with multiple clocks.
+
+
+8. checking generated_clocks (0)
+--------------------------------
+ There are 0 generated clocks that are not connected to a clock source.
+
+
+9. checking loops (0)
+---------------------
+ There are 0 combinational loops in the design.
+
+
+10. checking partial_input_delay (73)
+-------------------------------------
+ There are 73 input ports with partial input delay specified. (HIGH)
+
+
+11. checking partial_output_delay (8)
+-------------------------------------
+ There are 8 ports with partial output delay specified. (HIGH)
+
+
+12. checking latch_loops (0)
+----------------------------
+ There are 0 combinational latch loops in the design through latch input
+
+
+
+------------------------------------------------------------------------------------------------
+| Design Timing Summary
+| ---------------------
+------------------------------------------------------------------------------------------------
+
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+    -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+     -2.687      -20.983                      8                    8           NA           NA                     NA                   NA           NA           NA                      NA                    NA  
+
+
+Timing constraints are not met.
+
+
+------------------------------------------------------------------------------------------------
+| Clock Summary
+| -------------
+------------------------------------------------------------------------------------------------
+
+Clock      Waveform(ns)         Period(ns)      Frequency(MHz)
+-----      ------------         ----------      --------------
+claim_clk  {0.000 2.500}        5.000           200.000         
+
+
+------------------------------------------------------------------------------------------------
+| Intra Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+-----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+claim_clk          -2.687      -20.983                      8                    8                                                                                                                                                
+
+
+------------------------------------------------------------------------------------------------
+| Inter Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| Other Path Groups Table
+| -----------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------    ----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| User Ignored Path Table
+| -----------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock    
+----------    ----------    --------    
+
+
+------------------------------------------------------------------------------------------------
+| Unconstrained Path Table
+| ------------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock    
+----------    ----------    --------    
+
+
+------------------------------------------------------------------------------------------------
+| Timing Details
+| --------------
+------------------------------------------------------------------------------------------------
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  claim_clk
+  To Clock:  claim_clk
+
+Setup :            8  Failing Endpoints,  Worst Slack       -2.687ns,  Total Violation      -20.983ns
+Hold  :           NA  Failing Endpoints,  Worst Slack           NA  ,  Total Violation           NA
+PW    :           NA  Failing Endpoints,  Worst Slack           NA  ,  Total Violation           NA
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (VIOLATED) :        -2.687ns  (required time - arrival time)
+  Source:                 multiplier[16]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            result[3]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        6.662ns  (logic 3.846ns (57.730%)  route 2.816ns (42.270%))
+  Logic Levels:           31  (CARRY8=12 DSP_A_B_DATA=1 DSP_ALU=2 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=2 DSP_PREADD_DATA=1 LUT1=1 LUT2=2 LUT3=2 LUT5=2 LUT6=4)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  multiplier[16]
+                         net (fo=1, unset)            0.000     0.500    result3__1/B[16]
+                         DSP_A_B_DATA (Prop_DSP_A_B_DATA_B[16]_B2_DATA[16])
+                                                      0.151     0.651 r  result3__1/DSP_A_B_DATA_INST/B2_DATA[16]
+                         net (fo=1, unplaced)         0.000     0.651    result3__1/DSP_A_B_DATA.B2_DATA<16>
+                         DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_B2_DATA[16]_B2B1[16])
+                                                      0.073     0.724 r  result3__1/DSP_PREADD_DATA_INST/B2B1[16]
+                         net (fo=1, unplaced)         0.000     0.724    result3__1/DSP_PREADD_DATA.B2B1<16>
+                         DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_B2B1[16]_V[43])
+                                                      0.609     1.333 f  result3__1/DSP_MULTIPLIER_INST/V[43]
+                         net (fo=1, unplaced)         0.000     1.333    result3__1/DSP_MULTIPLIER.V<43>
+                         DSP_M_DATA (Prop_DSP_M_DATA_V[43]_V_DATA[43])
+                                                      0.046     1.379 r  result3__1/DSP_M_DATA_INST/V_DATA[43]
+                         net (fo=1, unplaced)         0.000     1.379    result3__1/DSP_M_DATA.V_DATA<43>
+                         DSP_ALU (Prop_DSP_ALU_V_DATA[43]_ALU_OUT[47])
+                                                      0.571     1.950 f  result3__1/DSP_ALU_INST/ALU_OUT[47]
+                         net (fo=1, unplaced)         0.000     1.950    result3__1/DSP_ALU.ALU_OUT<47>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[47]_PCOUT[47])
+                                                      0.122     2.072 r  result3__1/DSP_OUTPUT_INST/PCOUT[47]
+                         net (fo=1, unplaced)         0.014     2.086    result3__2/PCIN[47]
+                         DSP_ALU (Prop_DSP_ALU_PCIN[47]_ALU_OUT[2])
+                                                      0.546     2.632 f  result3__2/DSP_ALU_INST/ALU_OUT[2]
+                         net (fo=1, unplaced)         0.000     2.632    result3__2/DSP_ALU.ALU_OUT<2>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[2]_P[2])
+                                                      0.109     2.741 r  result3__2/DSP_OUTPUT_INST/P[2]
+                         net (fo=2, unplaced)         0.158     2.899    p_1_in[19]
+                         LUT2 (Prop_LUT2_I0_O)        0.053     2.952 r  result[7]_INST_0_i_372/O
+                         net (fo=1, unplaced)         0.187     3.139    result[7]_INST_0_i_372_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     3.309 r  result[7]_INST_0_i_215/CO[7]
+                         net (fo=1, unplaced)         0.005     3.314    result[7]_INST_0_i_215_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     3.336 r  result[7]_INST_0_i_203/CO[7]
+                         net (fo=1, unplaced)         0.005     3.341    result[7]_INST_0_i_203_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     3.363 r  result[7]_INST_0_i_163/CO[7]
+                         net (fo=1, unplaced)         0.005     3.368    result[7]_INST_0_i_163_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     3.454 f  result[7]_INST_0_i_67/O[4]
+                         net (fo=4, unplaced)         0.195     3.649    result3__3[44]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     3.687 r  result[7]_INST_0_i_393/O
+                         net (fo=1, unplaced)         0.187     3.874    p_0_in__0[44]
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     4.044 r  result[7]_INST_0_i_222/CO[7]
+                         net (fo=1, unplaced)         0.005     4.049    result[7]_INST_0_i_222_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[1])
+                                                      0.076     4.125 r  result[7]_INST_0_i_155/O[1]
+                         net (fo=3, unplaced)         0.189     4.314    rounded1[50]
+                         LUT5 (Prop_LUT5_I2_O)        0.038     4.352 r  result[7]_INST_0_i_262/O
+                         net (fo=1, unplaced)         0.185     4.537    result[7]_INST_0_i_262_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_CO[7])
+                                                      0.168     4.705 r  result[7]_INST_0_i_132/CO[7]
+                         net (fo=1, unplaced)         0.005     4.710    result[7]_INST_0_i_132_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[7])
+                                                      0.116     4.826 r  result[7]_INST_0_i_45/O[7]
+                         net (fo=9, unplaced)         0.169     4.995    result[7]_INST_0_i_45_n_8
+                         LUT6 (Prop_LUT6_I0_O)        0.038     5.033 r  result[0]_INST_0_i_22/O
+                         net (fo=4, unplaced)         0.197     5.230    result[0]_INST_0_i_22_n_0
+                         LUT6 (Prop_LUT6_I3_O)        0.038     5.268 r  result[7]_INST_0_i_175/O
+                         net (fo=2, unplaced)         0.185     5.453    result[7]_INST_0_i_175_n_0
+                         LUT3 (Prop_LUT3_I2_O)        0.038     5.491 r  result[7]_INST_0_i_77/O
+                         net (fo=4, unplaced)         0.197     5.688    result[7]_INST_0_i_77_n_0
+                         LUT5 (Prop_LUT5_I4_O)        0.038     5.726 f  result[7]_INST_0_i_28/O
+                         net (fo=3, unplaced)         0.191     5.917    result[7]_INST_0_i_28_n_0
+                         LUT3 (Prop_LUT3_I2_O)        0.038     5.955 r  result[7]_INST_0_i_4/O
+                         net (fo=9, unplaced)         0.216     6.171    result[7]_INST_0_i_4_n_0
+                         LUT6 (Prop_LUT6_I5_O)        0.038     6.209 r  result[7]_INST_0_i_196/O
+                         net (fo=1, unplaced)         0.185     6.394    result[7]_INST_0_i_196_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_CO[7])
+                                                      0.168     6.562 f  result[7]_INST_0_i_101/CO[7]
+                         net (fo=1, unplaced)         0.005     6.567    result[7]_INST_0_i_101_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     6.589 f  result[7]_INST_0_i_35/CO[7]
+                         net (fo=1, unplaced)         0.005     6.594    result[7]_INST_0_i_35_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     6.616 f  result[7]_INST_0_i_6/CO[7]
+                         net (fo=1, unplaced)         0.005     6.621    result[7]_INST_0_i_6_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[6])
+                                                      0.092     6.713 f  result[7]_INST_0_i_1/CO[6]
+                         net (fo=5, unplaced)         0.156     6.869    result20_in
+                         LUT2 (Prop_LUT2_I0_O)        0.038     6.907 r  result[6]_INST_0_i_2/O
+                         net (fo=7, unplaced)         0.165     7.072    result[6]_INST_0_i_2_n_0
+                         LUT6 (Prop_LUT6_I2_O)        0.090     7.162 r  result[3]_INST_0/O
+                         net (fo=0)                   0.000     7.162    result[3]
+                                                                      r  result[3]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -7.162    <hidden>
+  -------------------------------------------------------------------
+                         slack                                 -2.687    <hidden>
+
+Slack (VIOLATED) :        -2.655ns  (required time - arrival time)
+  Source:                 multiplier[16]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            result[1]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        6.630ns  (logic 3.794ns (57.225%)  route 2.836ns (42.775%))
+  Logic Levels:           31  (CARRY8=12 DSP_A_B_DATA=1 DSP_ALU=2 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=2 DSP_PREADD_DATA=1 LUT1=1 LUT2=1 LUT3=2 LUT5=3 LUT6=4)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  multiplier[16]
+                         net (fo=1, unset)            0.000     0.500    result3__1/B[16]
+                         DSP_A_B_DATA (Prop_DSP_A_B_DATA_B[16]_B2_DATA[16])
+                                                      0.151     0.651 r  result3__1/DSP_A_B_DATA_INST/B2_DATA[16]
+                         net (fo=1, unplaced)         0.000     0.651    result3__1/DSP_A_B_DATA.B2_DATA<16>
+                         DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_B2_DATA[16]_B2B1[16])
+                                                      0.073     0.724 r  result3__1/DSP_PREADD_DATA_INST/B2B1[16]
+                         net (fo=1, unplaced)         0.000     0.724    result3__1/DSP_PREADD_DATA.B2B1<16>
+                         DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_B2B1[16]_V[43])
+                                                      0.609     1.333 f  result3__1/DSP_MULTIPLIER_INST/V[43]
+                         net (fo=1, unplaced)         0.000     1.333    result3__1/DSP_MULTIPLIER.V<43>
+                         DSP_M_DATA (Prop_DSP_M_DATA_V[43]_V_DATA[43])
+                                                      0.046     1.379 r  result3__1/DSP_M_DATA_INST/V_DATA[43]
+                         net (fo=1, unplaced)         0.000     1.379    result3__1/DSP_M_DATA.V_DATA<43>
+                         DSP_ALU (Prop_DSP_ALU_V_DATA[43]_ALU_OUT[47])
+                                                      0.571     1.950 f  result3__1/DSP_ALU_INST/ALU_OUT[47]
+                         net (fo=1, unplaced)         0.000     1.950    result3__1/DSP_ALU.ALU_OUT<47>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[47]_PCOUT[47])
+                                                      0.122     2.072 r  result3__1/DSP_OUTPUT_INST/PCOUT[47]
+                         net (fo=1, unplaced)         0.014     2.086    result3__2/PCIN[47]
+                         DSP_ALU (Prop_DSP_ALU_PCIN[47]_ALU_OUT[2])
+                                                      0.546     2.632 f  result3__2/DSP_ALU_INST/ALU_OUT[2]
+                         net (fo=1, unplaced)         0.000     2.632    result3__2/DSP_ALU.ALU_OUT<2>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[2]_P[2])
+                                                      0.109     2.741 r  result3__2/DSP_OUTPUT_INST/P[2]
+                         net (fo=2, unplaced)         0.158     2.899    p_1_in[19]
+                         LUT2 (Prop_LUT2_I0_O)        0.053     2.952 r  result[7]_INST_0_i_372/O
+                         net (fo=1, unplaced)         0.187     3.139    result[7]_INST_0_i_372_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     3.309 r  result[7]_INST_0_i_215/CO[7]
+                         net (fo=1, unplaced)         0.005     3.314    result[7]_INST_0_i_215_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     3.336 r  result[7]_INST_0_i_203/CO[7]
+                         net (fo=1, unplaced)         0.005     3.341    result[7]_INST_0_i_203_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     3.363 r  result[7]_INST_0_i_163/CO[7]
+                         net (fo=1, unplaced)         0.005     3.368    result[7]_INST_0_i_163_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     3.454 f  result[7]_INST_0_i_67/O[4]
+                         net (fo=4, unplaced)         0.195     3.649    result3__3[44]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     3.687 r  result[7]_INST_0_i_393/O
+                         net (fo=1, unplaced)         0.187     3.874    p_0_in__0[44]
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     4.044 r  result[7]_INST_0_i_222/CO[7]
+                         net (fo=1, unplaced)         0.005     4.049    result[7]_INST_0_i_222_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[1])
+                                                      0.076     4.125 r  result[7]_INST_0_i_155/O[1]
+                         net (fo=3, unplaced)         0.189     4.314    rounded1[50]
+                         LUT5 (Prop_LUT5_I2_O)        0.038     4.352 r  result[7]_INST_0_i_262/O
+                         net (fo=1, unplaced)         0.185     4.537    result[7]_INST_0_i_262_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_CO[7])
+                                                      0.168     4.705 r  result[7]_INST_0_i_132/CO[7]
+                         net (fo=1, unplaced)         0.005     4.710    result[7]_INST_0_i_132_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[7])
+                                                      0.116     4.826 r  result[7]_INST_0_i_45/O[7]
+                         net (fo=9, unplaced)         0.169     4.995    result[7]_INST_0_i_45_n_8
+                         LUT6 (Prop_LUT6_I0_O)        0.038     5.033 r  result[0]_INST_0_i_22/O
+                         net (fo=4, unplaced)         0.197     5.230    result[0]_INST_0_i_22_n_0
+                         LUT6 (Prop_LUT6_I3_O)        0.038     5.268 r  result[7]_INST_0_i_175/O
+                         net (fo=2, unplaced)         0.185     5.453    result[7]_INST_0_i_175_n_0
+                         LUT3 (Prop_LUT3_I2_O)        0.038     5.491 r  result[7]_INST_0_i_77/O
+                         net (fo=4, unplaced)         0.197     5.688    result[7]_INST_0_i_77_n_0
+                         LUT5 (Prop_LUT5_I4_O)        0.038     5.726 f  result[7]_INST_0_i_28/O
+                         net (fo=3, unplaced)         0.191     5.917    result[7]_INST_0_i_28_n_0
+                         LUT3 (Prop_LUT3_I2_O)        0.038     5.955 r  result[7]_INST_0_i_4/O
+                         net (fo=9, unplaced)         0.216     6.171    result[7]_INST_0_i_4_n_0
+                         LUT6 (Prop_LUT6_I5_O)        0.038     6.209 r  result[7]_INST_0_i_196/O
+                         net (fo=1, unplaced)         0.185     6.394    result[7]_INST_0_i_196_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_CO[7])
+                                                      0.168     6.562 f  result[7]_INST_0_i_101/CO[7]
+                         net (fo=1, unplaced)         0.005     6.567    result[7]_INST_0_i_101_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     6.589 f  result[7]_INST_0_i_35/CO[7]
+                         net (fo=1, unplaced)         0.005     6.594    result[7]_INST_0_i_35_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     6.616 f  result[7]_INST_0_i_6/CO[7]
+                         net (fo=1, unplaced)         0.005     6.621    result[7]_INST_0_i_6_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[6])
+                                                      0.092     6.713 f  result[7]_INST_0_i_1/CO[6]
+                         net (fo=5, unplaced)         0.156     6.869    result20_in
+                         LUT5 (Prop_LUT5_I4_O)        0.038     6.907 f  result[1]_INST_0_i_1/O
+                         net (fo=1, unplaced)         0.185     7.092    result[1]_INST_0_i_1_n_0
+                         LUT6 (Prop_LUT6_I5_O)        0.038     7.130 r  result[1]_INST_0/O
+                         net (fo=0)                   0.000     7.130    result[1]
+                                                                      r  result[1]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -7.130    <hidden>
+  -------------------------------------------------------------------
+                         slack                                 -2.655    <hidden>
+
+Slack (VIOLATED) :        -2.655ns  (required time - arrival time)
+  Source:                 multiplier[16]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            result[2]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        6.630ns  (logic 3.794ns (57.225%)  route 2.836ns (42.775%))
+  Logic Levels:           31  (CARRY8=12 DSP_A_B_DATA=1 DSP_ALU=2 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=2 DSP_PREADD_DATA=1 LUT1=1 LUT2=1 LUT3=2 LUT5=2 LUT6=5)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  multiplier[16]
+                         net (fo=1, unset)            0.000     0.500    result3__1/B[16]
+                         DSP_A_B_DATA (Prop_DSP_A_B_DATA_B[16]_B2_DATA[16])
+                                                      0.151     0.651 r  result3__1/DSP_A_B_DATA_INST/B2_DATA[16]
+                         net (fo=1, unplaced)         0.000     0.651    result3__1/DSP_A_B_DATA.B2_DATA<16>
+                         DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_B2_DATA[16]_B2B1[16])
+                                                      0.073     0.724 r  result3__1/DSP_PREADD_DATA_INST/B2B1[16]
+                         net (fo=1, unplaced)         0.000     0.724    result3__1/DSP_PREADD_DATA.B2B1<16>
+                         DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_B2B1[16]_V[43])
+                                                      0.609     1.333 f  result3__1/DSP_MULTIPLIER_INST/V[43]
+                         net (fo=1, unplaced)         0.000     1.333    result3__1/DSP_MULTIPLIER.V<43>
+                         DSP_M_DATA (Prop_DSP_M_DATA_V[43]_V_DATA[43])
+                                                      0.046     1.379 r  result3__1/DSP_M_DATA_INST/V_DATA[43]
+                         net (fo=1, unplaced)         0.000     1.379    result3__1/DSP_M_DATA.V_DATA<43>
+                         DSP_ALU (Prop_DSP_ALU_V_DATA[43]_ALU_OUT[47])
+                                                      0.571     1.950 f  result3__1/DSP_ALU_INST/ALU_OUT[47]
+                         net (fo=1, unplaced)         0.000     1.950    result3__1/DSP_ALU.ALU_OUT<47>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[47]_PCOUT[47])
+                                                      0.122     2.072 r  result3__1/DSP_OUTPUT_INST/PCOUT[47]
+                         net (fo=1, unplaced)         0.014     2.086    result3__2/PCIN[47]
+                         DSP_ALU (Prop_DSP_ALU_PCIN[47]_ALU_OUT[2])
+                                                      0.546     2.632 f  result3__2/DSP_ALU_INST/ALU_OUT[2]
+                         net (fo=1, unplaced)         0.000     2.632    result3__2/DSP_ALU.ALU_OUT<2>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[2]_P[2])
+                                                      0.109     2.741 r  result3__2/DSP_OUTPUT_INST/P[2]
+                         net (fo=2, unplaced)         0.158     2.899    p_1_in[19]
+                         LUT2 (Prop_LUT2_I0_O)        0.053     2.952 r  result[7]_INST_0_i_372/O
+                         net (fo=1, unplaced)         0.187     3.139    result[7]_INST_0_i_372_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     3.309 r  result[7]_INST_0_i_215/CO[7]
+                         net (fo=1, unplaced)         0.005     3.314    result[7]_INST_0_i_215_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     3.336 r  result[7]_INST_0_i_203/CO[7]
+                         net (fo=1, unplaced)         0.005     3.341    result[7]_INST_0_i_203_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     3.363 r  result[7]_INST_0_i_163/CO[7]
+                         net (fo=1, unplaced)         0.005     3.368    result[7]_INST_0_i_163_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     3.454 f  result[7]_INST_0_i_67/O[4]
+                         net (fo=4, unplaced)         0.195     3.649    result3__3[44]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     3.687 r  result[7]_INST_0_i_393/O
+                         net (fo=1, unplaced)         0.187     3.874    p_0_in__0[44]
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     4.044 r  result[7]_INST_0_i_222/CO[7]
+                         net (fo=1, unplaced)         0.005     4.049    result[7]_INST_0_i_222_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[1])
+                                                      0.076     4.125 r  result[7]_INST_0_i_155/O[1]
+                         net (fo=3, unplaced)         0.189     4.314    rounded1[50]
+                         LUT5 (Prop_LUT5_I2_O)        0.038     4.352 r  result[7]_INST_0_i_262/O
+                         net (fo=1, unplaced)         0.185     4.537    result[7]_INST_0_i_262_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_CO[7])
+                                                      0.168     4.705 r  result[7]_INST_0_i_132/CO[7]
+                         net (fo=1, unplaced)         0.005     4.710    result[7]_INST_0_i_132_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[7])
+                                                      0.116     4.826 r  result[7]_INST_0_i_45/O[7]
+                         net (fo=9, unplaced)         0.169     4.995    result[7]_INST_0_i_45_n_8
+                         LUT6 (Prop_LUT6_I0_O)        0.038     5.033 r  result[0]_INST_0_i_22/O
+                         net (fo=4, unplaced)         0.197     5.230    result[0]_INST_0_i_22_n_0
+                         LUT6 (Prop_LUT6_I3_O)        0.038     5.268 r  result[7]_INST_0_i_175/O
+                         net (fo=2, unplaced)         0.185     5.453    result[7]_INST_0_i_175_n_0
+                         LUT3 (Prop_LUT3_I2_O)        0.038     5.491 r  result[7]_INST_0_i_77/O
+                         net (fo=4, unplaced)         0.197     5.688    result[7]_INST_0_i_77_n_0
+                         LUT5 (Prop_LUT5_I4_O)        0.038     5.726 f  result[7]_INST_0_i_28/O
+                         net (fo=3, unplaced)         0.191     5.917    result[7]_INST_0_i_28_n_0
+                         LUT3 (Prop_LUT3_I2_O)        0.038     5.955 r  result[7]_INST_0_i_4/O
+                         net (fo=9, unplaced)         0.216     6.171    result[7]_INST_0_i_4_n_0
+                         LUT6 (Prop_LUT6_I5_O)        0.038     6.209 r  result[7]_INST_0_i_196/O
+                         net (fo=1, unplaced)         0.185     6.394    result[7]_INST_0_i_196_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_CO[7])
+                                                      0.168     6.562 f  result[7]_INST_0_i_101/CO[7]
+                         net (fo=1, unplaced)         0.005     6.567    result[7]_INST_0_i_101_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     6.589 f  result[7]_INST_0_i_35/CO[7]
+                         net (fo=1, unplaced)         0.005     6.594    result[7]_INST_0_i_35_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     6.616 f  result[7]_INST_0_i_6/CO[7]
+                         net (fo=1, unplaced)         0.005     6.621    result[7]_INST_0_i_6_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[6])
+                                                      0.092     6.713 f  result[7]_INST_0_i_1/CO[6]
+                         net (fo=5, unplaced)         0.156     6.869    result20_in
+                         LUT6 (Prop_LUT6_I5_O)        0.038     6.907 f  result[2]_INST_0_i_1/O
+                         net (fo=1, unplaced)         0.185     7.092    result[2]_INST_0_i_1_n_0
+                         LUT6 (Prop_LUT6_I5_O)        0.038     7.130 r  result[2]_INST_0/O
+                         net (fo=0)                   0.000     7.130    result[2]
+                                                                      r  result[2]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -7.130    <hidden>
+  -------------------------------------------------------------------
+                         slack                                 -2.655    <hidden>
+
+Slack (VIOLATED) :        -2.647ns  (required time - arrival time)
+  Source:                 multiplier[16]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            result[0]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        6.622ns  (logic 3.809ns (57.520%)  route 2.813ns (42.480%))
+  Logic Levels:           31  (CARRY8=12 DSP_A_B_DATA=1 DSP_ALU=2 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=2 DSP_PREADD_DATA=1 LUT1=1 LUT2=2 LUT3=2 LUT5=2 LUT6=4)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  multiplier[16]
+                         net (fo=1, unset)            0.000     0.500    result3__1/B[16]
+                         DSP_A_B_DATA (Prop_DSP_A_B_DATA_B[16]_B2_DATA[16])
+                                                      0.151     0.651 r  result3__1/DSP_A_B_DATA_INST/B2_DATA[16]
+                         net (fo=1, unplaced)         0.000     0.651    result3__1/DSP_A_B_DATA.B2_DATA<16>
+                         DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_B2_DATA[16]_B2B1[16])
+                                                      0.073     0.724 r  result3__1/DSP_PREADD_DATA_INST/B2B1[16]
+                         net (fo=1, unplaced)         0.000     0.724    result3__1/DSP_PREADD_DATA.B2B1<16>
+                         DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_B2B1[16]_V[43])
+                                                      0.609     1.333 f  result3__1/DSP_MULTIPLIER_INST/V[43]
+                         net (fo=1, unplaced)         0.000     1.333    result3__1/DSP_MULTIPLIER.V<43>
+                         DSP_M_DATA (Prop_DSP_M_DATA_V[43]_V_DATA[43])
+                                                      0.046     1.379 r  result3__1/DSP_M_DATA_INST/V_DATA[43]
+                         net (fo=1, unplaced)         0.000     1.379    result3__1/DSP_M_DATA.V_DATA<43>
+                         DSP_ALU (Prop_DSP_ALU_V_DATA[43]_ALU_OUT[47])
+                                                      0.571     1.950 f  result3__1/DSP_ALU_INST/ALU_OUT[47]
+                         net (fo=1, unplaced)         0.000     1.950    result3__1/DSP_ALU.ALU_OUT<47>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[47]_PCOUT[47])
+                                                      0.122     2.072 r  result3__1/DSP_OUTPUT_INST/PCOUT[47]
+                         net (fo=1, unplaced)         0.014     2.086    result3__2/PCIN[47]
+                         DSP_ALU (Prop_DSP_ALU_PCIN[47]_ALU_OUT[2])
+                                                      0.546     2.632 f  result3__2/DSP_ALU_INST/ALU_OUT[2]
+                         net (fo=1, unplaced)         0.000     2.632    result3__2/DSP_ALU.ALU_OUT<2>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[2]_P[2])
+                                                      0.109     2.741 r  result3__2/DSP_OUTPUT_INST/P[2]
+                         net (fo=2, unplaced)         0.158     2.899    p_1_in[19]
+                         LUT2 (Prop_LUT2_I0_O)        0.053     2.952 r  result[7]_INST_0_i_372/O
+                         net (fo=1, unplaced)         0.187     3.139    result[7]_INST_0_i_372_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     3.309 r  result[7]_INST_0_i_215/CO[7]
+                         net (fo=1, unplaced)         0.005     3.314    result[7]_INST_0_i_215_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     3.336 r  result[7]_INST_0_i_203/CO[7]
+                         net (fo=1, unplaced)         0.005     3.341    result[7]_INST_0_i_203_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     3.363 r  result[7]_INST_0_i_163/CO[7]
+                         net (fo=1, unplaced)         0.005     3.368    result[7]_INST_0_i_163_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     3.454 f  result[7]_INST_0_i_67/O[4]
+                         net (fo=4, unplaced)         0.195     3.649    result3__3[44]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     3.687 r  result[7]_INST_0_i_393/O
+                         net (fo=1, unplaced)         0.187     3.874    p_0_in__0[44]
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     4.044 r  result[7]_INST_0_i_222/CO[7]
+                         net (fo=1, unplaced)         0.005     4.049    result[7]_INST_0_i_222_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[1])
+                                                      0.076     4.125 r  result[7]_INST_0_i_155/O[1]
+                         net (fo=3, unplaced)         0.189     4.314    rounded1[50]
+                         LUT5 (Prop_LUT5_I2_O)        0.038     4.352 r  result[7]_INST_0_i_262/O
+                         net (fo=1, unplaced)         0.185     4.537    result[7]_INST_0_i_262_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_CO[7])
+                                                      0.168     4.705 r  result[7]_INST_0_i_132/CO[7]
+                         net (fo=1, unplaced)         0.005     4.710    result[7]_INST_0_i_132_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[7])
+                                                      0.116     4.826 r  result[7]_INST_0_i_45/O[7]
+                         net (fo=9, unplaced)         0.169     4.995    result[7]_INST_0_i_45_n_8
+                         LUT6 (Prop_LUT6_I0_O)        0.038     5.033 r  result[0]_INST_0_i_22/O
+                         net (fo=4, unplaced)         0.197     5.230    result[0]_INST_0_i_22_n_0
+                         LUT6 (Prop_LUT6_I3_O)        0.038     5.268 r  result[7]_INST_0_i_175/O
+                         net (fo=2, unplaced)         0.185     5.453    result[7]_INST_0_i_175_n_0
+                         LUT3 (Prop_LUT3_I2_O)        0.038     5.491 r  result[7]_INST_0_i_77/O
+                         net (fo=4, unplaced)         0.197     5.688    result[7]_INST_0_i_77_n_0
+                         LUT5 (Prop_LUT5_I4_O)        0.038     5.726 f  result[7]_INST_0_i_28/O
+                         net (fo=3, unplaced)         0.191     5.917    result[7]_INST_0_i_28_n_0
+                         LUT3 (Prop_LUT3_I2_O)        0.038     5.955 r  result[7]_INST_0_i_4/O
+                         net (fo=9, unplaced)         0.216     6.171    result[7]_INST_0_i_4_n_0
+                         LUT6 (Prop_LUT6_I5_O)        0.038     6.209 r  result[7]_INST_0_i_196/O
+                         net (fo=1, unplaced)         0.185     6.394    result[7]_INST_0_i_196_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_CO[7])
+                                                      0.168     6.562 f  result[7]_INST_0_i_101/CO[7]
+                         net (fo=1, unplaced)         0.005     6.567    result[7]_INST_0_i_101_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     6.589 f  result[7]_INST_0_i_35/CO[7]
+                         net (fo=1, unplaced)         0.005     6.594    result[7]_INST_0_i_35_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     6.616 f  result[7]_INST_0_i_6/CO[7]
+                         net (fo=1, unplaced)         0.005     6.621    result[7]_INST_0_i_6_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[6])
+                                                      0.092     6.713 f  result[7]_INST_0_i_1/CO[6]
+                         net (fo=5, unplaced)         0.156     6.869    result20_in
+                         LUT2 (Prop_LUT2_I0_O)        0.038     6.907 r  result[6]_INST_0_i_2/O
+                         net (fo=7, unplaced)         0.162     7.069    result[6]_INST_0_i_2_n_0
+                         LUT6 (Prop_LUT6_I4_O)        0.053     7.122 r  result[0]_INST_0/O
+                         net (fo=0)                   0.000     7.122    result[0]
+                                                                      r  result[0]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -7.122    <hidden>
+  -------------------------------------------------------------------
+                         slack                                 -2.647    <hidden>
+
+Slack (VIOLATED) :        -2.647ns  (required time - arrival time)
+  Source:                 multiplier[16]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            result[4]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        6.622ns  (logic 3.809ns (57.520%)  route 2.813ns (42.480%))
+  Logic Levels:           31  (CARRY8=12 DSP_A_B_DATA=1 DSP_ALU=2 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=2 DSP_PREADD_DATA=1 LUT1=1 LUT2=2 LUT3=2 LUT5=2 LUT6=4)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  multiplier[16]
+                         net (fo=1, unset)            0.000     0.500    result3__1/B[16]
+                         DSP_A_B_DATA (Prop_DSP_A_B_DATA_B[16]_B2_DATA[16])
+                                                      0.151     0.651 r  result3__1/DSP_A_B_DATA_INST/B2_DATA[16]
+                         net (fo=1, unplaced)         0.000     0.651    result3__1/DSP_A_B_DATA.B2_DATA<16>
+                         DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_B2_DATA[16]_B2B1[16])
+                                                      0.073     0.724 r  result3__1/DSP_PREADD_DATA_INST/B2B1[16]
+                         net (fo=1, unplaced)         0.000     0.724    result3__1/DSP_PREADD_DATA.B2B1<16>
+                         DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_B2B1[16]_V[43])
+                                                      0.609     1.333 f  result3__1/DSP_MULTIPLIER_INST/V[43]
+                         net (fo=1, unplaced)         0.000     1.333    result3__1/DSP_MULTIPLIER.V<43>
+                         DSP_M_DATA (Prop_DSP_M_DATA_V[43]_V_DATA[43])
+                                                      0.046     1.379 r  result3__1/DSP_M_DATA_INST/V_DATA[43]
+                         net (fo=1, unplaced)         0.000     1.379    result3__1/DSP_M_DATA.V_DATA<43>
+                         DSP_ALU (Prop_DSP_ALU_V_DATA[43]_ALU_OUT[47])
+                                                      0.571     1.950 f  result3__1/DSP_ALU_INST/ALU_OUT[47]
+                         net (fo=1, unplaced)         0.000     1.950    result3__1/DSP_ALU.ALU_OUT<47>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[47]_PCOUT[47])
+                                                      0.122     2.072 r  result3__1/DSP_OUTPUT_INST/PCOUT[47]
+                         net (fo=1, unplaced)         0.014     2.086    result3__2/PCIN[47]
+                         DSP_ALU (Prop_DSP_ALU_PCIN[47]_ALU_OUT[2])
+                                                      0.546     2.632 f  result3__2/DSP_ALU_INST/ALU_OUT[2]
+                         net (fo=1, unplaced)         0.000     2.632    result3__2/DSP_ALU.ALU_OUT<2>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[2]_P[2])
+                                                      0.109     2.741 r  result3__2/DSP_OUTPUT_INST/P[2]
+                         net (fo=2, unplaced)         0.158     2.899    p_1_in[19]
+                         LUT2 (Prop_LUT2_I0_O)        0.053     2.952 r  result[7]_INST_0_i_372/O
+                         net (fo=1, unplaced)         0.187     3.139    result[7]_INST_0_i_372_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     3.309 r  result[7]_INST_0_i_215/CO[7]
+                         net (fo=1, unplaced)         0.005     3.314    result[7]_INST_0_i_215_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     3.336 r  result[7]_INST_0_i_203/CO[7]
+                         net (fo=1, unplaced)         0.005     3.341    result[7]_INST_0_i_203_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     3.363 r  result[7]_INST_0_i_163/CO[7]
+                         net (fo=1, unplaced)         0.005     3.368    result[7]_INST_0_i_163_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     3.454 f  result[7]_INST_0_i_67/O[4]
+                         net (fo=4, unplaced)         0.195     3.649    result3__3[44]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     3.687 r  result[7]_INST_0_i_393/O
+                         net (fo=1, unplaced)         0.187     3.874    p_0_in__0[44]
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     4.044 r  result[7]_INST_0_i_222/CO[7]
+                         net (fo=1, unplaced)         0.005     4.049    result[7]_INST_0_i_222_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[1])
+                                                      0.076     4.125 r  result[7]_INST_0_i_155/O[1]
+                         net (fo=3, unplaced)         0.189     4.314    rounded1[50]
+                         LUT5 (Prop_LUT5_I2_O)        0.038     4.352 r  result[7]_INST_0_i_262/O
+                         net (fo=1, unplaced)         0.185     4.537    result[7]_INST_0_i_262_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_CO[7])
+                                                      0.168     4.705 r  result[7]_INST_0_i_132/CO[7]
+                         net (fo=1, unplaced)         0.005     4.710    result[7]_INST_0_i_132_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[7])
+                                                      0.116     4.826 r  result[7]_INST_0_i_45/O[7]
+                         net (fo=9, unplaced)         0.169     4.995    result[7]_INST_0_i_45_n_8
+                         LUT6 (Prop_LUT6_I0_O)        0.038     5.033 r  result[0]_INST_0_i_22/O
+                         net (fo=4, unplaced)         0.197     5.230    result[0]_INST_0_i_22_n_0
+                         LUT6 (Prop_LUT6_I3_O)        0.038     5.268 r  result[7]_INST_0_i_175/O
+                         net (fo=2, unplaced)         0.185     5.453    result[7]_INST_0_i_175_n_0
+                         LUT3 (Prop_LUT3_I2_O)        0.038     5.491 r  result[7]_INST_0_i_77/O
+                         net (fo=4, unplaced)         0.197     5.688    result[7]_INST_0_i_77_n_0
+                         LUT5 (Prop_LUT5_I4_O)        0.038     5.726 f  result[7]_INST_0_i_28/O
+                         net (fo=3, unplaced)         0.191     5.917    result[7]_INST_0_i_28_n_0
+                         LUT3 (Prop_LUT3_I2_O)        0.038     5.955 r  result[7]_INST_0_i_4/O
+                         net (fo=9, unplaced)         0.216     6.171    result[7]_INST_0_i_4_n_0
+                         LUT6 (Prop_LUT6_I5_O)        0.038     6.209 r  result[7]_INST_0_i_196/O
+                         net (fo=1, unplaced)         0.185     6.394    result[7]_INST_0_i_196_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_CO[7])
+                                                      0.168     6.562 f  result[7]_INST_0_i_101/CO[7]
+                         net (fo=1, unplaced)         0.005     6.567    result[7]_INST_0_i_101_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     6.589 f  result[7]_INST_0_i_35/CO[7]
+                         net (fo=1, unplaced)         0.005     6.594    result[7]_INST_0_i_35_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     6.616 f  result[7]_INST_0_i_6/CO[7]
+                         net (fo=1, unplaced)         0.005     6.621    result[7]_INST_0_i_6_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[6])
+                                                      0.092     6.713 f  result[7]_INST_0_i_1/CO[6]
+                         net (fo=5, unplaced)         0.156     6.869    result20_in
+                         LUT2 (Prop_LUT2_I0_O)        0.038     6.907 r  result[6]_INST_0_i_2/O
+                         net (fo=7, unplaced)         0.162     7.069    result[6]_INST_0_i_2_n_0
+                         LUT6 (Prop_LUT6_I3_O)        0.053     7.122 r  result[4]_INST_0/O
+                         net (fo=0)                   0.000     7.122    result[4]
+                                                                      r  result[4]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -7.122    <hidden>
+  -------------------------------------------------------------------
+                         slack                                 -2.647    <hidden>
+
+Slack (VIOLATED) :        -2.647ns  (required time - arrival time)
+  Source:                 multiplier[16]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            result[5]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        6.622ns  (logic 3.809ns (57.520%)  route 2.813ns (42.480%))
+  Logic Levels:           31  (CARRY8=12 DSP_A_B_DATA=1 DSP_ALU=2 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=2 DSP_PREADD_DATA=1 LUT1=1 LUT2=2 LUT3=2 LUT5=2 LUT6=4)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  multiplier[16]
+                         net (fo=1, unset)            0.000     0.500    result3__1/B[16]
+                         DSP_A_B_DATA (Prop_DSP_A_B_DATA_B[16]_B2_DATA[16])
+                                                      0.151     0.651 r  result3__1/DSP_A_B_DATA_INST/B2_DATA[16]
+                         net (fo=1, unplaced)         0.000     0.651    result3__1/DSP_A_B_DATA.B2_DATA<16>
+                         DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_B2_DATA[16]_B2B1[16])
+                                                      0.073     0.724 r  result3__1/DSP_PREADD_DATA_INST/B2B1[16]
+                         net (fo=1, unplaced)         0.000     0.724    result3__1/DSP_PREADD_DATA.B2B1<16>
+                         DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_B2B1[16]_V[43])
+                                                      0.609     1.333 f  result3__1/DSP_MULTIPLIER_INST/V[43]
+                         net (fo=1, unplaced)         0.000     1.333    result3__1/DSP_MULTIPLIER.V<43>
+                         DSP_M_DATA (Prop_DSP_M_DATA_V[43]_V_DATA[43])
+                                                      0.046     1.379 r  result3__1/DSP_M_DATA_INST/V_DATA[43]
+                         net (fo=1, unplaced)         0.000     1.379    result3__1/DSP_M_DATA.V_DATA<43>
+                         DSP_ALU (Prop_DSP_ALU_V_DATA[43]_ALU_OUT[47])
+                                                      0.571     1.950 f  result3__1/DSP_ALU_INST/ALU_OUT[47]
+                         net (fo=1, unplaced)         0.000     1.950    result3__1/DSP_ALU.ALU_OUT<47>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[47]_PCOUT[47])
+                                                      0.122     2.072 r  result3__1/DSP_OUTPUT_INST/PCOUT[47]
+                         net (fo=1, unplaced)         0.014     2.086    result3__2/PCIN[47]
+                         DSP_ALU (Prop_DSP_ALU_PCIN[47]_ALU_OUT[2])
+                                                      0.546     2.632 f  result3__2/DSP_ALU_INST/ALU_OUT[2]
+                         net (fo=1, unplaced)         0.000     2.632    result3__2/DSP_ALU.ALU_OUT<2>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[2]_P[2])
+                                                      0.109     2.741 r  result3__2/DSP_OUTPUT_INST/P[2]
+                         net (fo=2, unplaced)         0.158     2.899    p_1_in[19]
+                         LUT2 (Prop_LUT2_I0_O)        0.053     2.952 r  result[7]_INST_0_i_372/O
+                         net (fo=1, unplaced)         0.187     3.139    result[7]_INST_0_i_372_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     3.309 r  result[7]_INST_0_i_215/CO[7]
+                         net (fo=1, unplaced)         0.005     3.314    result[7]_INST_0_i_215_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     3.336 r  result[7]_INST_0_i_203/CO[7]
+                         net (fo=1, unplaced)         0.005     3.341    result[7]_INST_0_i_203_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     3.363 r  result[7]_INST_0_i_163/CO[7]
+                         net (fo=1, unplaced)         0.005     3.368    result[7]_INST_0_i_163_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     3.454 f  result[7]_INST_0_i_67/O[4]
+                         net (fo=4, unplaced)         0.195     3.649    result3__3[44]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     3.687 r  result[7]_INST_0_i_393/O
+                         net (fo=1, unplaced)         0.187     3.874    p_0_in__0[44]
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     4.044 r  result[7]_INST_0_i_222/CO[7]
+                         net (fo=1, unplaced)         0.005     4.049    result[7]_INST_0_i_222_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[1])
+                                                      0.076     4.125 r  result[7]_INST_0_i_155/O[1]
+                         net (fo=3, unplaced)         0.189     4.314    rounded1[50]
+                         LUT5 (Prop_LUT5_I2_O)        0.038     4.352 r  result[7]_INST_0_i_262/O
+                         net (fo=1, unplaced)         0.185     4.537    result[7]_INST_0_i_262_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_CO[7])
+                                                      0.168     4.705 r  result[7]_INST_0_i_132/CO[7]
+                         net (fo=1, unplaced)         0.005     4.710    result[7]_INST_0_i_132_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[7])
+                                                      0.116     4.826 r  result[7]_INST_0_i_45/O[7]
+                         net (fo=9, unplaced)         0.169     4.995    result[7]_INST_0_i_45_n_8
+                         LUT6 (Prop_LUT6_I0_O)        0.038     5.033 r  result[0]_INST_0_i_22/O
+                         net (fo=4, unplaced)         0.197     5.230    result[0]_INST_0_i_22_n_0
+                         LUT6 (Prop_LUT6_I3_O)        0.038     5.268 r  result[7]_INST_0_i_175/O
+                         net (fo=2, unplaced)         0.185     5.453    result[7]_INST_0_i_175_n_0
+                         LUT3 (Prop_LUT3_I2_O)        0.038     5.491 r  result[7]_INST_0_i_77/O
+                         net (fo=4, unplaced)         0.197     5.688    result[7]_INST_0_i_77_n_0
+                         LUT5 (Prop_LUT5_I4_O)        0.038     5.726 f  result[7]_INST_0_i_28/O
+                         net (fo=3, unplaced)         0.191     5.917    result[7]_INST_0_i_28_n_0
+                         LUT3 (Prop_LUT3_I2_O)        0.038     5.955 r  result[7]_INST_0_i_4/O
+                         net (fo=9, unplaced)         0.216     6.171    result[7]_INST_0_i_4_n_0
+                         LUT6 (Prop_LUT6_I5_O)        0.038     6.209 r  result[7]_INST_0_i_196/O
+                         net (fo=1, unplaced)         0.185     6.394    result[7]_INST_0_i_196_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_CO[7])
+                                                      0.168     6.562 f  result[7]_INST_0_i_101/CO[7]
+                         net (fo=1, unplaced)         0.005     6.567    result[7]_INST_0_i_101_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     6.589 f  result[7]_INST_0_i_35/CO[7]
+                         net (fo=1, unplaced)         0.005     6.594    result[7]_INST_0_i_35_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     6.616 f  result[7]_INST_0_i_6/CO[7]
+                         net (fo=1, unplaced)         0.005     6.621    result[7]_INST_0_i_6_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[6])
+                                                      0.092     6.713 f  result[7]_INST_0_i_1/CO[6]
+                         net (fo=5, unplaced)         0.156     6.869    result20_in
+                         LUT2 (Prop_LUT2_I0_O)        0.038     6.907 r  result[6]_INST_0_i_2/O
+                         net (fo=7, unplaced)         0.162     7.069    result[6]_INST_0_i_2_n_0
+                         LUT6 (Prop_LUT6_I3_O)        0.053     7.122 r  result[5]_INST_0/O
+                         net (fo=0)                   0.000     7.122    result[5]
+                                                                      r  result[5]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -7.122    <hidden>
+  -------------------------------------------------------------------
+                         slack                                 -2.647    <hidden>
+
+Slack (VIOLATED) :        -2.647ns  (required time - arrival time)
+  Source:                 multiplier[16]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            result[6]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        6.622ns  (logic 3.809ns (57.520%)  route 2.813ns (42.480%))
+  Logic Levels:           31  (CARRY8=12 DSP_A_B_DATA=1 DSP_ALU=2 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=2 DSP_PREADD_DATA=1 LUT1=1 LUT2=2 LUT3=2 LUT5=2 LUT6=4)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  multiplier[16]
+                         net (fo=1, unset)            0.000     0.500    result3__1/B[16]
+                         DSP_A_B_DATA (Prop_DSP_A_B_DATA_B[16]_B2_DATA[16])
+                                                      0.151     0.651 r  result3__1/DSP_A_B_DATA_INST/B2_DATA[16]
+                         net (fo=1, unplaced)         0.000     0.651    result3__1/DSP_A_B_DATA.B2_DATA<16>
+                         DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_B2_DATA[16]_B2B1[16])
+                                                      0.073     0.724 r  result3__1/DSP_PREADD_DATA_INST/B2B1[16]
+                         net (fo=1, unplaced)         0.000     0.724    result3__1/DSP_PREADD_DATA.B2B1<16>
+                         DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_B2B1[16]_V[43])
+                                                      0.609     1.333 f  result3__1/DSP_MULTIPLIER_INST/V[43]
+                         net (fo=1, unplaced)         0.000     1.333    result3__1/DSP_MULTIPLIER.V<43>
+                         DSP_M_DATA (Prop_DSP_M_DATA_V[43]_V_DATA[43])
+                                                      0.046     1.379 r  result3__1/DSP_M_DATA_INST/V_DATA[43]
+                         net (fo=1, unplaced)         0.000     1.379    result3__1/DSP_M_DATA.V_DATA<43>
+                         DSP_ALU (Prop_DSP_ALU_V_DATA[43]_ALU_OUT[47])
+                                                      0.571     1.950 f  result3__1/DSP_ALU_INST/ALU_OUT[47]
+                         net (fo=1, unplaced)         0.000     1.950    result3__1/DSP_ALU.ALU_OUT<47>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[47]_PCOUT[47])
+                                                      0.122     2.072 r  result3__1/DSP_OUTPUT_INST/PCOUT[47]
+                         net (fo=1, unplaced)         0.014     2.086    result3__2/PCIN[47]
+                         DSP_ALU (Prop_DSP_ALU_PCIN[47]_ALU_OUT[2])
+                                                      0.546     2.632 f  result3__2/DSP_ALU_INST/ALU_OUT[2]
+                         net (fo=1, unplaced)         0.000     2.632    result3__2/DSP_ALU.ALU_OUT<2>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[2]_P[2])
+                                                      0.109     2.741 r  result3__2/DSP_OUTPUT_INST/P[2]
+                         net (fo=2, unplaced)         0.158     2.899    p_1_in[19]
+                         LUT2 (Prop_LUT2_I0_O)        0.053     2.952 r  result[7]_INST_0_i_372/O
+                         net (fo=1, unplaced)         0.187     3.139    result[7]_INST_0_i_372_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     3.309 r  result[7]_INST_0_i_215/CO[7]
+                         net (fo=1, unplaced)         0.005     3.314    result[7]_INST_0_i_215_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     3.336 r  result[7]_INST_0_i_203/CO[7]
+                         net (fo=1, unplaced)         0.005     3.341    result[7]_INST_0_i_203_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     3.363 r  result[7]_INST_0_i_163/CO[7]
+                         net (fo=1, unplaced)         0.005     3.368    result[7]_INST_0_i_163_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     3.454 f  result[7]_INST_0_i_67/O[4]
+                         net (fo=4, unplaced)         0.195     3.649    result3__3[44]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     3.687 r  result[7]_INST_0_i_393/O
+                         net (fo=1, unplaced)         0.187     3.874    p_0_in__0[44]
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     4.044 r  result[7]_INST_0_i_222/CO[7]
+                         net (fo=1, unplaced)         0.005     4.049    result[7]_INST_0_i_222_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[1])
+                                                      0.076     4.125 r  result[7]_INST_0_i_155/O[1]
+                         net (fo=3, unplaced)         0.189     4.314    rounded1[50]
+                         LUT5 (Prop_LUT5_I2_O)        0.038     4.352 r  result[7]_INST_0_i_262/O
+                         net (fo=1, unplaced)         0.185     4.537    result[7]_INST_0_i_262_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_CO[7])
+                                                      0.168     4.705 r  result[7]_INST_0_i_132/CO[7]
+                         net (fo=1, unplaced)         0.005     4.710    result[7]_INST_0_i_132_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[7])
+                                                      0.116     4.826 r  result[7]_INST_0_i_45/O[7]
+                         net (fo=9, unplaced)         0.169     4.995    result[7]_INST_0_i_45_n_8
+                         LUT6 (Prop_LUT6_I0_O)        0.038     5.033 r  result[0]_INST_0_i_22/O
+                         net (fo=4, unplaced)         0.197     5.230    result[0]_INST_0_i_22_n_0
+                         LUT6 (Prop_LUT6_I3_O)        0.038     5.268 r  result[7]_INST_0_i_175/O
+                         net (fo=2, unplaced)         0.185     5.453    result[7]_INST_0_i_175_n_0
+                         LUT3 (Prop_LUT3_I2_O)        0.038     5.491 r  result[7]_INST_0_i_77/O
+                         net (fo=4, unplaced)         0.197     5.688    result[7]_INST_0_i_77_n_0
+                         LUT5 (Prop_LUT5_I4_O)        0.038     5.726 f  result[7]_INST_0_i_28/O
+                         net (fo=3, unplaced)         0.191     5.917    result[7]_INST_0_i_28_n_0
+                         LUT3 (Prop_LUT3_I2_O)        0.038     5.955 r  result[7]_INST_0_i_4/O
+                         net (fo=9, unplaced)         0.216     6.171    result[7]_INST_0_i_4_n_0
+                         LUT6 (Prop_LUT6_I5_O)        0.038     6.209 r  result[7]_INST_0_i_196/O
+                         net (fo=1, unplaced)         0.185     6.394    result[7]_INST_0_i_196_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_CO[7])
+                                                      0.168     6.562 f  result[7]_INST_0_i_101/CO[7]
+                         net (fo=1, unplaced)         0.005     6.567    result[7]_INST_0_i_101_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     6.589 f  result[7]_INST_0_i_35/CO[7]
+                         net (fo=1, unplaced)         0.005     6.594    result[7]_INST_0_i_35_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     6.616 f  result[7]_INST_0_i_6/CO[7]
+                         net (fo=1, unplaced)         0.005     6.621    result[7]_INST_0_i_6_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[6])
+                                                      0.092     6.713 f  result[7]_INST_0_i_1/CO[6]
+                         net (fo=5, unplaced)         0.156     6.869    result20_in
+                         LUT2 (Prop_LUT2_I0_O)        0.038     6.907 r  result[6]_INST_0_i_2/O
+                         net (fo=7, unplaced)         0.162     7.069    result[6]_INST_0_i_2_n_0
+                         LUT6 (Prop_LUT6_I3_O)        0.053     7.122 r  result[6]_INST_0/O
+                         net (fo=0)                   0.000     7.122    result[6]
+                                                                      r  result[6]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -7.122    <hidden>
+  -------------------------------------------------------------------
+                         slack                                 -2.647    <hidden>
+
+Slack (VIOLATED) :        -2.398ns  (required time - arrival time)
+  Source:                 multiplier[16]
+                            (input port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            result[7]
+                            (output port clocked by claim_clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             claim_clk
+  Path Type:              Max at Slow Process Corner
+  Requirement:            5.000ns  (claim_clk rise@5.000ns - claim_clk rise@0.000ns)
+  Data Path Delay:        6.373ns  (logic 3.771ns (59.172%)  route 2.602ns (40.828%))
+  Logic Levels:           30  (CARRY8=12 DSP_A_B_DATA=1 DSP_ALU=2 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=2 DSP_PREADD_DATA=1 LUT1=1 LUT2=1 LUT3=2 LUT5=2 LUT6=4)
+  Input Delay:            0.500ns
+  Output Delay:           0.500ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock claim_clk rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     0.000    <hidden>
+                         input delay                  0.500     0.500    <hidden>
+                                                      0.000     0.500 f  multiplier[16]
+                         net (fo=1, unset)            0.000     0.500    result3__1/B[16]
+                         DSP_A_B_DATA (Prop_DSP_A_B_DATA_B[16]_B2_DATA[16])
+                                                      0.151     0.651 r  result3__1/DSP_A_B_DATA_INST/B2_DATA[16]
+                         net (fo=1, unplaced)         0.000     0.651    result3__1/DSP_A_B_DATA.B2_DATA<16>
+                         DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_B2_DATA[16]_B2B1[16])
+                                                      0.073     0.724 r  result3__1/DSP_PREADD_DATA_INST/B2B1[16]
+                         net (fo=1, unplaced)         0.000     0.724    result3__1/DSP_PREADD_DATA.B2B1<16>
+                         DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_B2B1[16]_V[43])
+                                                      0.609     1.333 f  result3__1/DSP_MULTIPLIER_INST/V[43]
+                         net (fo=1, unplaced)         0.000     1.333    result3__1/DSP_MULTIPLIER.V<43>
+                         DSP_M_DATA (Prop_DSP_M_DATA_V[43]_V_DATA[43])
+                                                      0.046     1.379 r  result3__1/DSP_M_DATA_INST/V_DATA[43]
+                         net (fo=1, unplaced)         0.000     1.379    result3__1/DSP_M_DATA.V_DATA<43>
+                         DSP_ALU (Prop_DSP_ALU_V_DATA[43]_ALU_OUT[47])
+                                                      0.571     1.950 f  result3__1/DSP_ALU_INST/ALU_OUT[47]
+                         net (fo=1, unplaced)         0.000     1.950    result3__1/DSP_ALU.ALU_OUT<47>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[47]_PCOUT[47])
+                                                      0.122     2.072 r  result3__1/DSP_OUTPUT_INST/PCOUT[47]
+                         net (fo=1, unplaced)         0.014     2.086    result3__2/PCIN[47]
+                         DSP_ALU (Prop_DSP_ALU_PCIN[47]_ALU_OUT[2])
+                                                      0.546     2.632 f  result3__2/DSP_ALU_INST/ALU_OUT[2]
+                         net (fo=1, unplaced)         0.000     2.632    result3__2/DSP_ALU.ALU_OUT<2>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[2]_P[2])
+                                                      0.109     2.741 r  result3__2/DSP_OUTPUT_INST/P[2]
+                         net (fo=2, unplaced)         0.158     2.899    p_1_in[19]
+                         LUT2 (Prop_LUT2_I0_O)        0.053     2.952 r  result[7]_INST_0_i_372/O
+                         net (fo=1, unplaced)         0.187     3.139    result[7]_INST_0_i_372_n_0
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     3.309 r  result[7]_INST_0_i_215/CO[7]
+                         net (fo=1, unplaced)         0.005     3.314    result[7]_INST_0_i_215_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     3.336 r  result[7]_INST_0_i_203/CO[7]
+                         net (fo=1, unplaced)         0.005     3.341    result[7]_INST_0_i_203_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     3.363 r  result[7]_INST_0_i_163/CO[7]
+                         net (fo=1, unplaced)         0.005     3.368    result[7]_INST_0_i_163_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[4])
+                                                      0.086     3.454 f  result[7]_INST_0_i_67/O[4]
+                         net (fo=4, unplaced)         0.195     3.649    result3__3[44]
+                         LUT1 (Prop_LUT1_I0_O)        0.038     3.687 r  result[7]_INST_0_i_393/O
+                         net (fo=1, unplaced)         0.187     3.874    p_0_in__0[44]
+                         CARRY8 (Prop_CARRY8_S[3]_CO[7])
+                                                      0.170     4.044 r  result[7]_INST_0_i_222/CO[7]
+                         net (fo=1, unplaced)         0.005     4.049    result[7]_INST_0_i_222_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[1])
+                                                      0.076     4.125 r  result[7]_INST_0_i_155/O[1]
+                         net (fo=3, unplaced)         0.189     4.314    rounded1[50]
+                         LUT5 (Prop_LUT5_I2_O)        0.038     4.352 r  result[7]_INST_0_i_262/O
+                         net (fo=1, unplaced)         0.185     4.537    result[7]_INST_0_i_262_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_CO[7])
+                                                      0.168     4.705 r  result[7]_INST_0_i_132/CO[7]
+                         net (fo=1, unplaced)         0.005     4.710    result[7]_INST_0_i_132_n_0
+                         CARRY8 (Prop_CARRY8_CI_O[7])
+                                                      0.116     4.826 r  result[7]_INST_0_i_45/O[7]
+                         net (fo=9, unplaced)         0.169     4.995    result[7]_INST_0_i_45_n_8
+                         LUT6 (Prop_LUT6_I0_O)        0.038     5.033 r  result[0]_INST_0_i_22/O
+                         net (fo=4, unplaced)         0.197     5.230    result[0]_INST_0_i_22_n_0
+                         LUT6 (Prop_LUT6_I3_O)        0.038     5.268 r  result[7]_INST_0_i_175/O
+                         net (fo=2, unplaced)         0.185     5.453    result[7]_INST_0_i_175_n_0
+                         LUT3 (Prop_LUT3_I2_O)        0.038     5.491 r  result[7]_INST_0_i_77/O
+                         net (fo=4, unplaced)         0.197     5.688    result[7]_INST_0_i_77_n_0
+                         LUT5 (Prop_LUT5_I4_O)        0.038     5.726 f  result[7]_INST_0_i_28/O
+                         net (fo=3, unplaced)         0.191     5.917    result[7]_INST_0_i_28_n_0
+                         LUT3 (Prop_LUT3_I2_O)        0.038     5.955 r  result[7]_INST_0_i_4/O
+                         net (fo=9, unplaced)         0.216     6.171    result[7]_INST_0_i_4_n_0
+                         LUT6 (Prop_LUT6_I5_O)        0.038     6.209 r  result[7]_INST_0_i_196/O
+                         net (fo=1, unplaced)         0.185     6.394    result[7]_INST_0_i_196_n_0
+                         CARRY8 (Prop_CARRY8_S[2]_CO[7])
+                                                      0.168     6.562 r  result[7]_INST_0_i_101/CO[7]
+                         net (fo=1, unplaced)         0.005     6.567    result[7]_INST_0_i_101_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     6.589 r  result[7]_INST_0_i_35/CO[7]
+                         net (fo=1, unplaced)         0.005     6.594    result[7]_INST_0_i_35_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[7])
+                                                      0.022     6.616 r  result[7]_INST_0_i_6/CO[7]
+                         net (fo=1, unplaced)         0.005     6.621    result[7]_INST_0_i_6_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[6])
+                                                      0.092     6.713 r  result[7]_INST_0_i_1/CO[6]
+                         net (fo=5, unplaced)         0.107     6.820    result20_in
+                         LUT6 (Prop_LUT6_I0_O)        0.053     6.873 r  result[7]_INST_0/O
+                         net (fo=0)                   0.000     6.873    result[7]
+                                                                      r  result[7]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock claim_clk rise edge)
+                                                      5.000     5.000 r  <hidden>
+                         ideal clock network latency
+                                                      0.000     5.000    <hidden>
+                         clock pessimism              0.000     5.000    <hidden>
+                         clock uncertainty           -0.025     4.975    <hidden>
+                         output delay                -0.500     4.475    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.475    <hidden>
+                         arrival time                          -6.873    <hidden>
+  -------------------------------------------------------------------
+                         slack                                 -2.398    <hidden>
+
+
+
+
+
+

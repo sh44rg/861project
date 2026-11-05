@@ -1,0 +1,11 @@
+{
+  "returncode": -15,
+  "status": "timeout",
+  "stage": "elaborate.log",
+  "tag": "alexnet_ram",
+  "seconds": 307.8,
+  "passed": false,
+  "expected_class": 3,
+  "test_image": 0,
+  "comparison": "streamed final class only; functional netlist, no routing/SDF"
+}

@@ -1,0 +1,37 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Thu Nov  5 22:45:51 2026
+| Host         : IDKLinux running 64-bit CachyOS
+| Command      : report_utilization -hierarchical -file /home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/reports/claims_2026-11-05/synthesis/cnn_mac_l32_p8_pack1/utilization_hierarchical.rpt
+| Design       : mac_engine
+| Device       : xcu250-figd2104-2L-e
+| Speed File   : -2L
+| Design State : Synthesized
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++----------------+----------------+------------+------------+---------+------+------+--------+--------+------+------------+
+|    Instance    |     Module     | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | URAM | DSP Blocks |
++----------------+----------------+------------+------------+---------+------+------+--------+--------+------+------------+
+| mac_engine     |          (top) |      15123 |      15022 |       0 |  101 | 4039 |      0 |      0 |    0 |        160 |
+|   (mac_engine) |          (top) |      10363 |      10262 |       0 |  101 | 4039 |      0 |      0 |    0 |        128 |
+|   rq[0].unit   |   requant_relu |        595 |        595 |       0 |    0 |    0 |      0 |      0 |    0 |          4 |
+|   rq[1].unit   | requant_relu_0 |        595 |        595 |       0 |    0 |    0 |      0 |      0 |    0 |          4 |
+|   rq[2].unit   | requant_relu_1 |        595 |        595 |       0 |    0 |    0 |      0 |      0 |    0 |          4 |
+|   rq[3].unit   | requant_relu_2 |        595 |        595 |       0 |    0 |    0 |      0 |      0 |    0 |          4 |
+|   rq[4].unit   | requant_relu_3 |        595 |        595 |       0 |    0 |    0 |      0 |      0 |    0 |          4 |
+|   rq[5].unit   | requant_relu_4 |        595 |        595 |       0 |    0 |    0 |      0 |      0 |    0 |          4 |
+|   rq[6].unit   | requant_relu_5 |        595 |        595 |       0 |    0 |    0 |      0 |      0 |    0 |          4 |
+|   rq[7].unit   | requant_relu_6 |        595 |        595 |       0 |    0 |    0 |      0 |      0 |    0 |          4 |
++----------------+----------------+------------+------------+---------+------+------+--------+--------+------+------------+
+
+

@@ -1,0 +1,28 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Thu Nov  5 22:20:39 2026
+| Host         : IDKLinux running 64-bit CachyOS
+| Command      : report_utilization -hierarchical -file /home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/reports/claims_2026-11-05/synthesis/pool_fuse_p16/utilization_hierarchical.rpt
+| Design       : pool_fuse
+| Device       : xcu250-figd2104-2L-e
+| Speed File   : -2L
+| Design State : Synthesized
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++-----------+--------+------------+------------+---------+------+-----+--------+--------+------+------------+
+|  Instance | Module | Total LUTs | Logic LUTs | LUTRAMs | SRLs | FFs | RAMB36 | RAMB18 | URAM | DSP Blocks |
++-----------+--------+------------+------------+---------+------+-----+--------+--------+------+------------+
+| pool_fuse |  (top) |       2431 |       2431 |       0 |    0 |   0 |      0 |      0 |    0 |          0 |
++-----------+--------+------------+------------+---------+------+-----+--------+--------+------+------------+
+
+

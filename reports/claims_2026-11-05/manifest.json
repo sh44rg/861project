@@ -1,0 +1,982 @@
+{
+  "part": "xcu250-figd2104-2L-e",
+  "period_ns": 5.0,
+  "description": "5 ns synthesis target; 0.5 ns assumed I/O budgets; no placement/routing. Module ports remain externally visible.",
+  "git_head": "700c1d88d3acd76850e599025dbbeaa022c0b828",
+  "jobs": [
+    {
+      "tag": "requant_int32",
+      "top": "requant_relu",
+      "params": {},
+      "slides": [
+        3
+      ],
+      "files": [
+        "requant_relu.sv"
+      ]
+    },
+    {
+      "tag": "pool_fuse_p16",
+      "top": "pool_fuse",
+      "params": {
+        "P": 16
+      },
+      "slides": [
+        6,
+        8
+      ],
+      "files": [
+        "pool_fuse.sv"
+      ]
+    },
+    {
+      "tag": "pool_fuse_p32",
+      "top": "pool_fuse",
+      "params": {
+        "P": 32
+      },
+      "slides": [
+        6,
+        8
+      ],
+      "files": [
+        "pool_fuse.sv"
+      ]
+    },
+    {
+      "tag": "cnn_mac_l1_p1_pack0",
+      "top": "mac_engine",
+      "params": {
+        "L": 1,
+        "P": 1,
+        "PACK": 0
+      },
+      "slides": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "files": [
+        "requant_relu.sv",
+        "mac_engine.sv"
+      ]
+    },
+    {
+      "tag": "cnn_mac_l32_p1_pack0",
+      "top": "mac_engine",
+      "params": {
+        "L": 32,
+        "P": 1,
+        "PACK": 0
+      },
+      "slides": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "files": [
+        "requant_relu.sv",
+        "mac_engine.sv"
+      ]
+    },
+    {
+      "tag": "cnn_mac_l32_p32_pack0",
+      "top": "mac_engine",
+      "params": {
+        "L": 32,
+        "P": 32,
+        "PACK": 0
+      },
+      "slides": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "files": [
+        "requant_relu.sv",
+        "mac_engine.sv"
+      ]
+    },
+    {
+      "tag": "cnn_mac_l32_p32_pack1",
+      "top": "mac_engine",
+      "params": {
+        "L": 32,
+        "P": 32,
+        "PACK": 1
+      },
+      "slides": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "files": [
+        "requant_relu.sv",
+        "mac_engine.sv"
+      ]
+    },
+    {
+      "tag": "cnn_mac_l64_p16_pack1",
+      "top": "mac_engine",
+      "params": {
+        "L": 64,
+        "P": 16,
+        "PACK": 1
+      },
+      "slides": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "files": [
+        "requant_relu.sv",
+        "mac_engine.sv"
+      ]
+    },
+    {
+      "tag": "cnn_mac_l8_p4_pack1",
+      "top": "mac_engine",
+      "params": {
+        "L": 8,
+        "P": 4,
+        "PACK": 1
+      },
+      "slides": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "files": [
+        "requant_relu.sv",
+        "mac_engine.sv"
+      ]
+    },
+    {
+      "tag": "cnn_mac_l16_p8_pack1",
+      "top": "mac_engine",
+      "params": {
+        "L": 16,
+        "P": 8,
+        "PACK": 1
+      },
+      "slides": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "files": [
+        "requant_relu.sv",
+        "mac_engine.sv"
+      ]
+    },
+    {
+      "tag": "cnn_mac_l32_p8_pack1",
+      "top": "mac_engine",
+      "params": {
+        "L": 32,
+        "P": 8,
+        "PACK": 1
+      },
+      "slides": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "files": [
+        "requant_relu.sv",
+        "mac_engine.sv"
+      ]
+    },
+    {
+      "tag": "cnn_mac_l32_p16_pack1",
+      "top": "mac_engine",
+      "params": {
+        "L": 32,
+        "P": 16,
+        "PACK": 1
+      },
+      "slides": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "files": [
+        "requant_relu.sv",
+        "mac_engine.sv"
+      ]
+    },
+    {
+      "tag": "cnn_mac_l64_p32_pack1",
+      "top": "mac_engine",
+      "params": {
+        "L": 64,
+        "P": 32,
+        "PACK": 1
+      },
+      "slides": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "files": [
+        "requant_relu.sv",
+        "mac_engine.sv"
+      ]
+    },
+    {
+      "tag": "cnn_mac_l128_p16_pack1",
+      "top": "mac_engine",
+      "params": {
+        "L": 128,
+        "P": 16,
+        "PACK": 1
+      },
+      "slides": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "files": [
+        "requant_relu.sv",
+        "mac_engine.sv"
+      ]
+    },
+    {
+      "tag": "cnn_mac_l128_p32_pack1",
+      "top": "mac_engine",
+      "params": {
+        "L": 128,
+        "P": 32,
+        "PACK": 1
+      },
+      "slides": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "files": [
+        "requant_relu.sv",
+        "mac_engine.sv"
+      ]
+    },
+    {
+      "tag": "gpt_rms_opc1",
+      "top": "rmsnorm_unit",
+      "params": {
+        "DIM": 64,
+        "EXTERNAL_X": 1,
+        "OPC": 1,
+        "NORM_SCALE": 26
+      },
+      "slides": [
+        12,
+        13,
+        16
+      ],
+      "files": [
+        "rmsnorm_unit.sv"
+      ]
+    },
+    {
+      "tag": "gpt_rms_opc8",
+      "top": "rmsnorm_unit",
+      "params": {
+        "DIM": 64,
+        "EXTERNAL_X": 1,
+        "OPC": 8,
+        "NORM_SCALE": 26
+      },
+      "slides": [
+        12,
+        13,
+        16
+      ],
+      "files": [
+        "rmsnorm_unit.sv"
+      ]
+    },
+    {
+      "tag": "gpt_matvec_l4_r1_b1",
+      "top": "matvec_stream",
+      "params": {
+        "MAX_IN": 172,
+        "MAX_OUT": 512,
+        "LANES": 4,
+        "ROWS": 1,
+        "TOKENS": 1,
+        "WEIGHT_AW": 20,
+        "EXTERNAL_X": 1
+      },
+      "slides": [
+        11,
+        13,
+        14,
+        15,
+        16
+      ],
+      "files": [
+        "matvec_stream.sv"
+      ]
+    },
+    {
+      "tag": "gpt_matvec_l64_r1_b1",
+      "top": "matvec_stream",
+      "params": {
+        "MAX_IN": 172,
+        "MAX_OUT": 512,
+        "LANES": 64,
+        "ROWS": 1,
+        "TOKENS": 1,
+        "WEIGHT_AW": 20,
+        "EXTERNAL_X": 1
+      },
+      "slides": [
+        11,
+        13,
+        14,
+        15,
+        16
+      ],
+      "files": [
+        "matvec_stream.sv"
+      ]
+    },
+    {
+      "tag": "gpt_matvec_l32_r2_b1",
+      "top": "matvec_stream",
+      "params": {
+        "MAX_IN": 172,
+        "MAX_OUT": 512,
+        "LANES": 32,
+        "ROWS": 2,
+        "TOKENS": 1,
+        "WEIGHT_AW": 20,
+        "EXTERNAL_X": 1
+      },
+      "slides": [
+        11,
+        13,
+        14,
+        15,
+        16
+      ],
+      "files": [
+        "matvec_stream.sv"
+      ]
+    },
+    {
+      "tag": "gpt_matvec_l64_r2_b1",
+      "top": "matvec_stream",
+      "params": {
+        "MAX_IN": 172,
+        "MAX_OUT": 512,
+        "LANES": 64,
+        "ROWS": 2,
+        "TOKENS": 1,
+        "WEIGHT_AW": 20,
+        "EXTERNAL_X": 1
+      },
+      "slides": [
+        11,
+        13,
+        14,
+        15,
+        16
+      ],
+      "files": [
+        "matvec_stream.sv"
+      ]
+    },
+    {
+      "tag": "gpt_matvec_l64_r4_b1",
+      "top": "matvec_stream",
+      "params": {
+        "MAX_IN": 172,
+        "MAX_OUT": 512,
+        "LANES": 64,
+        "ROWS": 4,
+        "TOKENS": 1,
+        "WEIGHT_AW": 20,
+        "EXTERNAL_X": 1
+      },
+      "slides": [
+        11,
+        13,
+        14,
+        15,
+        16
+      ],
+      "files": [
+        "matvec_stream.sv"
+      ]
+    },
+    {
+      "tag": "gpt_matvec_l64_r4_b4",
+      "top": "matvec_stream",
+      "params": {
+        "MAX_IN": 172,
+        "MAX_OUT": 512,
+        "LANES": 64,
+        "ROWS": 4,
+        "TOKENS": 4,
+        "WEIGHT_AW": 20,
+        "EXTERNAL_X": 1
+      },
+      "slides": [
+        11,
+        13,
+        14,
+        15,
+        16
+      ],
+      "files": [
+        "matvec_stream.sv"
+      ]
+    },
+    {
+      "tag": "gpt_matvec_l64_r4_b5",
+      "top": "matvec_stream",
+      "params": {
+        "MAX_IN": 172,
+        "MAX_OUT": 512,
+        "LANES": 64,
+        "ROWS": 4,
+        "TOKENS": 5,
+        "WEIGHT_AW": 20,
+        "EXTERNAL_X": 1
+      },
+      "slides": [
+        11,
+        13,
+        14,
+        15,
+        16
+      ],
+      "files": [
+        "matvec_stream.sv"
+      ]
+    },
+    {
+      "tag": "gpt_matvec_l64_r4_b16",
+      "top": "matvec_stream",
+      "params": {
+        "MAX_IN": 172,
+        "MAX_OUT": 512,
+        "LANES": 64,
+        "ROWS": 4,
+        "TOKENS": 16,
+        "WEIGHT_AW": 20,
+        "EXTERNAL_X": 1
+      },
+      "slides": [
+        11,
+        13,
+        14,
+        15,
+        16
+      ],
+      "files": [
+        "matvec_stream.sv"
+      ]
+    },
+    {
+      "tag": "gpt_attention_ctx16",
+      "top": "attention_unit",
+      "params": {
+        "HEAD_DIM": 8,
+        "MAX_CONTEXT": 16,
+        "SCORE_DIVISOR": 32
+      },
+      "slides": [
+        11,
+        14,
+        16
+      ],
+      "files": [
+        "attention_unit.sv"
+      ],
+      "effective_extra_generic": {
+        "EXP_LUT_FILE": "/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/reports/claims_2026-11-05/source_snapshot/exp.mem"
+      }
+    },
+    {
+      "tag": "gpt_attention_ctx24",
+      "top": "attention_unit",
+      "params": {
+        "HEAD_DIM": 8,
+        "MAX_CONTEXT": 24,
+        "SCORE_DIVISOR": 32
+      },
+      "slides": [
+        11,
+        14,
+        16
+      ],
+      "files": [
+        "attention_unit.sv"
+      ],
+      "effective_extra_generic": {
+        "EXP_LUT_FILE": "/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/reports/claims_2026-11-05/source_snapshot/exp.mem"
+      }
+    },
+    {
+      "tag": "gpt_attention_ctx64",
+      "top": "attention_unit",
+      "params": {
+        "HEAD_DIM": 8,
+        "MAX_CONTEXT": 64,
+        "SCORE_DIVISOR": 32
+      },
+      "slides": [
+        11,
+        14,
+        16
+      ],
+      "files": [
+        "attention_unit.sv"
+      ],
+      "effective_extra_generic": {
+        "EXP_LUT_FILE": "/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/reports/claims_2026-11-05/source_snapshot/exp.mem"
+      }
+    },
+    {
+      "tag": "gpt_argmax_w1",
+      "top": "argmax_unit",
+      "params": {
+        "INDEX_WIDTH": 16,
+        "WIDTH": 1
+      },
+      "slides": [
+        11,
+        14,
+        16
+      ],
+      "files": [
+        "argmax_unit.sv"
+      ]
+    },
+    {
+      "tag": "gpt_argmax_w4",
+      "top": "argmax_unit",
+      "params": {
+        "INDEX_WIDTH": 16,
+        "WIDTH": 4
+      },
+      "slides": [
+        11,
+        14,
+        16
+      ],
+      "files": [
+        "argmax_unit.sv"
+      ]
+    },
+    {
+      "tag": "gpt_sequencer",
+      "top": "op_sequencer",
+      "params": {
+        "N_LAYERS": 5
+      },
+      "slides": [
+        11,
+        16
+      ],
+      "files": [
+        "op_sequencer.sv"
+      ]
+    },
+    {
+      "tag": "gpt_controller_ctx24_b1",
+      "top": "generate_ctrl",
+      "params": {
+        "SEQ": 24,
+        "VOCAB": 512,
+        "PROMPT_DEPTH": 24,
+        "BATCH": 1
+      },
+      "slides": [
+        15,
+        16
+      ],
+      "files": [
+        "generate_ctrl.sv"
+      ]
+    },
+    {
+      "tag": "gpt_controller_ctx24_b5",
+      "top": "generate_ctrl",
+      "params": {
+        "SEQ": 24,
+        "VOCAB": 512,
+        "PROMPT_DEPTH": 24,
+        "BATCH": 5
+      },
+      "slides": [
+        15,
+        16
+      ],
+      "files": [
+        "generate_ctrl.sv"
+      ]
+    },
+    {
+      "tag": "gpt_controller_ctx64_b16",
+      "top": "generate_ctrl",
+      "params": {
+        "SEQ": 64,
+        "VOCAB": 512,
+        "PROMPT_DEPTH": 64,
+        "BATCH": 16
+      },
+      "slides": [
+        15,
+        16
+      ],
+      "files": [
+        "generate_ctrl.sv"
+      ]
+    },
+    {
+      "tag": "gpt_controller_ctx512_b1",
+      "top": "generate_ctrl",
+      "params": {
+        "SEQ": 512,
+        "VOCAB": 512,
+        "PROMPT_DEPTH": 512,
+        "BATCH": 1
+      },
+      "slides": [
+        15,
+        16
+      ],
+      "files": [
+        "generate_ctrl.sv"
+      ]
+    },
+    {
+      "tag": "mlp_optimized",
+      "top": "cnn_accel_stream_top",
+      "params": {
+        "L": 32,
+        "P": 32,
+        "POOL_LANES": 9,
+        "MAX_LAYERS": 16,
+        "FM_DEPTH": 1024,
+        "W_ROWS": 110,
+        "T_ROWS": 31,
+        "C_ROWS": 7,
+        "FM_REPLICAS": 0,
+        "ENABLE_FUSE": 1,
+        "RW": 20,
+        "IMAGE_BYTES": 784,
+        "MEM_DIR": "\"/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/mlp_optimized/\""
+      },
+      "slides": [
+        2,
+        3,
+        4,
+        6,
+        7,
+        16,
+        17,
+        18
+      ],
+      "files": [
+        "requant_relu.sv",
+        "mac_engine.sv",
+        "pool_fuse.sv",
+        "pool_engine.sv",
+        "feature_ram_replica.sv",
+        "cnn_accel.sv",
+        "cnn_accel_stream_top.sv"
+      ],
+      "model": "mlp",
+      "profile": "optimized",
+      "memory": "/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/mlp_optimized",
+      "timeout": 900
+    },
+    {
+      "tag": "mlp_ram",
+      "top": "cnn_accel_stream_top",
+      "params": {
+        "L": 8,
+        "P": 1,
+        "POOL_LANES": 1,
+        "MAX_LAYERS": 16,
+        "FM_DEPTH": 1024,
+        "W_ROWS": 13648,
+        "T_ROWS": 122,
+        "C_ROWS": 202,
+        "FM_REPLICAS": 8,
+        "ENABLE_FUSE": 0,
+        "RW": 20,
+        "IMAGE_BYTES": 784,
+        "MEM_DIR": "\"/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/mlp_ram/\""
+      },
+      "slides": [
+        2,
+        3,
+        4,
+        6,
+        7,
+        16,
+        17,
+        18
+      ],
+      "files": [
+        "requant_relu.sv",
+        "mac_engine.sv",
+        "pool_fuse.sv",
+        "pool_engine.sv",
+        "feature_ram_replica.sv",
+        "cnn_accel.sv",
+        "cnn_accel_stream_top.sv"
+      ],
+      "model": "mlp",
+      "profile": "ram",
+      "memory": "/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/mlp_ram",
+      "timeout": 900
+    },
+    {
+      "tag": "lenet5_optimized",
+      "top": "cnn_accel_stream_top",
+      "params": {
+        "L": 32,
+        "P": 32,
+        "POOL_LANES": 9,
+        "MAX_LAYERS": 16,
+        "FM_DEPTH": 1176,
+        "W_ROWS": 73,
+        "T_ROWS": 26,
+        "C_ROWS": 10,
+        "FM_REPLICAS": 0,
+        "ENABLE_FUSE": 1,
+        "RW": 20,
+        "IMAGE_BYTES": 784,
+        "MEM_DIR": "\"/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/lenet5_optimized/\""
+      },
+      "slides": [
+        2,
+        3,
+        4,
+        6,
+        7,
+        16,
+        17,
+        18
+      ],
+      "files": [
+        "requant_relu.sv",
+        "mac_engine.sv",
+        "pool_fuse.sv",
+        "pool_engine.sv",
+        "feature_ram_replica.sv",
+        "cnn_accel.sv",
+        "cnn_accel_stream_top.sv"
+      ],
+      "model": "lenet5",
+      "profile": "optimized",
+      "memory": "/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/lenet5_optimized",
+      "timeout": 900
+    },
+    {
+      "tag": "lenet5_ram",
+      "top": "cnn_accel_stream_top",
+      "params": {
+        "L": 8,
+        "P": 1,
+        "POOL_LANES": 1,
+        "MAX_LAYERS": 16,
+        "FM_DEPTH": 4704,
+        "W_ROWS": 7698,
+        "T_ROWS": 99,
+        "C_ROWS": 236,
+        "FM_REPLICAS": 8,
+        "ENABLE_FUSE": 0,
+        "RW": 20,
+        "IMAGE_BYTES": 784,
+        "MEM_DIR": "\"/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/lenet5_ram/\""
+      },
+      "slides": [
+        2,
+        3,
+        4,
+        6,
+        7,
+        16,
+        17,
+        18
+      ],
+      "files": [
+        "requant_relu.sv",
+        "mac_engine.sv",
+        "pool_fuse.sv",
+        "pool_engine.sv",
+        "feature_ram_replica.sv",
+        "cnn_accel.sv",
+        "cnn_accel_stream_top.sv"
+      ],
+      "model": "lenet5",
+      "profile": "ram",
+      "memory": "/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/lenet5_ram",
+      "timeout": 900
+    },
+    {
+      "tag": "alexnet_optimized",
+      "top": "cnn_accel_stream_top",
+      "params": {
+        "L": 32,
+        "P": 32,
+        "POOL_LANES": 9,
+        "MAX_LAYERS": 16,
+        "FM_DEPTH": 14400,
+        "W_ROWS": 1286,
+        "T_ROWS": 245,
+        "C_ROWS": 35,
+        "FM_REPLICAS": 0,
+        "ENABLE_FUSE": 1,
+        "RW": 20,
+        "IMAGE_BYTES": 3072,
+        "MEM_DIR": "\"/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/alexnet_optimized/\""
+      },
+      "slides": [
+        2,
+        3,
+        4,
+        6,
+        7,
+        16,
+        17,
+        18
+      ],
+      "files": [
+        "requant_relu.sv",
+        "mac_engine.sv",
+        "pool_fuse.sv",
+        "pool_engine.sv",
+        "feature_ram_replica.sv",
+        "cnn_accel.sv",
+        "cnn_accel_stream_top.sv"
+      ],
+      "model": "alexnet",
+      "profile": "optimized",
+      "memory": "/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/alexnet_optimized",
+      "timeout": 900
+    },
+    {
+      "tag": "alexnet_ram",
+      "top": "cnn_accel_stream_top",
+      "params": {
+        "L": 8,
+        "P": 1,
+        "POOL_LANES": 1,
+        "MAX_LAYERS": 16,
+        "FM_DEPTH": 65536,
+        "W_ROWS": 164128,
+        "T_ROWS": 978,
+        "C_ROWS": 1098,
+        "FM_REPLICAS": 8,
+        "ENABLE_FUSE": 0,
+        "RW": 20,
+        "IMAGE_BYTES": 3072,
+        "MEM_DIR": "\"/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/alexnet_ram/\""
+      },
+      "slides": [
+        2,
+        3,
+        4,
+        6,
+        7,
+        16,
+        17,
+        18
+      ],
+      "files": [
+        "requant_relu.sv",
+        "mac_engine.sv",
+        "pool_fuse.sv",
+        "pool_engine.sv",
+        "feature_ram_replica.sv",
+        "cnn_accel.sv",
+        "cnn_accel_stream_top.sv"
+      ],
+      "model": "alexnet",
+      "profile": "ram",
+      "memory": "/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/alexnet_ram",
+      "timeout": 900
+    },
+    {
+      "tag": "gpt_full_ctx24_l64_r4",
+      "top": "transformer_top",
+      "params": {
+        "DIM": 64,
+        "HIDDEN": 172,
+        "N_LAYERS": 5,
+        "N_HEADS": 8,
+        "N_KV_HEADS": 4,
+        "VOCAB": 512,
+        "SEQ": 24,
+        "LANES": 64,
+        "CACHE_BITS": 8,
+        "NORM_SCALE": 26,
+        "SCORE_DIV": 32,
+        "SILU_SHIFT": 14,
+        "RMS_OPC": 8,
+        "ROWS": 4,
+        "BATCH": 1,
+        "MULT_FILE": "\"/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/gpt_ctx24_r4/multiplier.mem\"",
+        "SHIFT_FILE": "\"/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/gpt_ctx24_r4/shift.mem\"",
+        "EMBED_FILE": "\"/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/gpt_ctx24_r4/embedding.mem\"",
+        "ROPE_COS_FILE": "\"/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/gpt_ctx24_r4/rope_cos.mem\"",
+        "ROPE_SIN_FILE": "\"/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/gpt_ctx24_r4/rope_sin.mem\"",
+        "SILU_FILE": "\"/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/gpt_ctx24_r4/silu.mem\"",
+        "EXP_FILE": "\"/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/gpt_ctx24_r4/exp.mem\"",
+        "W_PREFIX": "\"/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/gpt_ctx24_r4/w.lane\""
+      },
+      "slides": [
+        11,
+        12,
+        13,
+        14,
+        16,
+        17,
+        18
+      ],
+      "files": [
+        "matvec_stream.sv",
+        "rmsnorm_unit.sv",
+        "attention_unit.sv",
+        "argmax_unit.sv",
+        "op_sequencer.sv",
+        "transformer_top.sv"
+      ],
+      "model": "stories260k",
+      "memory": "/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/gpt_ctx24_r4",
+      "timeout": 1200
+    }
+  ]
+}

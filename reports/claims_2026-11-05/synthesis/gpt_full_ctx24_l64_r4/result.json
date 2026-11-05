@@ -1,0 +1,9 @@
+{
+  "tag": "gpt_full_ctx24_l64_r4",
+  "status": "failed",
+  "returncode": -15,
+  "seconds": 134.0,
+  "reason": "stopped before exhausting available physical memory",
+  "scope_review_closed": true,
+  "review_decision": "No retry needed for the revised claims; no complete area/timing result asserted"
+}

@@ -1,0 +1,159 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version      : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date              : Thu Nov  5 22:49:11 2026
+| Host              : IDKLinux running 64-bit CachyOS
+| Command           : check_timing -verbose -file /home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/reports/claims_2026-11-05/synthesis/gpt_attention_ctx16/check_timing.rpt
+| Design            : attention_unit
+| Device            : xcu250-figd2104
+| Speed File        : -2L  PRODUCTION 1.28 03-30-2022
+| Design State      : Synthesized
+| Temperature Grade : E
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+check_timing report
+
+Table of Contents
+-----------------
+1. checking no_clock (0)
+2. checking constant_clock (0)
+3. checking pulse_width_clock (0)
+4. checking unconstrained_internal_endpoints (0)
+5. checking no_input_delay (1)
+6. checking no_output_delay (0)
+7. checking multiple_clock (0)
+8. checking generated_clocks (0)
+9. checking loops (0)
+10. checking partial_input_delay (42)
+11. checking partial_output_delay (14)
+12. checking latch_loops (0)
+
+1. checking no_clock (0)
+------------------------
+ There are 0 register/latch pins with no clock.
+
+
+2. checking constant_clock (0)
+------------------------------
+ There are 0 register/latch pins with constant_clock.
+
+
+3. checking pulse_width_clock (0)
+---------------------------------
+ There are 0 register/latch pins which need pulse_width check
+
+
+4. checking unconstrained_internal_endpoints (0)
+------------------------------------------------
+ There are 0 pins that are not constrained for maximum delay.
+
+ There are 0 pins that are not constrained for maximum delay due to constant clock.
+
+
+5. checking no_input_delay (1)
+------------------------------
+ There are 0 input ports with no input delay specified.
+
+ There is 1 input port with no input delay but user has a false path constraint. (MEDIUM)
+
+rst_n
+
+
+6. checking no_output_delay (0)
+-------------------------------
+ There are 0 ports with no output delay specified.
+
+ There are 0 ports with no output delay but user has a false path constraint
+
+ There are 0 ports with no output delay but with a timing clock defined on it or propagating through it
+
+
+7. checking multiple_clock (0)
+------------------------------
+ There are 0 register/latch pins with multiple clocks.
+
+
+8. checking generated_clocks (0)
+--------------------------------
+ There are 0 generated clocks that are not connected to a clock source.
+
+
+9. checking loops (0)
+---------------------
+ There are 0 combinational loops in the design.
+
+
+10. checking partial_input_delay (42)
+-------------------------------------
+ There are 42 input ports with partial input delay specified. (HIGH)
+
+context_len[0]
+context_len[1]
+context_len[2]
+context_len[3]
+context_len[4]
+k_data[0]
+k_data[1]
+k_data[2]
+k_data[3]
+k_data[4]
+k_data[5]
+k_data[6]
+k_data[7]
+kv_index[0]
+kv_index[1]
+kv_index[2]
+kv_position[0]
+kv_position[1]
+kv_position[2]
+kv_position[3]
+kv_we
+q_data[0]
+q_data[1]
+q_data[2]
+q_data[3]
+q_data[4]
+q_data[5]
+q_data[6]
+q_data[7]
+q_index[0]
+q_index[1]
+q_index[2]
+q_we
+start
+v_data[0]
+v_data[1]
+v_data[2]
+v_data[3]
+v_data[4]
+v_data[5]
+v_data[6]
+v_data[7]
+
+
+11. checking partial_output_delay (14)
+--------------------------------------
+ There are 14 ports with partial output delay specified. (HIGH)
+
+busy
+done
+out_data[0]
+out_data[1]
+out_data[2]
+out_data[3]
+out_data[4]
+out_data[5]
+out_data[6]
+out_data[7]
+out_index[0]
+out_index[1]
+out_index[2]
+out_valid
+
+
+12. checking latch_loops (0)
+----------------------------
+ There are 0 combinational latch loops in the design through latch input
+
+

@@ -1,0 +1,92 @@
+{
+  "model": "alexnet",
+  "params": {
+    "L": 1,
+    "P": 1,
+    "POOL_LANES": 1,
+    "MAX_LAYERS": 16,
+    "FM_DEPTH": 65536,
+    "W_ROWS": 1312704,
+    "T_ROWS": 7819,
+    "C_ROWS": 1098,
+    "FM_REPLICAS": 0,
+    "ENABLE_FUSE": 0,
+    "TIMEOUT_CYCLES": 178917438,
+    "RW": 21
+  },
+  "test_image": 0,
+  "seconds": 28.7,
+  "passed": true,
+  "returncode": 0,
+  "class": 3,
+  "cycles": 89453719,
+  "layers": [
+    {
+      "layer": 0,
+      "match": 65536,
+      "count": 65536,
+      "cycles": 4915209
+    },
+    {
+      "layer": 1,
+      "match": 14400,
+      "count": 14400,
+      "cycles": 129605
+    },
+    {
+      "layer": 2,
+      "match": 28800,
+      "count": 28800,
+      "cycles": 46080009
+    },
+    {
+      "layer": 3,
+      "match": 6272,
+      "count": 6272,
+      "cycles": 56453
+    },
+    {
+      "layer": 4,
+      "match": 9408,
+      "count": 9408,
+      "cycles": 10838025
+    },
+    {
+      "layer": 5,
+      "match": 9408,
+      "count": 9408,
+      "cycles": 16257033
+    },
+    {
+      "layer": 6,
+      "match": 6272,
+      "count": 6272,
+      "cycles": 10838025
+    },
+    {
+      "layer": 7,
+      "match": 1152,
+      "count": 1152,
+      "cycles": 10373
+    },
+    {
+      "layer": 8,
+      "match": 256,
+      "count": 256,
+      "cycles": 294921
+    },
+    {
+      "layer": 9,
+      "match": 128,
+      "count": 128,
+      "cycles": 32777
+    },
+    {
+      "layer": 10,
+      "match": 10,
+      "count": 10,
+      "cycles": 1289
+    }
+  ],
+  "log_file": "/home/meesa/Desktop/Assignments/Sem5/COL861/Project/Files/build/claims_2026-11-05/verify_alexnet_A0/simulation.log"
+}

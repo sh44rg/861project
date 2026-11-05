@@ -1,0 +1,81 @@
+{
+  "W8": 0.89453125,
+  "W6": 0.90625,
+  "W4": 0.87109375,
+  "examples": 256,
+  "seed": 861,
+  "sparse_skip_estimate": 0.43260298631734745,
+  "hwc_read_profile": [
+    {
+      "layer": "conv1",
+      "input_channels": 3,
+      "kernel": 5,
+      "chw_read_words_per_cycle": 32,
+      "hwc_current_order": {
+        "mean": 20.333333333333332,
+        "max": 25
+      },
+      "hwc_spatial_major": {
+        "mean": 9.0,
+        "max": 12
+      }
+    },
+    {
+      "layer": "conv2",
+      "input_channels": 64,
+      "kernel": 5,
+      "chw_read_words_per_cycle": 32,
+      "hwc_current_order": {
+        "mean": 25.0,
+        "max": 25
+      },
+      "hwc_spatial_major": {
+        "mean": 1.0,
+        "max": 1
+      }
+    },
+    {
+      "layer": "conv3",
+      "input_channels": 128,
+      "kernel": 3,
+      "chw_read_words_per_cycle": 32,
+      "hwc_current_order": {
+        "mean": 9.0,
+        "max": 9
+      },
+      "hwc_spatial_major": {
+        "mean": 1.0,
+        "max": 1
+      }
+    },
+    {
+      "layer": "conv4",
+      "input_channels": 192,
+      "kernel": 3,
+      "chw_read_words_per_cycle": 32,
+      "hwc_current_order": {
+        "mean": 9.0,
+        "max": 9
+      },
+      "hwc_spatial_major": {
+        "mean": 1.0,
+        "max": 1
+      }
+    },
+    {
+      "layer": "conv5",
+      "input_channels": 192,
+      "kernel": 3,
+      "chw_read_words_per_cycle": 32,
+      "hwc_current_order": {
+        "mean": 9.0,
+        "max": 9
+      },
+      "hwc_spatial_major": {
+        "mean": 1.0,
+        "max": 1
+      }
+    }
+  ],
+  "note": "W8/W6/W4 completed in lowbit_seed861.log; fixed reporting-only error and rechecked W8 while computing sparsity."
+}

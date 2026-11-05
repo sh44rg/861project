@@ -98,6 +98,40 @@ module tb_transformer_generate #(
     integer logit_errors;
     integer skip_en;
     integer logit_off;
+    integer trace_fd, trace_step, trace_i, trace_layer;
+    reg signed [7:0] trace_snap [0:N_LAYERS*DIM-1];
+
+    // The demo uses BATCH=1. Capture the final two residual layers and each
+    // emitted logit vector directly from the DUT for the external PyTorch run.
+    always @(posedge clk) begin
+        if (BATCH == 1 && trace_fd != 0) begin
+            if (dut.core.state == 4 && dut.core.latched_op == 0 && dut.core.latched_layer >= 1)
+                for (trace_i = 0; trace_i < DIM; trace_i = trace_i + 1)
+                    trace_snap[(dut.core.latched_layer - 1)*DIM + trace_i] = dut.core.x_buf[trace_i];
+            if (dut.core_done) begin
+                $fwrite(trace_fd, "run %0d step %0d input %0d skip %0d token_valid %0d next_token %0d\n",
+                        run_id, trace_step, dut.core_token_id, dut.core_skip_head,
+                        dut.core.token_valid, dut.core_next_token);
+                for (trace_i = 0; trace_i < DIM; trace_i = trace_i + 1)
+                    trace_snap[(N_LAYERS-1)*DIM + trace_i] = dut.core.x_buf[trace_i];
+                for (trace_layer = (N_LAYERS >= 2 ? N_LAYERS-2 : 0); trace_layer < N_LAYERS; trace_layer = trace_layer + 1) begin
+                    $fwrite(trace_fd, "run %0d step %0d layer %0d:", run_id, trace_step, trace_layer);
+                    for (trace_i = 0; trace_i < DIM; trace_i = trace_i + 1)
+                        $fwrite(trace_fd, " %0d", trace_snap[trace_layer*DIM + trace_i]);
+                    $fwrite(trace_fd, "\n");
+                end
+                if (dut.core.token_valid) begin
+                    $fwrite(trace_fd, "run %0d step %0d logits:", run_id, trace_step);
+                    for (trace_i = 0; trace_i < VOCAB; trace_i = trace_i + 1)
+                        $fwrite(trace_fd, " %0d", got_logits[trace_i]);
+                    $fwrite(trace_fd, "\n");
+                end
+                trace_step = trace_step + 1;
+            end
+            if (gen_valid)
+                $fwrite(trace_fd, "run %0d generated %0d token %0d\n", run_id, gen_index, gen_token);
+        end
+    end
 
     always @(posedge clk) begin
         if (gen_valid) begin
@@ -184,7 +218,11 @@ module tb_transformer_generate #(
         integer cyc0;
         integer skipped;
         integer calls;
+        integer trace_p;
         begin
+            trace_step = 0;
+            $fwrite(trace_fd, "request %0d prompt_len %0d max_new %0d eos_enable %0d eos_token %0d skip %0d\n",
+                    run_id, plen, nnew, eosen, eostok, skip_en);
             got_n = 0;
             got_done = 0;
             stream_bad = 0;
@@ -208,6 +246,10 @@ module tb_transformer_generate #(
             start <= 1'b1;
             @(posedge clk);
             start <= 1'b0;
+            $fwrite(trace_fd, "prompt %0d:", run_id);
+            for (trace_p = 0; trace_p < plen && trace_p < SEQ; trace_p = trace_p + 1)
+                $fwrite(trace_fd, " %0d", dut.ctrl.prompt_mem[trace_p]);
+            $fwrite(trace_fd, "\n");
             skip_prompt_logits <= ~skip_en[0];
             prompt_len <= 16'd1;
             max_new_tokens <= 16'd1;
@@ -266,6 +308,7 @@ module tb_transformer_generate #(
                 out_rd_addr <= j;
                 @(posedge clk);
                 @(posedge clk);
+                $fwrite(trace_fd, "run %0d readback %0d token %0d\n", run_id, j, out_rd_data);
                 if (out_rd_data !== outputs[N_PROMPT - 1 + j]) begin
                     $display("FAIL run %0d: output buffer[%0d]=%0d expected %0d", run_id, j, out_rd_data,
                              outputs[N_PROMPT - 1 + j]);
@@ -291,11 +334,17 @@ module tb_transformer_generate #(
             end
             $display("run %0d: prompt_len=%0d max_new=%0d eos=%0d skip=%0d -> %0d tokens, %0d core starts, total_cycles=%0d core_cycles=%0d error=%0d",
                      run_id, plen, nnew, eosen, skip_en, got_n, core_starts - starts0, total_cycles, core_cycle_sum - cyc0, error);
+            $fwrite(trace_fd, "finished %0d error %0d tokens %0d core_starts %0d total_cycles %0d\n",
+                    run_id, error, gen_count, core_starts-starts0, total_cycles);
             run_id = run_id + 1;
         end
     endtask
 
     initial begin
+        trace_fd = $fopen({MEM_DIR, "hw_generate_trace.txt"}, "w");
+        if (trace_fd == 0)
+            $fatal(1, "Cannot open hw_generate_trace.txt");
+        trace_step = 0;
         errors = 0;
         watchdog = 0;
         run_id = 0;
@@ -368,6 +417,8 @@ module tb_transformer_generate #(
         write_prompt;
         run_case(N_PROMPT, N_GEN, 0, outputs[N_PROMPT - 1], N_GEN, N_FORWARD, 0, 0);
 
+        $fclose(trace_fd);
+        trace_fd = 0;
         if (errors == 0)
             $display("PASS transformer_generate runs=%0d forwards=%0d tokens=%0d loop_overhead=%0d cycles over %0d passes",
                      run_id, N_FORWARD, N_GEN, last_total - last_core_cycles, N_FORWARD);

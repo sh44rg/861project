@@ -1,4 +1,5 @@
 # Shared builder for the generated complete-model project catalog.
+source [file join $catalog_root scripts vivado_wave_helpers.tcl]
 proc catalog_project {name top generics tests} {
     global catalog_root
     set dir [file join $catalog_root build vivado_projects $name]
@@ -29,7 +30,7 @@ proc catalog_project {name top generics tests} {
         set_property xsim.elaborate.debug_level all $fs
         set_property xsim.elaborate.load_glbl false $fs
         set_property xsim.simulate.custom_tcl $waves $fs
-        set_property xsim.simulate.wdb [file join $wave_dir ${set_name}.wdb] $fs
+        set_property xsim.simulate.wdb [demo_wave_database $catalog_root $set_name $name] $fs
         set_property xsim.simulate.log_all_signals false $fs
         update_compile_order -fileset $set_name
     }

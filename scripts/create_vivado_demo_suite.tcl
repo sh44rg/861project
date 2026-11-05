@@ -3,6 +3,7 @@ set root [file normalize [file join [file dirname [info script]] ..]]
 set suite_dir [file join $root build vivado_demos]
 set wave_dir [file join $root "test waveform outputs"]
 file mkdir $wave_dir
+source [file join $root scripts vivado_wave_helpers.tcl]
 set configurations {}
 foreach variant {rms_wide pool_fused prompt flatten_on argmax} {
     foreach case {0 1 2} {
@@ -34,7 +35,7 @@ foreach configuration $configurations {
     set_property xsim.elaborate.debug_level all $fs
     set_property xsim.elaborate.load_glbl false $fs
     set_property xsim.simulate.custom_tcl [file join $demo_out waves.tcl] $fs
-    set_property xsim.simulate.wdb [file join $wave_dir ${demo_name}.wdb] $fs
+    set_property xsim.simulate.wdb [demo_wave_database $root $demo_name] $fs
     set_property xsim.simulate.log_all_signals false $fs
     update_compile_order -fileset $demo_name
     puts "SIMULATION_SET $demo_name top=$demo_top"

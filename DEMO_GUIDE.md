@@ -3,6 +3,115 @@
 Read [DEMO_TEST_EXPLANATIONS.md](DEMO_TEST_EXPLANATIONS.md) for why each test
 is useful and the limits of its claims. This file is the practical checklist.
 
+## Run the matching PyTorch demo
+
+From a terminal in `Files`, run the single entry point:
+
+```bash
+.venv/bin/python demo_pytorch.py
+```
+
+Enter **1, 2, 3, 4, or 5** when the menu appears. It checks all three input
+cases for that demo. You can also give the number directly:
+
+| Number | Demo | PyTorch checks against actual HDL outputs |
+|---|---|---|
+| 1 | Transformer RMSNorm | Final two residual layers and all 512 logits on every forward; generated token IDs |
+| 2 | LeNet fused pooling | Penultimate layer, all final logits, predicted class |
+| 3 | Transformer prompt generation | Final two residual layers, every emitted logit vector, generated tokens and output-buffer readback; all 15 requests per prompt |
+| 4 | AlexNet flattened reduction | Penultimate layer, all final logits, predicted class |
+| 5 | Streaming vector argmax | Same seeded inputs as the waveform; maximum and index for all 400 trials per case |
+
+For example, to match the waveform ending in `case1` for demo 4:
+
+```bash
+.venv/bin/python demo_pytorch.py 4 --case 1
+```
+
+The case number is **0, 1, or 2**, matching the waveform filename exactly.
+Omitting `--case` runs all three. To print every value in the displayed final
+vectors, including all 512 transformer logits:
+
+```bash
+.venv/bin/python demo_pytorch.py 1 --case 0 --full
+```
+
+During the demo, open the corresponding `.wdb` in Vivado and run this Python
+command beside it. The terminal shows paired `PyTorch` and `HDL` values and
+an exact-match result. The normal command runs fresh PyTorch inference and
+reads the saved actual HDL outputs; it does not launch a new simulation.
+For transformer logits, match the step number in the comparison to the
+corresponding core pass in the waveform, and use `logit_index` to locate a value.
+For argmax, match `trial` to the waveform's `run` signal and read the result
+when `result_valid` is high.
+
+Demo 5 prints **every run**, from 0 through 399, using these waveform names:
+
+```text
+ run  result_index  best_i  result_value  best_v  match
+ 384            37      37           124     124   PASS
+```
+
+`result_index` and `result_value` come from the actual HDL dump. The runner
+computes `best_i` and `best_v` independently using PyTorch; these correspond
+to the expected index and value shown by the testbench. Each case also saves
+this complete table to `argmax_results.csv` beside `comparison.log`.
+Run `.venv/bin/python demo_pytorch.py 5 --case 0` to print all 400 case-0 rows,
+or omit `--case` to print all three cases.
+
+To display a specific argmax trial, including its four-lane input groups:
+
+```bash
+.venv/bin/python demo_pytorch.py 5 --case 0 --trial 384
+```
+
+The runner prints all 400 result rows and additionally displays trial 384's inputs in detail.
+In the case-0 waveform, find `run=384`, `in_valid=1`, and `in_index=36`:
+the lanes are `[44, 124, -48, 79]`. Lane 1 contains the maximum, so the
+winning index is `36 + 1 = 37`. The next group at `in_index=40` is
+`[122, -9, 36, -119]`; the stored maximum remains 124. At `result_valid=1`,
+show `result_index=37` and `result_value=124`, matching row 384 of the terminal
+table. `best_i`/`best_v` are the testbench's
+expected answer for the full trial, not a maximum of the current four lanes.
+
+Each run saves these files under
+`build/pytorch_demo/results/<simulation_set>/`:
+
+- `comparison.log`: the terminal explanation and paired values.
+- `comparison.csv`: **every** compared value, with its layer/request/step,
+  element index, PyTorch value, HDL value, and match flag.
+- `summary.json`: pass/fail status and comparison counts.
+
+The comparison uses the trained model's **quantized integer arithmetic**.
+The new transformer implementation performs the forward pass in PyTorch,
+reading weights and lookup tables from the same input memories as Vivado.
+It does not obtain its answers from `logits_all.mem` or the NumPy reference.
+The CNN implementation uses the existing PyTorch quantized reference and
+checks that its weights match the packed HDL weights. These exact comparisons
+are against the INT8 design, rather than the separate floating-point network.
+
+The prepared HDL evidence is in `build/pytorch_demo/evidence/`. It contains
+actual simulator dumps and fingerprints tying them to their waveforms,
+input memories, and HDL sources. Keep this directory for the saved demos.
+If you rerun a case in the **combined Vivado project**, wait for its final PASS,
+then capture the new output with the same entry point:
+
+```bash
+.venv/bin/python demo_pytorch.py 3 --case 0 --capture-hdl
+```
+
+Alternatively, the runner can rerun the selected Vivado simulation and capture
+its outputs automatically, using the installed Vivado settings file:
+
+```bash
+.venv/bin/python demo_pytorch.py 3 --case 0 --refresh-hdl
+```
+
+Both commands finish by running the PyTorch comparison. A missing dump,
+changed waveform/input, or numerical mismatch produces a failure and a
+nonzero exit code. To check the complete prepared set in one command, use
+`.venv/bin/python demo_pytorch.py --all`.
+
 ## Open the single project and choose a simulation set
 
 1. Launch **Vivado 2026.1** from its desktop icon.
@@ -216,7 +325,8 @@ into individual signed 8-bit lanes, rather than displayed as one large packed
 integer. Expand the group to see lane values; lane 0 is bits `[7:0]`. Counters,
 indices, token IDs, and class IDs remain unsigned. Masks retain hexadecimal.
 The capture uses exact scopes so child-module clocks and starts are not added
-as duplicate-looking signals.
+as duplicate-looking signals. Read arithmetic lane values when their valid signal or corresponding write-enable is active.
+Signed-decimal radix and virtual buses use Vivado's [waveform display settings](https://docs.amd.com/r/en-US/ug900-vivado-logic-simulation/Changing-the-Radix-on-Individual-Objects).
 
 Before the demo, save 2–3 different-input waveforms per listed scenario.
 Prepare the printed scenario list with names/entry numbers, scenario, type,

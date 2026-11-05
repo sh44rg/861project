@@ -1,0 +1,118 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 841.890 595.276] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 5538 >>
+stream
+q
+1 0 0 1 0 -28 cm
+0 G 0 g 0.55 w
+24.00 571.28 m 817.00 571.28 l S
+24.00 525.28 m 817.00 525.28 l S
+24.00 436.28 m 817.00 436.28 l S
+24.00 347.28 m 817.00 347.28 l S
+24.00 258.28 m 817.00 258.28 l S
+24.00 169.28 m 817.00 169.28 l S
+24.00 80.28 m 817.00 80.28 l S
+24.00 571.28 m 24.00 80.28 l S
+58.00 571.28 m 58.00 80.28 l S
+238.00 571.28 m 238.00 80.28 l S
+348.00 571.28 m 348.00 80.28 l S
+728.00 571.28 m 728.00 80.28 l S
+817.00 571.28 m 817.00 80.28 l S
+BT /F1 8.80 Tf 1 0 0 1 31.00 551.48 Tm (No.) Tj ET
+BT /F1 8.80 Tf 1 0 0 1 65.00 551.48 Tm (Scenario \(Diff. models etc.\)) Tj ET
+BT /F1 8.80 Tf 1 0 0 1 245.00 551.48 Tm (Type) Tj ET
+BT /F1 8.80 Tf 1 0 0 1 245.00 540.48 Tm (\(Behav./Postsynth.\)) Tj ET
+BT /F1 8.80 Tf 1 0 0 1 355.00 551.48 Tm (Purpose \(msg /benefit\) + any useful information) Tj ET
+BT /F1 8.80 Tf 1 0 0 1 735.00 551.48 Tm (Remarks \(for) Tj ET
+BT /F1 8.80 Tf 1 0 0 1 735.00 540.48 Tm (instructor\)) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 38.00 477.78 Tm (1) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 65.00 502.08 Tm (Transformer: 8-wide RMSNorm) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 65.00 489.58 Tm (TinyStories260K) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 65.00 477.08 Tm (Three prompts \(cases 0-2\)) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 245.00 502.08 Tm (Behavioral) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 245.00 489.58 Tm (simulation) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 245.00 477.08 Tm (Full model) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 355.00 502.08 Tm (The normalizer outputs 8 values each cycle. Watch the output index step by) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 355.00 489.58 Tm (8. Cycle count: 19,528 to 14,600 \(25.24% fewer\). Check that the final raw) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 355.00 477.08 Tm (logits match the NumPy INT8 reference.) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 38.00 388.78 Tm (2) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 65.00 413.08 Tm (LeNet: fused pooling) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 65.00 400.58 Tm (MNIST) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 65.00 388.08 Tm (Images 0-2) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 245.00 413.08 Tm (Behavioral) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 245.00 400.58 Tm (simulation) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 245.00 388.08 Tm (Full model) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 355.00 413.08 Tm (Pooling happens as convolution results arrive, so a full unpooled map is) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 355.00 400.58 Tm (not needed. Cycle count: 2,982 to 1,396 \(53.19% fewer\). Feature buffer per) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 355.00 388.08 Tm (bank: 4,704 to 1,176 bytes. Check the final logits against the PyTorch INT8) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 355.00 375.58 Tm (reference.) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 38.00 299.78 Tm (3) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 65.00 324.08 Tm (Transformer: prompt buffer and) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 65.00 311.58 Tm (generation) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 65.00 299.08 Tm (TinyStories260K) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 65.00 286.58 Tm (Three prompts \(cases 0-2\)) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 245.00 324.08 Tm (Behavioral) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 245.00 311.58 Tm (simulation) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 245.00 299.08 Tm (Integrated) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 355.00 324.08 Tm (Load the prompt, then start once; the controller runs the generation loop.) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 355.00 311.58 Tm (Earlier prompt tokens skip prediction heads they do not need. Case 0) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 355.00 299.08 Tm (produces 432, 383, 286, 261. Skip on and off produce the same tokens, with) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 355.00 286.58 Tm (624 cycles saved.) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 38.00 210.78 Tm (4) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 65.00 235.08 Tm (AlexNet: flattened reduction) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 65.00 222.58 Tm (CIFAR-10) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 65.00 210.08 Tm (Images 0-2) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 245.00 235.08 Tm (Behavioral) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 245.00 222.58 Tm (simulation) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 245.00 210.08 Tm (Full model) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 355.00 235.08 Tm (The compiler packs MAC work across input-channel boundaries, keeping the) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 355.00 222.58 Tm (same 32 x 32 array. The third convolution uses 36 reduction groups instead) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 355.00 210.08 Tm (of 128. Cycle count: 217,691 to 110,423 \(49.28% fewer\). Check the final) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 355.00 197.58 Tm (logits against the PyTorch INT8 reference.) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 38.00 121.78 Tm (5) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 65.00 146.08 Tm (Transformer: streaming vector) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 65.00 133.58 Tm (argmax) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 65.00 121.08 Tm (Three random seeds \(cases 0-2\)) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 65.00 108.58 Tm (Also visible in demo 1) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 245.00 146.08 Tm (Behavioral) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 245.00 133.58 Tm (simulation) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 245.00 121.08 Tm (Module) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 355.00 146.08 Tm (The unit picks the best score as four logits arrive. The 512 logits arrive) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 355.00 133.58 Tm (in 128 groups of four. Run 400 randomized checks per seed \(1,200 total\),) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 355.00 121.08 Tm (including ties and signed values. Check that the selected token index) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 355.00 108.58 Tm (matches the reference. We did not measure a separate whole-model speedup) Tj ET
+BT /F1 9.20 Tf 1 0 0 1 355.00 96.08 Tm (for this test.) Tj ET
+Q
+BT /F1 10.2 Tf 0 g 1 0 0 1 24 570 Tm (Shaarav Gunsi - 2024CS10397   |   Madhusmita Talukdar - 2024CS10253   |   Daksh Chauhan - 2024CS10382) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Producer (PDF writer) >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000255 00000 n 
+0000000352 00000 n 
+0000005941 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R /Info 6 0 R >>
+startxref
+5985
+%%EOF

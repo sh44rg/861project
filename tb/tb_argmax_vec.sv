@@ -22,6 +22,7 @@ module tb_argmax_vec #(
     integer run, g, k, groups, gap, narrow, best_i;
     integer values [0:MAX_GROUPS*WIDTH-1];
     reg signed [7:0] best_v;
+    integer trace_fd, trace_k;
 
     always #5 clk = ~clk;
 
@@ -34,6 +35,11 @@ module tb_argmax_vec #(
     always @(posedge clk) begin
         if (result_valid) begin
             results = results + 1;
+            // Record DUT outputs and the exact stimulus, not the expected answer.
+            $fwrite(trace_fd, "run %0d result %0d %0d inputs:", run, result_index, result_value);
+            for (trace_k = 0; trace_k < groups * WIDTH; trace_k = trace_k + 1)
+                $fwrite(trace_fd, " %0d", values[trace_k]);
+            $fwrite(trace_fd, "\n");
             if (result_index !== best_i || result_value !== best_v) begin
                 $display("FAIL run %0d: got (%0d,%0d) expected (%0d,%0d)", run, result_index, result_value, best_i, best_v);
                 errors = errors + 1;
@@ -50,6 +56,9 @@ module tb_argmax_vec #(
     endfunction
 
     initial begin
+        trace_fd = $fopen("hw_argmax.txt", "w");
+        if (trace_fd == 0)
+            $fatal(1, "Cannot open hw_argmax.txt");
         repeat (3) @(posedge clk);
         rst_n <= 1;
         repeat (2) @(posedge clk);
@@ -98,6 +107,7 @@ module tb_argmax_vec #(
             $display("FAIL %0d results for %0d runs", results, RUNS);
             errors = errors + 1;
         end
+        $fclose(trace_fd);
         if (errors == 0)
             $display("PASS argmax_vec: WIDTH=%0d runs=%0d", WIDTH, RUNS);
         else

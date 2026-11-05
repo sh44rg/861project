@@ -443,8 +443,14 @@ rows are retained here solely as historical comparisons.
 
 ## What correctness and the input cases mean
 
-CNN exact references use **PyTorch integer arithmetic**. Transformer exact
-references use **NumPy integer arithmetic**. The separate floating-point
+CNN exact references use **PyTorch integer arithmetic**. The transformer
+testbench's original expected memories use **NumPy integer arithmetic**.
+`demo_pytorch.py` now also runs an independent **PyTorch integer transformer**
+and compares its outputs with actual HDL dumps for all three RMSNorm and
+generation cases. It checks the final two residual layers, all emitted logits,
+and generated tokens. For argmax, it independently regenerates each seeded
+input and uses `torch.max` to check the DUT's value and index.
+The separate floating-point
 PyTorch model is useful for quality comparisons, but is not expected to match
 quantized INT8 outputs bit for bit.
 
